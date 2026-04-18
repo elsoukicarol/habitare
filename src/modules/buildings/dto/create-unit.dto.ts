@@ -10,4 +10,9 @@ export class CreateUnitDto {
   @IsNumber()
   @Type(() => Number)
   floor?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Type(() => Number)
+  monthlyRent?: number;
 }
