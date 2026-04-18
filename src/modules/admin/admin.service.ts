@@ -116,6 +116,8 @@ export class AdminService {
 
     const building = await this.buildingsService.create(admin.id, {
       name: dto.name,
+      country: dto.country,
+      city: dto.city,
       address: dto.address,
       ownerId: dto.ownerId,
       maintainerId: dto.maintainerId || null,
