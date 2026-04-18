@@ -1,0 +1,5 @@
+export enum NotificationType {
+  REQUEST_UPDATE = 'REQUEST_UPDATE',
+  ANNOUNCEMENT = 'ANNOUNCEMENT',
+  NEW_REQUEST = 'NEW_REQUEST',
+}

@@ -1,0 +1,1019 @@
+{
+  "info": {
+    "name": "Habitare — All Roles",
+    "description": "Complete Release A API collection. Groups endpoints by feature; includes login flows that auto-save tokens into collection variables per role (tenant/maintainer/landlord/superAdmin). Swagger UI lives at /api/v1/docs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "tenantToken", "value": "" },
+    { "key": "maintainerToken", "value": "" },
+    { "key": "landlordToken", "value": "" },
+    { "key": "superAdminToken", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "tenantId", "value": "" },
+    { "key": "maintainerId", "value": "" },
+    { "key": "landlordId", "value": "" },
+    { "key": "buildingId", "value": "" },
+    { "key": "unitId", "value": "" },
+    { "key": "requestId", "value": "" },
+    { "key": "proposalId", "value": "" },
+    { "key": "signoffId", "value": "" },
+    { "key": "expenseId", "value": "" },
+    { "key": "announcementId", "value": "" },
+    { "key": "notificationId", "value": "" },
+    { "key": "invitationId", "value": "" },
+    { "key": "invitationToken", "value": "" },
+    { "key": "resetToken", "value": "" },
+    { "key": "deviceToken", "value": "test-device-token-001" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Login flows save the access token into a role-scoped variable so feature requests don't need manual token pasting.",
+      "item": [
+        {
+          "name": "Login — Tenant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('tenantToken', res.data.token);",
+                  "  pm.collectionVariables.set('tenantId', res.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tenant@example.com\",\n  \"password\": \"Tenant1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login — Maintainer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('maintainerToken', res.data.token);",
+                  "  pm.collectionVariables.set('maintainerId', res.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"maintainer@example.com\",\n  \"password\": \"Maintainer1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login — Landlord",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('landlordToken', res.data.token);",
+                  "  pm.collectionVariables.set('landlordId', res.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"landlord@example.com\",\n  \"password\": \"Landlord1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User (Tenant)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            },
+            "description": "Includes nested role-specific context (tenantContext | maintainerContext | landlordContext)."
+          }
+        },
+        {
+          "name": "Update Own Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tenantToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Renamed Tenant\",\n  \"language\": \"en\",\n  \"notificationPrefs\": {\n    \"pushEnabled\": true,\n    \"urgentOnly\": false,\n    \"emailEnabled\": true\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tenant@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/forgot-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "forgot-password"]
+            },
+            "description": "Always returns 204. SES sends a reset link containing the raw token."
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"newPassword\": \"NewPass1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/reset-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "reset-password"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invitations (public accept)",
+      "item": [
+        {
+          "name": "Fetch Invitation by Token",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/invitations/by-token/{{invitationToken}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["invitations", "by-token", "{{invitationToken}}"]
+            },
+            "description": "Public. Used by the accept screen to show inviter + role before collecting name/password."
+          }
+        },
+        {
+          "name": "Accept Invitation (creates account + signs in)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('tenantToken', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Tenant\",\n  \"password\": \"Tenant1234\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/invitations/by-token/{{invitationToken}}/accept",
+              "host": ["{{baseUrl}}"],
+              "path": ["invitations", "by-token", "{{invitationToken}}", "accept"]
+            },
+            "description": "Public. Returns { token, user: CurrentUserView }."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invitations (authenticated)",
+      "item": [
+        {
+          "name": "Create Invitation (unified)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.id) {",
+                  "  pm.collectionVariables.set('invitationId', res.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{landlordToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"new-tenant@example.com\",\n  \"role\": \"TENANT\",\n  \"buildingId\": \"{{buildingId}}\",\n  \"unitId\": \"{{unitId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/invitations",
+              "host": ["{{baseUrl}}"],
+              "path": ["invitations"]
+            },
+            "description": "Single endpoint for all roles. Server enforces the permission matrix (landlord → maintainer/tenant on owned buildings; maintainer → tenant on assigned units)."
+          }
+        },
+        {
+          "name": "List Invitations (counts)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{landlordToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/invitations?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["invitations"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Resend Invitation",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{landlordToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/invitations/{{invitationId}}/resend",
+              "host": ["{{baseUrl}}"],
+              "path": ["invitations", "{{invitationId}}", "resend"]
+            }
+          }
+        },
+        {
+          "name": "Revoke Invitation",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{landlordToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/invitations/{{invitationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["invitations", "{{invitationId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get User (public profile)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "Sparse UserPublicView (id, name, role, email?). Email only exposed to super_admin or landlord viewing their maintainer."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Buildings",
+      "item": [
+        {
+          "name": "List Buildings (scoped)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{landlordToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/buildings",
+              "host": ["{{baseUrl}}"],
+              "path": ["buildings"]
+            }
+          }
+        },
+        {
+          "name": "Get Building Detail",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{landlordToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/buildings/{{buildingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["buildings", "{{buildingId}}"]
+            },
+            "description": "BuildingDetailView — nested units, maintainer, stats { monthlyRent, monthlyExpenses }."
+          }
+        },
+        {
+          "name": "List Units in Building",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{landlordToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/buildings/{{buildingId}}/units",
+              "host": ["{{baseUrl}}"],
+              "path": ["buildings", "{{buildingId}}", "units"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Maintenance Requests",
+      "item": [
+        {
+          "name": "List Requests (paginated, scoped)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Request (multipart)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.id) {",
+                  "  pm.collectionVariables.set('requestId', res.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Leaky kitchen faucet", "type": "text" },
+                { "key": "description", "value": "The kitchen faucet drips continuously even when shut off.", "type": "text" },
+                { "key": "category", "value": "PLUMBING", "type": "text" },
+                { "key": "priority", "value": "MEDIUM", "type": "text" },
+                { "key": "photos", "type": "file", "src": [] }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests"]
+            },
+            "description": "Up to 10 photos, max 10 MB each, image/* only. Server allocates `referenceId` (REQ-001, REQ-002, …)."
+          }
+        },
+        {
+          "name": "Get Request Detail",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests/{{requestId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests", "{{requestId}}"]
+            }
+          }
+        },
+        {
+          "name": "Acknowledge (maintainer)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{maintainerToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests/{{requestId}}/acknowledge",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests", "{{requestId}}", "acknowledge"]
+            },
+            "description": "OPEN → ACKNOWLEDGED. Writes an ACKNOWLEDGED timeline event."
+          }
+        },
+        {
+          "name": "Resolve (maintainer, multipart)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{maintainerToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "notes", "value": "Replaced the gasket; water stopped dripping after the valve test.", "type": "text" },
+                { "key": "autoGeneratePdf", "value": "true", "type": "text" },
+                { "key": "evidence", "type": "file", "src": [] }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests/{{requestId}}/resolve",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests", "{{requestId}}", "resolve"]
+            },
+            "description": "notes min 20 chars. If autoGeneratePdf=false, attach your own PDF under the same field name."
+          }
+        },
+        {
+          "name": "Sign-off (tenant)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "signedPdf", "type": "file", "src": [] }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests/{{requestId}}/sign-off",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests", "{{requestId}}", "sign-off"]
+            },
+            "description": "RESOLVED → CLOSED. signedPdf optional."
+          }
+        },
+        {
+          "name": "Dispute (tenant)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tenantToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"The leak is still there under the sink\",\n  \"notes\": \"Tried turning the valve but water still drips\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests/{{requestId}}/dispute",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests", "{{requestId}}", "dispute"]
+            }
+          }
+        },
+        {
+          "name": "Close Without Resolving (maintainer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{maintainerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Tenant withdrew the request — resolved informally\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests/{{requestId}}/close-without-resolving",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests", "{{requestId}}", "close-without-resolving"]
+            }
+          }
+        },
+        {
+          "name": "Add Comment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tenantToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Any update on when you can visit?\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests/{{requestId}}/comments",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests", "{{requestId}}", "comments"]
+            }
+          }
+        },
+        {
+          "name": "Get Photo URLs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests/{{requestId}}/photo-urls",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests", "{{requestId}}", "photo-urls"]
+            }
+          }
+        },
+        {
+          "name": "Download Photo (by index)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests/{{requestId}}/photos/0",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests", "{{requestId}}", "photos", "0"]
+            }
+          }
+        },
+        {
+          "name": "Get Sign-off",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests/{{requestId}}/signoff",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests", "{{requestId}}", "signoff"]
+            }
+          }
+        },
+        {
+          "name": "Download Sign-off PDF",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests/{{requestId}}/signoff/pdf",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests", "{{requestId}}", "signoff", "pdf"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Schedule Proposals",
+      "item": [
+        {
+          "name": "Create (initial OR counter-propose)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.id) {",
+                  "  pm.collectionVariables.set('proposalId', res.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{maintainerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proposedDate\": \"2026-06-15T14:30:00.000Z\",\n  \"notes\": \"Tuesday afternoon works well for me\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests/{{requestId}}/schedule-proposals",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests", "{{requestId}}", "schedule-proposals"]
+            },
+            "description": "Unified — server detects whether there's a PENDING proposal from the other party and marks it COUNTER_PROPOSED atomically. Self-counter → 409."
+          }
+        },
+        {
+          "name": "List Proposals for Request",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests/{{requestId}}/schedule",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests", "{{requestId}}", "schedule"]
+            }
+          }
+        },
+        {
+          "name": "Accept Proposal",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests/{{requestId}}/schedule-proposals/{{proposalId}}/accept",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests", "{{requestId}}", "schedule-proposals", "{{proposalId}}", "accept"]
+            },
+            "description": "Transitions the request to IN_PROGRESS and sets its scheduledDate."
+          }
+        },
+        {
+          "name": "Decline Proposal",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tenantToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"That day does not work for me\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/maintenance-requests/{{requestId}}/schedule-proposals/{{proposalId}}/decline",
+              "host": ["{{baseUrl}}"],
+              "path": ["maintenance-requests", "{{requestId}}", "schedule-proposals", "{{proposalId}}", "decline"]
+            },
+            "description": "Hard rejection, no counter. Use the create endpoint with a new date to counter-propose instead."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Announcements",
+      "item": [
+        {
+          "name": "List Announcements",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/announcements?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["announcements"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Announcement (maintainer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.id) {",
+                  "  pm.collectionVariables.set('announcementId', res.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{maintainerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"buildingId\": \"{{buildingId}}\",\n  \"title\": \"Water shut-off tomorrow\",\n  \"message\": \"Water will be off 10:00–12:00 for routine maintenance.\",\n  \"type\": \"MAINTENANCE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/announcements",
+              "host": ["{{baseUrl}}"],
+              "path": ["announcements"]
+            }
+          }
+        },
+        {
+          "name": "Get Announcement",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/announcements/{{announcementId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["announcements", "{{announcementId}}"]
+            }
+          }
+        },
+        {
+          "name": "Mark as Read (tenant)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/announcements/{{announcementId}}/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["announcements", "{{announcementId}}", "read"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Expenses",
+      "item": [
+        {
+          "name": "List Expenses (flat, filters)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{landlordToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/expenses?page=1&limit=20&sort=date:desc",
+              "host": ["{{baseUrl}}"],
+              "path": ["expenses"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "sort", "value": "date:desc" },
+                { "key": "buildingId", "value": "{{buildingId}}", "disabled": true },
+                { "key": "category", "value": "PLUMBING", "disabled": true },
+                { "key": "from", "value": "2026-04-01", "disabled": true },
+                { "key": "to", "value": "2026-04-30", "disabled": true }
+              ]
+            },
+            "description": "Scoped to caller role. Optional query params are disabled by default — enable in Postman when needed."
+          }
+        },
+        {
+          "name": "Expense Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{landlordToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/summary?from=2026-04-01&to=2026-04-30",
+              "host": ["{{baseUrl}}"],
+              "path": ["expenses", "summary"],
+              "query": [
+                { "key": "from", "value": "2026-04-01" },
+                { "key": "to", "value": "2026-04-30" },
+                { "key": "buildingId", "value": "{{buildingId}}", "disabled": true }
+              ]
+            },
+            "description": "from + to required (YYYY-MM-DD)."
+          }
+        },
+        {
+          "name": "Create Expense (maintainer, multipart)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.id) {",
+                  "  pm.collectionVariables.set('expenseId', res.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{maintainerToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "buildingId", "value": "{{buildingId}}", "type": "text" },
+                { "key": "description", "value": "Replacement parts for kitchen faucet", "type": "text" },
+                { "key": "amount", "value": "45.99", "type": "text" },
+                { "key": "category", "value": "PLUMBING", "type": "text" },
+                { "key": "date", "value": "2026-04-10", "type": "text" },
+                { "key": "receipt", "type": "file", "src": [] }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/expenses",
+              "host": ["{{baseUrl}}"],
+              "path": ["expenses"]
+            }
+          }
+        },
+        {
+          "name": "Get Expense",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{landlordToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/{{expenseId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["expenses", "{{expenseId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Receipt (302 redirect)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{landlordToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/{{expenseId}}/receipt",
+              "host": ["{{baseUrl}}"],
+              "path": ["expenses", "{{expenseId}}", "receipt"]
+            },
+            "description": "302s to a presigned S3 URL."
+          }
+        },
+        {
+          "name": "Flag Expense (landlord)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{landlordToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Amount looks high compared to earlier quotes\",\n  \"notes\": \"Previous plumber charged 50% less for similar work\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/expenses/{{expenseId}}/flag",
+              "host": ["{{baseUrl}}"],
+              "path": ["expenses", "{{expenseId}}", "flag"]
+            },
+            "description": "Write-only in Release A. 204 response."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Portfolio",
+      "item": [
+        {
+          "name": "Landlord Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{landlordToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/portfolio/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["portfolio", "dashboard"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "List (with unreadCount + deepLink)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/notifications?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["notifications"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mark One Read",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/{{notificationId}}/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["notifications", "{{notificationId}}", "read"]
+            }
+          }
+        },
+        {
+          "name": "Mark All Read",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/mark-all-read",
+              "host": ["{{baseUrl}}"],
+              "path": ["notifications", "mark-all-read"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Devices",
+      "item": [
+        {
+          "name": "Register Device (201 new, 200 refresh)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tenantToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{deviceToken}}\",\n  \"platform\": \"IOS\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/devices",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices"]
+            },
+            "description": "Idempotent upsert keyed by token. 201 on first registration; 200 when refreshing."
+          }
+        },
+        {
+          "name": "Unregister Device",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tenantToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceToken}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceToken}}"]
+            },
+            "description": "Idempotent — 204 whether the token existed or not."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Liveness",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+export enum RequestCategory {
+  PLUMBING = 'PLUMBING',
+  ELECTRICAL = 'ELECTRICAL',
+  HVAC = 'HVAC',
+  APPLIANCE = 'APPLIANCE',
+  STRUCTURAL = 'STRUCTURAL',
+  OTHER = 'OTHER',
+}

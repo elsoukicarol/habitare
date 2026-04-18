@@ -1,0 +1,114 @@
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, In } from 'typeorm';
+import { ConfigService } from '@nestjs/config';
+import * as admin from 'firebase-admin';
+import { DeviceToken } from './entities/device-token.entity';
+import {
+  NotificationChannel,
+  NotificationPayload,
+} from './interfaces/notification-channel.interface';
+import { initializeFirebase } from '../../config/firebase.config';
+
+@Injectable()
+export class PushNotificationService implements NotificationChannel, OnModuleInit {
+  private messaging: admin.messaging.Messaging | null = null;
+  private readonly logger = new Logger(PushNotificationService.name);
+
+  constructor(
+    @InjectRepository(DeviceToken)
+    private readonly deviceTokensRepository: Repository<DeviceToken>,
+    private readonly configService: ConfigService,
+  ) {}
+
+  onModuleInit() {
+    this.messaging = initializeFirebase(this.configService);
+  }
+
+  async send(userId: string, payload: NotificationPayload): Promise<void> {
+    if (!this.messaging) return;
+
+    const tokens = await this.deviceTokensRepository.find({
+      where: { userId },
+    });
+
+    if (tokens.length === 0) return;
+
+    await this.sendToTokens(
+      tokens.map((t) => t.token),
+      payload,
+    );
+  }
+
+  async sendBulk(
+    userIds: string[],
+    payload: NotificationPayload,
+  ): Promise<void> {
+    if (!this.messaging || userIds.length === 0) return;
+
+    const tokens = await this.deviceTokensRepository.find({
+      where: { userId: In(userIds) },
+    });
+
+    if (tokens.length === 0) return;
+
+    await this.sendToTokens(
+      tokens.map((t) => t.token),
+      payload,
+    );
+  }
+
+  /**
+   * Idempotent upsert keyed by token.
+   * Returns `{ device, created }` so the controller can emit 201 on new
+   * registrations and 200 on refresh of an existing token (possibly re-
+   * associating it with a different user on device-switch).
+   */
+  async registerDevice(
+    userId: string,
+    token: string,
+    platform: string,
+  ): Promise<{ device: DeviceToken; created: boolean }> {
+    const existing = await this.deviceTokensRepository.findOne({
+      where: { token },
+    });
+    if (existing) {
+      existing.userId = userId;
+      existing.platform = platform as any;
+      const saved = await this.deviceTokensRepository.save(existing);
+      return { device: saved, created: false };
+    }
+    const created = this.deviceTokensRepository.create({
+      userId,
+      token,
+      platform: platform as any,
+    });
+    const saved = await this.deviceTokensRepository.save(created);
+    return { device: saved, created: true };
+  }
+
+  async unregisterDevice(token: string): Promise<void> {
+    // Idempotent: silent success if the token wasn't registered.
+    await this.deviceTokensRepository.delete({ token });
+  }
+
+  private async sendToTokens(
+    tokens: string[],
+    payload: NotificationPayload,
+  ): Promise<void> {
+    if (!this.messaging) return;
+
+    try {
+      await this.messaging.sendEachForMulticast({
+        tokens,
+        notification: {
+          title: payload.title,
+          body: payload.body,
+        },
+        data: payload.data,
+      });
+    } catch (error) {
+      this.logger.error('Failed to send push notification', error);
+    }
+  }
+}

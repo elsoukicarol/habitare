@@ -1,0 +1,6 @@
+export enum ScheduleStatus {
+  PENDING = 'PENDING',
+  ACCEPTED = 'ACCEPTED',
+  COUNTER_PROPOSED = 'COUNTER_PROPOSED',
+  DECLINED = 'DECLINED',
+}
