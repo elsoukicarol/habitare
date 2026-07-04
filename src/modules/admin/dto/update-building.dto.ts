@@ -19,9 +19,5 @@ export class AdminUpdateBuildingDto {
 
   @IsOptional()
   @IsUUID()
-  ownerId?: string;
-
-  @IsOptional()
-  @IsUUID()
   maintainerId?: string;
 }

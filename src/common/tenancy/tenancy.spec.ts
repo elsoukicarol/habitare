@@ -12,7 +12,7 @@ describe('tenancy', () => {
   describe('assertCanAccessRequest', () => {
     const request = {
       tenantId: 'tenant-1',
-      unit: { building: { maintainerId: 'maint-1', ownerId: 'owner-1' } },
+      unit: { building: { maintainerId: 'maint-1' } },
     };
 
     it('allows SUPER_ADMIN', () => {
@@ -34,18 +34,10 @@ describe('tenancy', () => {
     it('rejects a different maintainer', () => {
       expect(() => assertCanAccessRequest(user('maint-2', Role.MAINTAINER), request)).toThrow(NotFoundException);
     });
-
-    it('allows the owning landlord', () => {
-      expect(() => assertCanAccessRequest(user('owner-1', Role.LANDLORD), request)).not.toThrow();
-    });
-
-    it('rejects a different landlord', () => {
-      expect(() => assertCanAccessRequest(user('owner-2', Role.LANDLORD), request)).toThrow(NotFoundException);
-    });
   });
 
   describe('assertCanAccessBuilding', () => {
-    const building = { ownerId: 'owner-1', maintainerId: 'maint-1' };
+    const building = { maintainerId: 'maint-1' };
 
     it('allows SUPER_ADMIN', () => {
       expect(() => assertCanAccessBuilding(user('anyone', Role.SUPER_ADMIN), building)).not.toThrow();
@@ -59,10 +51,6 @@ describe('tenancy', () => {
       expect(() => assertCanAccessBuilding(user('maint-2', Role.MAINTAINER), building)).toThrow(NotFoundException);
     });
 
-    it('allows owner', () => {
-      expect(() => assertCanAccessBuilding(user('owner-1', Role.LANDLORD), building)).not.toThrow();
-    });
-
     it('rejects a tenant', () => {
       expect(() => assertCanAccessBuilding(user('tenant-1', Role.TENANT), building)).toThrow(NotFoundException);
     });
@@ -71,7 +59,7 @@ describe('tenancy', () => {
   describe('assertCanAccessExpense', () => {
     const expense = {
       recordedById: 'maint-1',
-      building: { ownerId: 'owner-1', maintainerId: 'maint-1' },
+      building: { maintainerId: 'maint-1' },
     };
 
     it('allows the recording maintainer', () => {
@@ -82,17 +70,13 @@ describe('tenancy', () => {
       expect(() =>
         assertCanAccessExpense(user('maint-2', Role.MAINTAINER), {
           ...expense,
-          building: { ownerId: 'owner-1', maintainerId: 'maint-other' },
+          building: { maintainerId: 'maint-other' },
         }),
       ).toThrow(NotFoundException);
     });
 
-    it('allows the building owner', () => {
-      expect(() => assertCanAccessExpense(user('owner-1', Role.LANDLORD), expense)).not.toThrow();
-    });
-
-    it('rejects a different owner', () => {
-      expect(() => assertCanAccessExpense(user('owner-2', Role.LANDLORD), expense)).toThrow(NotFoundException);
+    it('allows SUPER_ADMIN', () => {
+      expect(() => assertCanAccessExpense(user('anyone', Role.SUPER_ADMIN), expense)).not.toThrow();
     });
 
     it('rejects a tenant', () => {

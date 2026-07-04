@@ -7,13 +7,11 @@ import {
   Param,
   Post,
   Res,
-  UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { PushNotificationService } from './push-notification.service';
 import { RegisterDeviceDto } from './dto/register-device.dto';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { User } from '../users/entities/user.entity';
 import { ApiStandardErrors } from '../../common/decorators/api-standard-errors.decorator';
@@ -21,7 +19,6 @@ import { ApiStandardErrors } from '../../common/decorators/api-standard-errors.d
 @ApiTags('Devices')
 @ApiBearerAuth('bearerAuth')
 @Controller('devices')
-@UseGuards(JwtAuthGuard)
 export class DevicesController {
   constructor(private readonly pushService: PushNotificationService) {}
 

@@ -10,7 +10,6 @@ import {
   Patch,
   Post,
   Query,
-  UseGuards,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -28,8 +27,7 @@ import { ListUsersQueryDto } from './dto/list-users.query.dto';
 import { AssignTenantToUnitDto } from './dto/assign-tenant-to-unit.dto';
 import { CreateUnitDto } from '../buildings/dto/create-unit.dto';
 import { RegisterDto } from '../auth/dto/register.dto';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../../common/guards/roles.guard';
+import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '../../common/enums';
@@ -46,6 +44,7 @@ export class AdminController {
   ) {}
 
   @Post('bootstrap')
+  @Public()
   @ApiOperation({
     summary: 'First-time super-admin bootstrap (public; fails if one exists)',
     description:
@@ -60,7 +59,6 @@ export class AdminController {
   // --- User Management ---
 
   @Post('users')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.SUPER_ADMIN)
   @ApiBearerAuth('bearerAuth')
   @ApiOperation({ summary: 'Create a user with a specific role' })
@@ -71,7 +69,6 @@ export class AdminController {
   }
 
   @Get('users')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.SUPER_ADMIN)
   @ApiBearerAuth('bearerAuth')
   @ApiOperation({
@@ -84,7 +81,6 @@ export class AdminController {
   }
 
   @Get('users/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.SUPER_ADMIN)
   @ApiBearerAuth('bearerAuth')
   @ApiOperation({ summary: 'Full admin user detail (email included)' })
@@ -95,7 +91,6 @@ export class AdminController {
   }
 
   @Patch('users/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.SUPER_ADMIN)
   @ApiBearerAuth('bearerAuth')
   @ApiOperation({
@@ -113,10 +108,9 @@ export class AdminController {
   // --- Building Management ---
 
   @Post('buildings')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.SUPER_ADMIN)
   @ApiBearerAuth('bearerAuth')
-  @ApiOperation({ summary: 'Create a building and assign owner/maintainer' })
+  @ApiOperation({ summary: 'Create a building and assign a maintainer' })
   @ApiResponse({ status: 201, description: 'Building created' })
   @ApiStandardErrors()
   createBuilding(
@@ -127,7 +121,6 @@ export class AdminController {
   }
 
   @Get('buildings')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.SUPER_ADMIN)
   @ApiBearerAuth('bearerAuth')
   @ApiOperation({ summary: 'Paginated list of all buildings' })
@@ -138,7 +131,6 @@ export class AdminController {
   }
 
   @Patch('buildings/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.SUPER_ADMIN)
   @ApiBearerAuth('bearerAuth')
   @ApiOperation({ summary: 'Patch a building' })
@@ -154,7 +146,6 @@ export class AdminController {
   // --- Unit + tenant assignment (moved under /admin/*) ---
 
   @Post('buildings/:id/units')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.SUPER_ADMIN)
   @ApiBearerAuth('bearerAuth')
   @ApiOperation({ summary: 'Add a unit to a building' })
@@ -169,7 +160,6 @@ export class AdminController {
   }
 
   @Post('units/:id/tenant')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.SUPER_ADMIN)
   @ApiBearerAuth('bearerAuth')
   @ApiOperation({ summary: 'Assign (or re-assign) a tenant to a unit' })
@@ -189,7 +179,6 @@ export class AdminController {
   }
 
   @Delete('units/:id/tenant/:tenantId')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.SUPER_ADMIN)
   @ApiBearerAuth('bearerAuth')
   @HttpCode(HttpStatus.NO_CONTENT)

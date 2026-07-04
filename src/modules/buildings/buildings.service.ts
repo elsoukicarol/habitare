@@ -39,70 +39,23 @@ export class BuildingsService {
     return this.buildingsRepository.save(building);
   }
 
-  async findAllByOwner(ownerId: string): Promise<Building[]> {
-    return this.buildingsRepository.find({
-      where: { ownerId },
-      relations: ['units', 'units.unitTenants', 'units.unitTenants.tenant', 'maintainer'],
-    });
-  }
-
-  /**
-   * Dashboard-optimized read: buildings + units + maintainer, plus
-   * occupied-unit counts via a single grouped query instead of loading
-   * every tenancy row. Avoids the buildings × units × tenants cartesian
-   * fan-out of `findAllByOwner`.
-   */
-  async findAllByOwnerForDashboard(
-    ownerId: string,
-  ): Promise<Array<Building & { occupiedUnitCount: number }>> {
-    const buildings = await this.buildingsRepository.find({
-      where: { ownerId },
-      relations: ['units', 'maintainer'],
-    });
-
-    const unitIds = buildings.flatMap((b) => b.units.map((u) => u.id));
-    if (unitIds.length === 0) {
-      return buildings.map((b) => Object.assign(b, { occupiedUnitCount: 0 }));
-    }
-
-    const occupancyRows = await this.unitTenantsRepository
-      .createQueryBuilder('ut')
-      .select('ut.unit_id', 'unitId')
-      .addSelect('COUNT(*)', 'count')
-      .where('ut.unit_id IN (:...ids)', { ids: unitIds })
-      .groupBy('ut.unit_id')
-      .getRawMany<{ unitId: string; count: string }>();
-
-    const occupancyByUnit = new Map(
-      occupancyRows.map((r) => [r.unitId, Number(r.count)]),
-    );
-
-    return buildings.map((b) => {
-      const occupiedUnitCount = b.units.reduce(
-        (n, u) => n + ((occupancyByUnit.get(u.id) ?? 0) > 0 ? 1 : 0),
-        0,
-      );
-      return Object.assign(b, { occupiedUnitCount });
-    });
-  }
-
   async findAllByMaintainer(maintainerId: string): Promise<Building[]> {
     return this.buildingsRepository.find({
       where: { maintainerId },
-      relations: ['units', 'units.unitTenants', 'units.unitTenants.tenant', 'owner'],
+      relations: ['units', 'units.unitTenants', 'units.unitTenants.tenant'],
     });
   }
 
   async findAll(): Promise<Building[]> {
     return this.buildingsRepository.find({
-      relations: ['units', 'units.unitTenants', 'units.unitTenants.tenant', 'owner', 'maintainer'],
+      relations: ['units', 'units.unitTenants', 'units.unitTenants.tenant', 'maintainer'],
     });
   }
 
   async findById(id: string, user?: User): Promise<Building> {
     const building = await this.buildingsRepository.findOne({
       where: { id },
-      relations: ['units', 'units.unitTenants', 'units.unitTenants.tenant', 'owner', 'maintainer'],
+      relations: ['units', 'units.unitTenants', 'units.unitTenants.tenant', 'maintainer'],
     });
     if (!building) {
       throw new NotFoundException('Building not found');

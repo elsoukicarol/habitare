@@ -30,14 +30,6 @@ export class Building {
   address: string;
 
   @Index()
-  @Column({ name: 'owner_id' })
-  ownerId: string;
-
-  @ManyToOne(() => User, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'owner_id' })
-  owner: User;
-
-  @Index()
   @Column({ name: 'maintainer_id', type: 'uuid', nullable: true })
   maintainerId: string | null;
 

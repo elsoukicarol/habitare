@@ -95,14 +95,12 @@ describe('Phase 7 admin (integration, real DB)', () => {
   describe('admin unit assignment', () => {
     it('addUnit + assignTenantToUnit + removeTenantFromUnit', async () => {
       const rootAdmin = await createUser(dataSource, { role: Role.SUPER_ADMIN });
-      const landlord = await createUser(dataSource, { role: Role.LANDLORD });
       const maintainer = await createUser(dataSource, {
         role: Role.MAINTAINER,
       });
       const tenant = await createUser(dataSource, { role: Role.TENANT });
 
       const building = await createBuilding(dataSource, {
-        ownerId: landlord.id,
         maintainerId: maintainer.id,
         createdById: rootAdmin.id,
       });

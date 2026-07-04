@@ -59,11 +59,8 @@ describe('Phase 8 cross-cutting acceptance checks', () => {
       await expect(
         requests.findById(requestB.id, a.maintainer),
       ).rejects.toMatchObject({ status: 404 });
-      await expect(
-        requests.findById(requestB.id, a.owner),
-      ).rejects.toMatchObject({ status: 404 });
 
-      // Expense in scenario B, read by a landlord from scenario A → 404
+      // Expense in scenario B, read by a maintainer from scenario A → 404
       const expenseRepo = dataSource.getRepository(Expense);
       const expenseB = await expenseRepo.save(
         expenseRepo.create({
@@ -76,7 +73,7 @@ describe('Phase 8 cross-cutting acceptance checks', () => {
         }),
       );
       await expect(
-        expenses.findById(expenseB.id, a.owner),
+        expenses.findById(expenseB.id, a.maintainer),
       ).rejects.toMatchObject({ status: 404 });
 
       // Announcement in scenario B, read by tenant from scenario A → 404
@@ -208,7 +205,7 @@ describe('Phase 8 cross-cutting acceptance checks', () => {
     });
 
     it('date-only field (expense.date) survives as ISO YYYY-MM-DD', async () => {
-      const { owner, building, maintainer } = await buildScenario(dataSource);
+      const { building, maintainer } = await buildScenario(dataSource);
       const repo = dataSource.getRepository(Expense);
       const saved = await repo.save(
         repo.create({
@@ -220,7 +217,7 @@ describe('Phase 8 cross-cutting acceptance checks', () => {
           date: '2026-04-12',
         }),
       );
-      const refreshed = await expenses.findById(saved.id, owner);
+      const refreshed = await expenses.findById(saved.id, maintainer);
       expect(refreshed.date).toBe('2026-04-12');
     });
   });

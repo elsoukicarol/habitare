@@ -6,7 +6,6 @@ import {
   Param,
   Query,
   Res,
-  UseGuards,
   UseInterceptors,
   UploadedFiles,
   ParseUUIDPipe,
@@ -27,8 +26,6 @@ import { CloseRequestDto } from './dto/close-request.dto';
 import { ProposeScheduleDto } from './dto/schedule-request.dto';
 import { DeclineScheduleDto } from './dto/decline-schedule.dto';
 import { CreateCommentDto } from './dto/create-comment.dto';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '../../common/enums';
@@ -40,6 +37,7 @@ import {
   multerOptions,
 } from '../../common/upload/multer-options';
 import { PaginationQueryDto } from '../../common/pagination/pagination-query.dto';
+import { ListRequestsQueryDto } from './dto/list-requests.query.dto';
 import { AttachmentsService } from '../../common/attachments/attachments.service';
 import {
   AttachmentEntityType,
@@ -50,7 +48,6 @@ import { ApiStandardErrors } from '../../common/decorators/api-standard-errors.d
 @ApiTags('MaintenanceRequests')
 @ApiBearerAuth('bearerAuth')
 @Controller('maintenance-requests')
-@UseGuards(JwtAuthGuard, RolesGuard)
 export class RequestsController {
   constructor(
     private readonly requestsService: RequestsService,
@@ -72,16 +69,16 @@ export class RequestsController {
   }
 
   @Get()
-  @Roles(Role.TENANT, Role.MAINTAINER, Role.LANDLORD, Role.SUPER_ADMIN)
-  @ApiOperation({ summary: 'List requests in user scope' })
+  @Roles(Role.TENANT, Role.MAINTAINER, Role.SUPER_ADMIN)
+  @ApiOperation({ summary: 'List requests in user scope (optional status filter)' })
   @ApiResponse({ status: 200, description: 'Paginated requests' })
   @ApiStandardErrors()
-  findAll(@CurrentUser() user: User, @Query() query: PaginationQueryDto) {
+  findAll(@CurrentUser() user: User, @Query() query: ListRequestsQueryDto) {
     return this.requestsService.findAll(user, query);
   }
 
   @Get(':id')
-  @Roles(Role.TENANT, Role.MAINTAINER, Role.LANDLORD, Role.SUPER_ADMIN)
+  @Roles(Role.TENANT, Role.MAINTAINER, Role.SUPER_ADMIN)
   @ApiOperation({ summary: 'Request detail' })
   @ApiResponse({ status: 200, description: 'Request detail' })
   @ApiStandardErrors()
@@ -218,7 +215,7 @@ export class RequestsController {
   }
 
   @Get(':id/schedule')
-  @Roles(Role.TENANT, Role.MAINTAINER, Role.LANDLORD, Role.SUPER_ADMIN)
+  @Roles(Role.TENANT, Role.MAINTAINER, Role.SUPER_ADMIN)
   getScheduleProposals(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: User,
@@ -244,7 +241,7 @@ export class RequestsController {
   // --- Photo / attachment downloads ---
 
   @Get(':id/photo-urls')
-  @Roles(Role.TENANT, Role.MAINTAINER, Role.LANDLORD, Role.SUPER_ADMIN)
+  @Roles(Role.TENANT, Role.MAINTAINER, Role.SUPER_ADMIN)
   async getPhotoUrls(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: User,
@@ -259,7 +256,7 @@ export class RequestsController {
   }
 
   @Get(':id/photos/:index')
-  @Roles(Role.TENANT, Role.MAINTAINER, Role.LANDLORD, Role.SUPER_ADMIN)
+  @Roles(Role.TENANT, Role.MAINTAINER, Role.SUPER_ADMIN)
   async downloadPhoto(
     @Param('id', ParseUUIDPipe) id: string,
     @Param('index') index: string,

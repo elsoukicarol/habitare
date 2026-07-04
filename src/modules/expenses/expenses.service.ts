@@ -6,13 +6,11 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { Expense } from './entities/expense.entity';
-import { ExpenseFlag } from './entities/expense-flag.entity';
 import { CreateExpenseDto } from './dto/create-expense.dto';
 import { UpdateExpenseDto } from './dto/update-expense.dto';
-import { FlagExpenseDto } from './dto/flag-expense.dto';
 import { BuildingsService } from '../buildings/buildings.service';
 import { User } from '../users/entities/user.entity';
-import { assertCanAccessBuilding, assertCanAccessExpense } from '../../common/tenancy/tenancy';
+import { assertCanAccessExpense } from '../../common/tenancy/tenancy';
 import {
   paginate,
   Paginated,
@@ -55,8 +53,6 @@ export class ExpensesService {
   constructor(
     @InjectRepository(Expense)
     private readonly expensesRepository: Repository<Expense>,
-    @InjectRepository(ExpenseFlag)
-    private readonly flagsRepository: Repository<ExpenseFlag>,
     private readonly buildingsService: BuildingsService,
     private readonly attachmentsService: AttachmentsService,
   ) {}
@@ -127,9 +123,9 @@ export class ExpensesService {
   }
 
   /**
-   * Flat scope-aware list. Landlord sees expenses for their buildings;
-   * maintainer sees expenses for their assigned buildings. Optional
-   * buildingId/category/from/to filters apply on top.
+   * Flat scope-aware list. Maintainer sees expenses for their assigned
+   * buildings; admin sees all. Optional buildingId/category/from/to
+   * filters apply on top.
    */
   async list(
     user: User,
@@ -229,10 +225,6 @@ export class ExpensesService {
       const all = await this.buildingsService.findAll();
       return all.map((b) => b.id);
     }
-    if (user.role === Role.LANDLORD) {
-      const owned = await this.buildingsService.findAllByOwner(user.id);
-      return owned.map((b) => b.id);
-    }
     if (user.role === Role.MAINTAINER) {
       const assigned = await this.buildingsService.findAllByMaintainer(user.id);
       return assigned.map((b) => b.id);
@@ -277,30 +269,5 @@ export class ExpensesService {
     }
 
     return result;
-  }
-
-  /**
-   * Write-only in Release A. Landlord flags an expense for admin review.
-   * The expense's building must belong to the landlord. No admin read
-   * endpoint exists yet — that's Release C.
-   */
-  async flag(id: string, user: User, dto: FlagExpenseDto): Promise<void> {
-    if (user.role !== Role.LANDLORD) {
-      throw new ForbiddenException('Only landlords can flag expenses');
-    }
-    // findById with the user enforces tenancy — throws NotFound if the
-    // landlord doesn't own the building on this expense.
-    const expense = await this.findById(id, user);
-    if (expense.building?.ownerId !== user.id) {
-      throw new ForbiddenException('You do not own the building on this expense');
-    }
-    await this.flagsRepository.save(
-      this.flagsRepository.create({
-        expenseId: expense.id,
-        flaggedById: user.id,
-        reason: dto.reason,
-        notes: dto.notes ?? null,
-      }),
-    );
   }
 }

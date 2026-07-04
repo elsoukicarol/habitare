@@ -32,11 +32,6 @@ export interface MaintainerContextView {
   pendingSignOffCount: number;
 }
 
-export interface LandlordContextView {
-  ownedBuildingsCount: number;
-  totalUnits: number;
-}
-
 export interface CurrentUserView {
   id: string;
   name: string;
@@ -46,7 +41,6 @@ export interface CurrentUserView {
   notificationPrefs: NotificationPrefsView;
   tenantContext?: TenantContextView;
   maintainerContext?: MaintainerContextView;
-  landlordContext?: LandlordContextView;
   createdAt: string;
 }
 

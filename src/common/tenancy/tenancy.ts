@@ -11,20 +11,17 @@ interface ScopedRequest {
   unit?: {
     building?: {
       maintainerId?: string | null;
-      ownerId?: string | null;
     } | null;
   } | null;
 }
 
 interface ScopedBuilding {
-  ownerId?: string | null;
   maintainerId?: string | null;
 }
 
 interface ScopedExpense {
   recordedById: string;
   building?: {
-    ownerId?: string | null;
     maintainerId?: string | null;
   } | null;
 }
@@ -39,7 +36,6 @@ export function assertCanAccessRequest(user: AuthUser, request: ScopedRequest): 
 
   const building = request.unit?.building;
   if (user.role === Role.MAINTAINER && building?.maintainerId === user.id) return;
-  if (user.role === Role.LANDLORD && building?.ownerId === user.id) return;
 
   throw requestNotFound();
 }
@@ -47,7 +43,6 @@ export function assertCanAccessRequest(user: AuthUser, request: ScopedRequest): 
 export function assertCanAccessBuilding(user: AuthUser, building: ScopedBuilding): void {
   if (user.role === Role.SUPER_ADMIN) return;
   if (user.role === Role.MAINTAINER && building.maintainerId === user.id) return;
-  if (user.role === Role.LANDLORD && building.ownerId === user.id) return;
 
   throw buildingNotFound();
 }
@@ -57,7 +52,6 @@ export function assertCanAccessExpense(user: AuthUser, expense: ScopedExpense): 
   if (user.role === Role.MAINTAINER && expense.recordedById === user.id) return;
 
   const building = expense.building;
-  if (user.role === Role.LANDLORD && building?.ownerId === user.id) return;
   if (user.role === Role.MAINTAINER && building?.maintainerId === user.id) return;
 
   throw expenseNotFound();

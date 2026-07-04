@@ -2,11 +2,10 @@ import { INestApplication } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { createDbTestApp, resetDatabase } from './db-test-app';
-import { buildScenario, createUser, createBuilding, createUnit } from './fixtures';
+import { buildScenario, createUser, createUnit } from './fixtures';
 import { InvitationsService } from '../src/modules/invitations/invitations.service';
 import { EmailService } from '../src/common/services/email.service';
 import { Invitation } from '../src/modules/invitations/entities/invitation.entity';
-import { User } from '../src/modules/users/entities/user.entity';
 import { UnitTenant } from '../src/modules/buildings/entities/unit-tenant.entity';
 import { Role } from '../src/common/enums';
 
@@ -37,9 +36,9 @@ describe('Phase 5 invitations (integration, real DB)', () => {
   });
 
   describe('unified createInvitation', () => {
-    it('landlord invites a maintainer for their own building', async () => {
+    it('admin invites a maintainer for a building', async () => {
       const scen = await buildScenario(dataSource);
-      const sent = await invitations.createUnified(scen.owner, {
+      const sent = await invitations.createUnified(scen.admin, {
         email: 'new-maintainer@test.local',
         role: Role.MAINTAINER,
         buildingId: scen.building.id,
@@ -62,11 +61,11 @@ describe('Phase 5 invitations (integration, real DB)', () => {
       ).rejects.toMatchObject({ status: 403 });
     });
 
-    it('landlord cannot invite for a building they do not own', async () => {
+    it('maintainer cannot invite a tenant for a building they are not assigned to', async () => {
       const scen = await buildScenario(dataSource);
       const other = await buildScenario(dataSource);
       await expect(
-        invitations.createUnified(scen.owner, {
+        invitations.createUnified(scen.maintainer, {
           email: 'new-tenant@test.local',
           role: Role.TENANT,
           buildingId: other.building.id,
@@ -147,14 +146,14 @@ describe('Phase 5 invitations (integration, real DB)', () => {
 
     it('rejects revoked tokens', async () => {
       const scen = await buildScenario(dataSource);
-      const inv = await invitations.createUnified(scen.owner, {
+      const inv = await invitations.createUnified(scen.admin, {
         email: 'revoke-me@test.local',
         role: Role.MAINTAINER,
         buildingId: scen.building.id,
       });
       const rawToken = sentInvites[0].token;
 
-      await invitations.revoke(inv.id, scen.owner);
+      await invitations.revoke(inv.id, scen.admin);
 
       await expect(invitations.getPublicByToken(rawToken)).rejects.toMatchObject({
         status: 400,
@@ -171,14 +170,14 @@ describe('Phase 5 invitations (integration, real DB)', () => {
   describe('revoke', () => {
     it('admin can revoke any invitation; revokedAt is set', async () => {
       const scen = await buildScenario(dataSource);
-      const admin = await createUser(dataSource, { role: Role.SUPER_ADMIN });
-      const inv = await invitations.createUnified(scen.owner, {
+      const otherAdmin = await createUser(dataSource, { role: Role.SUPER_ADMIN });
+      const inv = await invitations.createUnified(scen.admin, {
         email: 'to-revoke@test.local',
         role: Role.MAINTAINER,
         buildingId: scen.building.id,
       });
 
-      await invitations.revoke(inv.id, admin);
+      await invitations.revoke(inv.id, otherAdmin);
 
       const fresh = await dataSource
         .getRepository(Invitation)
@@ -186,55 +185,60 @@ describe('Phase 5 invitations (integration, real DB)', () => {
       expect(fresh.revokedAt).not.toBeNull();
     });
 
-    it('unrelated landlord cannot revoke', async () => {
+    it('an unrelated maintainer cannot revoke an invitation they did not send', async () => {
       const scen = await buildScenario(dataSource);
-      const otherLandlord = await buildScenario(dataSource);
-      const inv = await invitations.createUnified(scen.owner, {
-        email: 'cannot-revoke@test.local',
-        role: Role.MAINTAINER,
+      const other = await buildScenario(dataSource);
+      const vacantUnit = await createUnit(dataSource, {
         buildingId: scen.building.id,
+        unitNumber: '5E',
+      });
+      const inv = await invitations.createUnified(scen.maintainer, {
+        email: 'cannot-revoke@test.local',
+        role: Role.TENANT,
+        buildingId: scen.building.id,
+        unitId: vacantUnit.id,
       });
 
       await expect(
-        invitations.revoke(inv.id, otherLandlord.owner),
+        invitations.revoke(inv.id, other.maintainer),
       ).rejects.toMatchObject({ status: 403 });
     });
 
     it('double-revoke → 409', async () => {
       const scen = await buildScenario(dataSource);
-      const inv = await invitations.createUnified(scen.owner, {
+      const inv = await invitations.createUnified(scen.admin, {
         email: 'twice@test.local',
         role: Role.MAINTAINER,
         buildingId: scen.building.id,
       });
-      await invitations.revoke(inv.id, scen.owner);
-      await expect(invitations.revoke(inv.id, scen.owner)).rejects.toMatchObject({
+      await invitations.revoke(inv.id, scen.admin);
+      await expect(invitations.revoke(inv.id, scen.admin)).rejects.toMatchObject({
         status: 409,
       });
     });
   });
 
   describe('listForUser scope + counts', () => {
-    it('landlord sees invitations for their buildings with counts', async () => {
+    it('admin sees all invitations with counts', async () => {
       const scen = await buildScenario(dataSource);
       // Three invitations: one pending, one revoked, one expired
-      const pending = await invitations.createUnified(scen.owner, {
+      const pending = await invitations.createUnified(scen.admin, {
         email: 'pending@test.local',
         role: Role.MAINTAINER,
         buildingId: scen.building.id,
       });
-      const revoked = await invitations.createUnified(scen.owner, {
+      const revoked = await invitations.createUnified(scen.admin, {
         email: 'revoked@test.local',
         role: Role.MAINTAINER,
         buildingId: scen.building.id,
       });
-      await invitations.revoke(revoked.id, scen.owner);
+      await invitations.revoke(revoked.id, scen.admin);
       // Manually expire one
       await dataSource
         .getRepository(Invitation)
         .update(pending.id, { expiresAt: new Date(Date.now() - 3600_000) });
 
-      const result = await invitations.listForUser(scen.owner, {
+      const result = await invitations.listForUser(scen.admin, {
         page: 1,
         limit: 20,
       });
@@ -256,9 +260,9 @@ describe('Phase 5 invitations (integration, real DB)', () => {
         buildingId: scen.building.id,
         unitId: vacantUnit.id,
       });
-      // Landlord also invites someone else — maintainer should not see this.
-      await invitations.createUnified(scen.owner, {
-        email: 'landlord-sent@test.local',
+      // Admin also invites someone else — maintainer should not see this.
+      await invitations.createUnified(scen.admin, {
+        email: 'admin-sent@test.local',
         role: Role.MAINTAINER,
         buildingId: scen.building.id,
       });

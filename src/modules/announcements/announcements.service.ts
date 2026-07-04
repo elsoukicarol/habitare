@@ -147,7 +147,7 @@ export class AnnouncementsService {
       throw new NotFoundException('Announcement not found');
     }
 
-    // Scope: tenant must be a recipient; maintainer must be the creator or assigned to the building; landlord must own the building.
+    // Scope: tenant must be a recipient; maintainer must be the creator or assigned to the building.
     if (user.role === Role.TENANT) {
       const isRecipient = announcement.recipients?.some(
         (r) => r.tenantId === user.id,
@@ -159,10 +159,6 @@ export class AnnouncementsService {
       const isCreator = announcement.createdById === user.id;
       const isAssigned = announcement.building?.maintainerId === user.id;
       if (!isCreator && !isAssigned) {
-        throw new NotFoundException('Announcement not found');
-      }
-    } else if (user.role === Role.LANDLORD) {
-      if (announcement.building?.ownerId !== user.id) {
         throw new NotFoundException('Announcement not found');
       }
     }

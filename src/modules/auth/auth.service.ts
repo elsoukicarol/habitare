@@ -26,13 +26,11 @@ import {
   LoginResponseView,
   TenantContextView,
   MaintainerContextView,
-  LandlordContextView,
 } from './dto/current-user.dto';
 import { PasswordResetToken } from './entities/password-reset-token.entity';
 import { Role, RequestStatus } from '../../common/enums';
 import { BuildingsService } from '../buildings/buildings.service';
 import { Building } from '../buildings/entities/building.entity';
-import { Unit } from '../buildings/entities/unit.entity';
 import { UnitTenant } from '../buildings/entities/unit-tenant.entity';
 import { MaintenanceRequest } from '../requests/entities/maintenance-request.entity';
 import { ResolutionSignoff } from '../requests/entities/resolution-signoff.entity';
@@ -180,8 +178,6 @@ export class AuthService {
       base.tenantContext = await this.buildTenantContext(user.id);
     } else if (user.role === Role.MAINTAINER) {
       base.maintainerContext = await this.buildMaintainerContext(user.id);
-    } else if (user.role === Role.LANDLORD) {
-      base.landlordContext = await this.buildLandlordContext(user.id);
     }
 
     return base;
@@ -351,27 +347,6 @@ export class AuthService {
       needsAckCount,
       inProgressCount,
       pendingSignOffCount,
-    };
-  }
-
-  private async buildLandlordContext(
-    userId: string,
-  ): Promise<LandlordContextView> {
-    const buildings = await this.dataSource
-      .getRepository(Building)
-      .find({ where: { ownerId: userId }, select: ['id'] });
-    const buildingIds = buildings.map((b) => b.id);
-
-    const totalUnits =
-      buildingIds.length === 0
-        ? 0
-        : await this.dataSource
-            .getRepository(Unit)
-            .count({ where: { buildingId: In(buildingIds) } });
-
-    return {
-      ownedBuildingsCount: buildings.length,
-      totalUnits,
     };
   }
 

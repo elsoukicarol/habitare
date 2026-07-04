@@ -1,6 +1,5 @@
 export enum Role {
   SUPER_ADMIN = 'SUPER_ADMIN',
-  LANDLORD = 'LANDLORD',
   MAINTAINER = 'MAINTAINER',
   TENANT = 'TENANT',
 }

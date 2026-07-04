@@ -7,13 +7,10 @@ import {
   Param,
   Query,
   Res,
-  UseGuards,
   UseInterceptors,
   UploadedFile,
   ParseUUIDPipe,
   NotFoundException,
-  HttpCode,
-  HttpStatus,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
@@ -21,13 +18,10 @@ import type { Response } from 'express';
 import { ExpensesService } from './expenses.service';
 import { CreateExpenseDto } from './dto/create-expense.dto';
 import { UpdateExpenseDto } from './dto/update-expense.dto';
-import { FlagExpenseDto } from './dto/flag-expense.dto';
 import {
   ExpenseSummaryQueryDto,
   ListExpensesQueryDto,
 } from './dto/list-expenses.query.dto';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '../../common/enums';
@@ -46,7 +40,6 @@ import { ApiStandardErrors } from '../../common/decorators/api-standard-errors.d
 @ApiTags('Expenses')
 @ApiBearerAuth('bearerAuth')
 @Controller('expenses')
-@UseGuards(JwtAuthGuard, RolesGuard)
 export class ExpensesController {
   constructor(
     private readonly expensesService: ExpensesService,
@@ -54,7 +47,7 @@ export class ExpensesController {
   ) {}
 
   @Get()
-  @Roles(Role.MAINTAINER, Role.LANDLORD, Role.SUPER_ADMIN)
+  @Roles(Role.MAINTAINER, Role.SUPER_ADMIN)
   @ApiOperation({ summary: 'List expenses in caller scope, with filters' })
   @ApiResponse({ status: 200, description: 'Paginated expenses' })
   @ApiStandardErrors()
@@ -63,7 +56,7 @@ export class ExpensesController {
   }
 
   @Get('summary')
-  @Roles(Role.MAINTAINER, Role.LANDLORD, Role.SUPER_ADMIN)
+  @Roles(Role.MAINTAINER, Role.SUPER_ADMIN)
   @ApiOperation({ summary: 'Category breakdown + totals for a period' })
   @ApiResponse({ status: 200, description: 'Summary' })
   @ApiStandardErrors()
@@ -86,7 +79,7 @@ export class ExpensesController {
   }
 
   @Get(':id')
-  @Roles(Role.MAINTAINER, Role.LANDLORD)
+  @Roles(Role.MAINTAINER, Role.SUPER_ADMIN)
   @ApiOperation({ summary: 'Expense detail' })
   @ApiResponse({ status: 200, description: 'Expense detail' })
   @ApiStandardErrors()
@@ -95,7 +88,7 @@ export class ExpensesController {
   }
 
   @Get(':id/receipt')
-  @Roles(Role.MAINTAINER, Role.LANDLORD)
+  @Roles(Role.MAINTAINER, Role.SUPER_ADMIN)
   @ApiOperation({
     summary: 'Download / preview receipt (302 to presigned S3 URL)',
   })
@@ -128,23 +121,5 @@ export class ExpensesController {
     @Body() dto: UpdateExpenseDto,
   ) {
     return this.expensesService.update(id, user, dto);
-  }
-
-  @Post(':id/flag')
-  @Roles(Role.LANDLORD)
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({
-    summary: 'Landlord flags an expense for admin review',
-    description:
-      'Write-only. No read endpoint exists until Release C (admin module).',
-  })
-  @ApiResponse({ status: 204, description: 'Flag recorded' })
-  @ApiStandardErrors()
-  async flag(
-    @Param('id', ParseUUIDPipe) id: string,
-    @CurrentUser() user: User,
-    @Body() dto: FlagExpenseDto,
-  ): Promise<void> {
-    await this.expensesService.flag(id, user, dto);
   }
 }

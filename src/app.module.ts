@@ -5,6 +5,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { getDatabaseConfig } from './config/database.config';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { RolesGuard } from './common/guards/roles.guard';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { BuildingsModule } from './modules/buildings/buildings.module';
@@ -13,7 +15,6 @@ import { AnnouncementsModule } from './modules/announcements/announcements.modul
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { ExpensesModule } from './modules/expenses/expenses.module';
-import { OwnerModule } from './modules/owner/owner.module';
 import { InvitationsModule } from './modules/invitations/invitations.module';
 import { S3Module } from './common/services/s3.module';
 import { AttachmentsModule } from './common/attachments/attachments.module';
@@ -43,9 +44,14 @@ import { HealthModule } from './health/health.module';
     NotificationsModule,
     AdminModule,
     ExpensesModule,
-    OwnerModule,
     InvitationsModule,
   ],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [
+    // Order matters — guards run top-to-bottom: throttle, then authenticate,
+    // then authorize. Everything is authenticated by default; opt out with @Public().
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
+  ],
 })
 export class AppModule {}

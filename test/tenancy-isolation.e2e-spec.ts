@@ -17,12 +17,11 @@ import { JwtAuthGuard } from '../src/common/guards/jwt-auth.guard';
 import { RolesGuard } from '../src/common/guards/roles.guard';
 import { Role } from '../src/common/enums';
 
-// A Building owned by "owner-A" and maintained by "maint-A".
-// Users "owner-B" and "maint-B" must see it as if it doesn't exist.
+// A Building maintained by "maint-A".
+// Users "maint-B" and tenants must see it as if it doesn't exist.
 const building = {
   id: '11111111-1111-1111-1111-111111111111',
   name: 'Casa del Mar',
-  ownerId: 'owner-A',
   maintainerId: 'maint-A',
   units: [],
 };
@@ -64,18 +63,11 @@ describe('Buildings tenancy isolation (e2e)', () => {
     await app.close();
   });
 
-  it('owner-A reads their own building → 200', async () => {
-    callerRef.user = { id: 'owner-A', role: Role.LANDLORD };
+  it('assigned maintainer reads their own building → 200', async () => {
+    callerRef.user = { id: 'maint-A', role: Role.MAINTAINER };
     await request(app.getHttpServer())
       .get('/buildings/11111111-1111-1111-1111-111111111111')
       .expect(200);
-  });
-
-  it('owner-B reads owner-A\'s building → 404', async () => {
-    callerRef.user = { id: 'owner-B', role: Role.LANDLORD };
-    await request(app.getHttpServer())
-      .get('/buildings/11111111-1111-1111-1111-111111111111')
-      .expect(404);
   });
 
   it('unassigned maintainer reads a different building → 404', async () => {

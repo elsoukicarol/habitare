@@ -35,7 +35,7 @@ export async function createUser(
 
 export async function createBuilding(
   ds: DataSource,
-  opts: { ownerId: string; maintainerId?: string | null; createdById: string },
+  opts: { maintainerId?: string | null; createdById: string },
 ): Promise<Building> {
   const repo = ds.getRepository(Building);
   return repo.save(
@@ -44,7 +44,6 @@ export async function createBuilding(
       country: 'ES',
       city: 'Madrid',
       address: '1 Test St',
-      ownerId: opts.ownerId,
       maintainerId: opts.maintainerId ?? null,
       createdById: opts.createdById,
     }),
@@ -106,14 +105,13 @@ export async function createRequest(
  * Returns references so tests can drive the scheduling state machine.
  */
 export async function buildScenario(ds: DataSource) {
-  const owner = await createUser(ds, { role: Role.LANDLORD });
+  const admin = await createUser(ds, { role: Role.SUPER_ADMIN });
   const maintainer = await createUser(ds, { role: Role.MAINTAINER });
   const tenant = await createUser(ds, { role: Role.TENANT });
 
   const building = await createBuilding(ds, {
-    ownerId: owner.id,
     maintainerId: maintainer.id,
-    createdById: owner.id,
+    createdById: admin.id,
   });
   const unit = await createUnit(ds, { buildingId: building.id });
   await assignTenant(ds, { unitId: unit.id, tenantId: tenant.id });
@@ -123,5 +121,5 @@ export async function buildScenario(ds: DataSource) {
     tenantId: tenant.id,
   });
 
-  return { owner, maintainer, tenant, building, unit, request };
+  return { admin, maintainer, tenant, building, unit, request };
 }

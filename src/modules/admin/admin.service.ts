@@ -101,12 +101,6 @@ export class AdminService {
   // --- Building Management ---
 
   async createBuilding(admin: User, dto: AdminCreateBuildingDto) {
-    // Validate owner exists and has OWNER role
-    const owner = await this.usersService.findById(dto.ownerId);
-    if (owner.role !== Role.LANDLORD) {
-      throw new BadRequestException('Specified owner does not have the OWNER role');
-    }
-
     if (dto.maintainerId) {
       const maintainer = await this.usersService.findById(dto.maintainerId);
       if (maintainer.role !== Role.MAINTAINER) {
@@ -119,7 +113,6 @@ export class AdminService {
       country: dto.country,
       city: dto.city,
       address: dto.address,
-      ownerId: dto.ownerId,
       maintainerId: dto.maintainerId || null,
     } as any);
 
@@ -174,13 +167,6 @@ export class AdminService {
   }
 
   async updateBuilding(id: string, dto: AdminUpdateBuildingDto) {
-    if (dto.ownerId) {
-      const owner = await this.usersService.findById(dto.ownerId);
-      if (owner.role !== Role.LANDLORD) {
-        throw new BadRequestException('Specified owner does not have the OWNER role');
-      }
-    }
-
     if (dto.maintainerId) {
       const maintainer = await this.usersService.findById(dto.maintainerId);
       if (maintainer.role !== Role.MAINTAINER) {

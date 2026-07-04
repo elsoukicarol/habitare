@@ -264,9 +264,7 @@ export class InvitationsService {
         }),
       );
 
-      if (invitation.role === Role.LANDLORD && invitation.buildingId) {
-        await buildingRepo.update(invitation.buildingId, { ownerId: savedUser.id });
-      } else if (invitation.role === Role.MAINTAINER && invitation.buildingId) {
+      if (invitation.role === Role.MAINTAINER && invitation.buildingId) {
         await buildingRepo.update(invitation.buildingId, { maintainerId: savedUser.id });
       } else if (
         invitation.role === Role.TENANT &&
@@ -289,8 +287,7 @@ export class InvitationsService {
 
   /**
    * Unified create. Role-based permissions:
-   *  - SUPER_ADMIN: no restriction
-   *  - LANDLORD: invite MAINTAINER or TENANT for buildings they own
+   *  - SUPER_ADMIN: no restriction (invites maintainers directly, plus tenants)
    *  - MAINTAINER: invite TENANT for buildings they're assigned to
    */
   async createUnified(inviter: User, dto: CreateInvitationDto): Promise<Invitation> {
@@ -332,17 +329,10 @@ export class InvitationsService {
       throw new ConflictException('Invitation has already been revoked');
     }
 
-    // Caller must be SUPER_ADMIN, the inviter, or (if landlord) the owner of the building.
+    // Caller must be SUPER_ADMIN or the inviter.
     const isAdmin = user.role === Role.SUPER_ADMIN;
     const isInviter = invitation.invitedById === user.id;
-    let ownsBuilding = false;
-    if (user.role === Role.LANDLORD && invitation.buildingId) {
-      const building = await this.dataSource
-        .getRepository(Building)
-        .findOne({ where: { id: invitation.buildingId } });
-      ownsBuilding = building?.ownerId === user.id;
-    }
-    if (!isAdmin && !isInviter && !ownsBuilding) {
+    if (!isAdmin && !isInviter) {
       throw new ForbiddenException('You cannot revoke this invitation');
     }
 
@@ -357,8 +347,6 @@ export class InvitationsService {
       counts: Record<'pending' | 'accepted' | 'expired' | 'revoked', number>;
     }
   > {
-    const buildingIds = await this.scopeBuildingIds(user);
-
     const qb = this.invitationsRepository
       .createQueryBuilder('i')
       .leftJoinAndSelect('i.invitedBy', 'invitedBy')
@@ -367,15 +355,6 @@ export class InvitationsService {
     if (user.role !== Role.SUPER_ADMIN) {
       if (user.role === Role.MAINTAINER) {
         qb.where('i.invitedById = :uid', { uid: user.id });
-      } else if (user.role === Role.LANDLORD) {
-        if (buildingIds.length > 0) {
-          qb.where(
-            '(i.buildingId IN (:...bids) OR i.invitedById = :uid)',
-            { bids: buildingIds, uid: user.id },
-          );
-        } else {
-          qb.where('i.invitedById = :uid', { uid: user.id });
-        }
       } else {
         // Other roles don't see invitations at all — return empty.
         return {
@@ -409,42 +388,11 @@ export class InvitationsService {
     };
   }
 
-  private async scopeBuildingIds(user: User): Promise<string[]> {
-    if (user.role === Role.LANDLORD) {
-      const owned = await this.buildingsService.findAllByOwner(user.id);
-      return owned.map((b) => b.id);
-    }
-    if (user.role === Role.MAINTAINER) {
-      const assigned = await this.buildingsService.findAllByMaintainer(user.id);
-      return assigned.map((b) => b.id);
-    }
-    return [];
-  }
-
   private async assertAllowedToInvite(
     inviter: User,
     dto: CreateInvitationDto,
   ): Promise<void> {
     if (inviter.role === Role.SUPER_ADMIN) return;
-
-    if (inviter.role === Role.LANDLORD) {
-      if (dto.role !== Role.MAINTAINER && dto.role !== Role.TENANT) {
-        throw new ForbiddenException(
-          'Landlords may only invite maintainers or tenants',
-        );
-      }
-      if (!dto.buildingId) {
-        throw new BadRequestException('buildingId is required');
-      }
-      const building = await this.buildingsService.findById(dto.buildingId);
-      if (building.ownerId !== inviter.id) {
-        throw new ForbiddenException('You do not own this building');
-      }
-      if (dto.role === Role.TENANT && !dto.unitId) {
-        throw new BadRequestException('unitId is required for tenant invites');
-      }
-      return;
-    }
 
     if (inviter.role === Role.MAINTAINER) {
       if (dto.role !== Role.TENANT) {

@@ -17,9 +17,6 @@ export class AdminCreateBuildingDto {
   @IsNotEmpty()
   address: string;
 
-  @IsUUID()
-  ownerId: string;
-
   @IsOptional()
   @IsUUID()
   maintainerId?: string;

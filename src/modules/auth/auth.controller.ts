@@ -6,7 +6,6 @@ import {
   Body,
   HttpCode,
   HttpStatus,
-  UseGuards,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -20,7 +19,7 @@ import { LoginDto } from './dto/login.dto';
 import { UpdateMeDto } from './dto/update-me.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { Public } from '../../common/decorators/public.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { User } from '../users/entities/user.entity';
 import { ApiStandardErrors } from '../../common/decorators/api-standard-errors.decorator';
@@ -32,6 +31,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('login')
+  @Public()
   @ApiOperation({ summary: 'Sign in' })
   @ApiResponse({ status: 200, description: 'Authenticated; returns { token, user }' })
   @ApiResponse({ status: 401, description: 'Invalid credentials' })
@@ -41,6 +41,7 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @Public()
   @ApiOperation({
     summary: 'Exchange a refresh token for a new access+refresh pair',
     description: 'Legacy endpoint retained for clients that still rely on refresh rotation. Not part of Release A spec.',
@@ -52,7 +53,6 @@ export class AuthController {
   }
 
   @Post('logout')
-  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth('bearerAuth')
   @ApiOperation({
@@ -67,12 +67,11 @@ export class AuthController {
   }
 
   @Get('me')
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth('bearerAuth')
   @ApiOperation({
     summary: 'Get current user with nested scope data',
     description:
-      'Returns the authenticated user with role-specific context (tenantContext | maintainerContext | landlordContext).',
+      'Returns the authenticated user with role-specific context (tenantContext | maintainerContext).',
   })
   @ApiResponse({ status: 200, description: 'Current user' })
   @ApiStandardErrors()
@@ -81,7 +80,6 @@ export class AuthController {
   }
 
   @Patch('me')
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth('bearerAuth')
   @ApiOperation({
     summary: 'Update own profile',
@@ -95,6 +93,7 @@ export class AuthController {
   }
 
   @Post('forgot-password')
+  @Public()
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Trigger password-reset email',
@@ -107,6 +106,7 @@ export class AuthController {
   }
 
   @Post('reset-password')
+  @Public()
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Complete password reset with a token',

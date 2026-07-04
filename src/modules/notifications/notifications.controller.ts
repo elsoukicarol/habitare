@@ -6,12 +6,10 @@ import {
   HttpStatus,
   Param,
   Query,
-  UseGuards,
   ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { NotificationsService } from './notifications.service';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { User } from '../users/entities/user.entity';
 import { ApiStandardErrors } from '../../common/decorators/api-standard-errors.decorator';
@@ -19,7 +17,6 @@ import { ApiStandardErrors } from '../../common/decorators/api-standard-errors.d
 @ApiTags('Notifications')
 @ApiBearerAuth('bearerAuth')
 @Controller('notifications')
-@UseGuards(JwtAuthGuard)
 export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
 

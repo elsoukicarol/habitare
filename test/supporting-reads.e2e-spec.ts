@@ -48,7 +48,7 @@ describe('Phase 3 supporting reads (integration)', () => {
       expect(view).toEqual({ id: 'u', name: 'Alice', role: 'tenant' });
     });
 
-    it('includes email when caller is SUPER_ADMIN or landlord-viewing-maintainer', () => {
+    it('includes email when caller is SUPER_ADMIN', () => {
       const view = toUserPublicView(
         { id: 'u', name: 'Bob', role: Role.MAINTAINER },
         { includeEmail: true, email: 'bob@x.test' },
@@ -59,9 +59,9 @@ describe('Phase 3 supporting reads (integration)', () => {
 
   describe('BuildingView shapes', () => {
     it('counts units + primary tenancies correctly', async () => {
-      const { owner, maintainer, building } = await buildScenario(dataSource);
+      const { admin, maintainer, building } = await buildScenario(dataSource);
       // Scenario's buildScenario already created 1 unit with 1 primary tenant.
-      const refreshed = await buildings.findById(building.id, owner);
+      const refreshed = await buildings.findById(building.id, admin);
       const view = toBuildingView(refreshed);
       expect(view.unitCount).toBe(1);
       expect(view.occupiedCount).toBe(1);
@@ -75,8 +75,8 @@ describe('Phase 3 supporting reads (integration)', () => {
     });
 
     it('detail view contains maintainer + units + stats', async () => {
-      const { owner, building } = await buildScenario(dataSource);
-      const refreshed = await buildings.findById(building.id, owner);
+      const { admin, building } = await buildScenario(dataSource);
+      const refreshed = await buildings.findById(building.id, admin);
       const detail = toBuildingDetailView(refreshed, 250);
       expect(detail.maintainer).not.toBeNull();
       expect(detail.units).toHaveLength(1);
@@ -85,9 +85,9 @@ describe('Phase 3 supporting reads (integration)', () => {
   });
 
   describe('ExpensesService.list / summary', () => {
-    it('scopes to the caller landlord and filters by buildingId', async () => {
-      const { owner, building } = await buildScenario(dataSource);
-      const other = await buildScenario(dataSource); // another landlord's building
+    it('scopes to the caller maintainer and filters by buildingId', async () => {
+      const { maintainer, building } = await buildScenario(dataSource);
+      const other = await buildScenario(dataSource); // another maintainer's building
 
       // Insert expenses on both buildings
       const expRepo = dataSource.getRepository(Expense);
@@ -110,7 +110,7 @@ describe('Phase 3 supporting reads (integration)', () => {
         }),
       ]);
 
-      const result = await expenses.list(owner, {
+      const result = await expenses.list(maintainer, {
         page: 1,
         limit: 20,
       } as any);
@@ -123,7 +123,7 @@ describe('Phase 3 supporting reads (integration)', () => {
       const scen = await buildScenario(dataSource);
       const other = await buildScenario(dataSource);
 
-      const result = await expenses.list(scen.owner, {
+      const result = await expenses.list(scen.maintainer, {
         buildingId: other.building.id,
         page: 1,
         limit: 20,
@@ -134,7 +134,7 @@ describe('Phase 3 supporting reads (integration)', () => {
     });
 
     it('summary totals + byCategory', async () => {
-      const { owner, building, maintainer } = await buildScenario(dataSource);
+      const { building, maintainer } = await buildScenario(dataSource);
       const expRepo = dataSource.getRepository(Expense);
       await expRepo.save([
         expRepo.create({
@@ -163,7 +163,7 @@ describe('Phase 3 supporting reads (integration)', () => {
         }),
       ]);
 
-      const s = await expenses.summary(owner, {
+      const s = await expenses.summary(maintainer, {
         from: '2026-04-01',
         to: '2026-04-30',
       } as any);
@@ -197,13 +197,11 @@ describe('Phase 3 supporting reads (integration)', () => {
   });
 
   describe('GET /users/{id} email inclusion', () => {
-    it('landlord sees email when viewing their maintainer', async () => {
+    it('admin sees email when viewing a maintainer', async () => {
       const scenario = await buildScenario(dataSource);
       const fetched = await users.findById(scenario.maintainer.id);
       const view = toUserPublicView(fetched, {
-        includeEmail:
-          scenario.owner.role === Role.LANDLORD &&
-          fetched.role === Role.MAINTAINER,
+        includeEmail: scenario.admin.role === Role.SUPER_ADMIN,
         email: fetched.email,
       });
       expect(view.email).toBe(scenario.maintainer.email);

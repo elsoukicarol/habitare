@@ -129,7 +129,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"landlord@example.com\",\n  \"password\": \"Landlord1234\",\n  \"name\": \"Laura Landlord\",\n  \"phone\": \"+34 600000001\",\n  \"role\": \"LANDLORD\"\n}"
+              "raw": "{\n  \"email\": \"maintainer@example.com\",\n  \"password\": \"Maintainer1234\",\n  \"name\": \"Mike Maintainer\",\n  \"phone\": \"+34 600000001\",\n  \"role\": \"MAINTAINER\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/admin/users",
@@ -218,14 +218,14 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Casa del Mar\",\n  \"country\": \"ES\",\n  \"city\": \"Madrid\",\n  \"address\": \"Paseo Marítimo 24\",\n  \"ownerId\": \"{{userId}}\",\n  \"maintainerId\": null\n}"
+              "raw": "{\n  \"name\": \"Casa del Mar\",\n  \"country\": \"ES\",\n  \"city\": \"Madrid\",\n  \"address\": \"Paseo Marítimo 24\",\n  \"maintainerId\": \"{{userId}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/admin/buildings",
               "host": ["{{baseUrl}}"],
               "path": ["admin", "buildings"]
             },
-            "description": "Validates the ownerId carries the LANDLORD role and maintainerId (if present) carries MAINTAINER."
+            "description": "Validates maintainerId (if present) carries the MAINTAINER role. The building is owned by the admin who creates it (createdById)."
           }
         },
         {
@@ -338,7 +338,7 @@
       "name": "Invitations",
       "item": [
         {
-          "name": "Invite a Landlord",
+          "name": "Invite a Maintainer",
           "event": [
             {
               "listen": "test",
@@ -360,14 +360,14 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"new-landlord@example.com\",\n  \"role\": \"LANDLORD\"\n}"
+              "raw": "{\n  \"email\": \"new-maintainer@example.com\",\n  \"role\": \"MAINTAINER\",\n  \"buildingId\": \"{{buildingId}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/invitations",
               "host": ["{{baseUrl}}"],
               "path": ["invitations"]
             },
-            "description": "Unified create. Super admin may invite any role; buildingId/unitId optional depending on role."
+            "description": "Unified create. Super admin may invite MAINTAINER or TENANT; buildingId/unitId depend on role (maintainer → buildingId; tenant → buildingId + unitId)."
           }
         },
         {

@@ -36,8 +36,8 @@ import { DeclineScheduleDto } from './dto/decline-schedule.dto';
 import {
   paginate,
   Paginated,
-  PaginationQueryDto,
 } from '../../common/pagination/pagination-query.dto';
+import { ListRequestsQueryDto } from './dto/list-requests.query.dto';
 import { AttachmentsService } from '../../common/attachments/attachments.service';
 import {
   AttachmentEntityType,
@@ -180,14 +180,15 @@ export class RequestsService {
 
   async findAll(
     user: User,
-    query: PaginationQueryDto = { page: 1, limit: 20 },
+    query: ListRequestsQueryDto = { page: 1, limit: 20 },
   ): Promise<Paginated<MaintenanceRequest>> {
-    const { page, limit } = query;
+    const { page, limit, status } = query;
     const skip = (page - 1) * limit;
+    const statusFilter = status ? { status } : {};
 
     if (user.role === Role.TENANT) {
       const [data, total] = await this.requestsRepository.findAndCount({
-        where: { tenantId: user.id },
+        where: { tenantId: user.id, ...statusFilter },
         relations: ['unit', 'comments', 'comments.author'],
         order: { createdAt: 'DESC' },
         skip,
@@ -196,15 +197,13 @@ export class RequestsService {
       return paginate(data, total, page, limit);
     }
 
-    if (user.role === Role.MAINTAINER || user.role === Role.LANDLORD) {
-      const buildings = user.role === Role.MAINTAINER
-        ? await this.buildingsService.findAllByMaintainer(user.id)
-        : await this.buildingsService.findAllByOwner(user.id);
+    if (user.role === Role.MAINTAINER) {
+      const buildings = await this.buildingsService.findAllByMaintainer(user.id);
       const unitIds = buildings.flatMap((b) => b.units.map((u) => u.id));
       if (unitIds.length === 0) return paginate([], 0, page, limit);
 
       const [data, total] = await this.requestsRepository.findAndCount({
-        where: { unitId: In(unitIds) },
+        where: { unitId: In(unitIds), ...statusFilter },
         relations: ['unit', 'unit.building', 'tenant', 'comments', 'comments.author'],
         order: { createdAt: 'DESC' },
         skip,

@@ -116,18 +116,15 @@ describe('Auth flow (integration, real DB)', () => {
       expect(current.tenantContext?.pendingSignOffCount).toBe(0);
       expect(current.tenantContext?.unreadAnnouncementCount).toBe(0);
       expect(current.maintainerContext).toBeUndefined();
-      expect(current.landlordContext).toBeUndefined();
     });
 
-    it('returns landlord context with owned buildings count', async () => {
-      const user = await createUser(dataSource, { role: Role.LANDLORD });
+    it('returns maintainer context for a maintainer', async () => {
+      const user = await createUser(dataSource, { role: Role.MAINTAINER });
       const current = await auth.buildCurrentUser(user);
 
-      expect(current.role).toBe('landlord');
-      expect(current.landlordContext).toEqual({
-        ownedBuildingsCount: 0,
-        totalUnits: 0,
-      });
+      expect(current.role).toBe('maintainer');
+      expect(current.maintainerContext).toBeDefined();
+      expect(current.maintainerContext?.assignedBuildings).toEqual([]);
     });
 
     it('updateMe patches name/language/notificationPrefs and returns the rebuilt view', async () => {

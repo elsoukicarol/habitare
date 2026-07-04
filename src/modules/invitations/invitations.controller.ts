@@ -6,7 +6,6 @@ import {
   Body,
   Param,
   Query,
-  UseGuards,
   ParseUUIDPipe,
   HttpCode,
   HttpStatus,
@@ -19,8 +18,6 @@ import {
 } from '@nestjs/swagger';
 import { InvitationsService } from './invitations.service';
 import { CreateInvitationDto } from './dto/create-invitation.dto';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '../../common/enums';
@@ -31,12 +28,11 @@ import { ApiStandardErrors } from '../../common/decorators/api-standard-errors.d
 @ApiTags('Invitations')
 @ApiBearerAuth('bearerAuth')
 @Controller('invitations')
-@UseGuards(JwtAuthGuard, RolesGuard)
 export class InvitationsController {
   constructor(private readonly invitationsService: InvitationsService) {}
 
   @Get()
-  @Roles(Role.SUPER_ADMIN, Role.LANDLORD, Role.MAINTAINER)
+  @Roles(Role.SUPER_ADMIN, Role.MAINTAINER)
   @ApiOperation({
     summary: 'List invitations in caller scope, with by-status counts',
   })
@@ -47,11 +43,11 @@ export class InvitationsController {
   }
 
   @Post()
-  @Roles(Role.SUPER_ADMIN, Role.LANDLORD, Role.MAINTAINER)
+  @Roles(Role.SUPER_ADMIN, Role.MAINTAINER)
   @ApiOperation({
     summary: 'Send a new invitation (role inferred from body)',
     description:
-      'Landlords may invite maintainers/tenants for buildings they own; maintainers may invite tenants for units in their assigned buildings.',
+      'Admins may invite maintainers/tenants for any building; maintainers may invite tenants for units in their assigned buildings.',
   })
   @ApiResponse({ status: 201, description: 'Invitation sent' })
   @ApiStandardErrors()
@@ -60,7 +56,7 @@ export class InvitationsController {
   }
 
   @Delete(':id')
-  @Roles(Role.SUPER_ADMIN, Role.LANDLORD, Role.MAINTAINER)
+  @Roles(Role.SUPER_ADMIN, Role.MAINTAINER)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Revoke a pending invitation' })
   @ApiResponse({ status: 204, description: 'Revoked' })
@@ -73,7 +69,7 @@ export class InvitationsController {
   }
 
   @Post(':id/resend')
-  @Roles(Role.SUPER_ADMIN, Role.LANDLORD, Role.MAINTAINER)
+  @Roles(Role.SUPER_ADMIN, Role.MAINTAINER)
   @HttpCode(HttpStatus.NO_CONTENT)
   resend(
     @Param('id', ParseUUIDPipe) id: string,
