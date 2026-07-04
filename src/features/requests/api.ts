@@ -47,13 +47,15 @@ export function useRequestList(params: ListParams = {}) {
   >({
     queryKey: ['requests', 'list', { status, buildingId, limit }],
     initialPageParam: 1,
-    queryFn: ({ pageParam = 1 }) =>
-      api.get<RequestListItem[]>('/maintenance-requests', {
+    queryFn: async ({ pageParam = 1 }) => {
+      const res = await api.get<RequestListItem[]>('/maintenance-requests', {
         page: pageParam,
         limit,
         ...(status ? { status } : {}),
         ...(buildingId ? { buildingId } : {}),
-      }),
+      });
+      return res;
+    },
     getNextPageParam: (last, pages) => {
       const total = last.pagination?.total ?? 0;
       const fetched = pages.length * limit;

@@ -7,6 +7,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { z } from 'zod';
 
+import { flattenPages } from '@/api/envelope';
 import { isApiError } from '@/api/errors';
 import {
   AccentItalic,
@@ -21,7 +22,7 @@ import { useAuthStore } from '@/features/auth/store';
 import { useBuildingList, useBuildingUnits } from '@/features/buildings/api';
 import { formatDate } from '@/lib/date';
 import { t } from '@/lib/i18n';
-import { color, radius, shadow } from '@/theme';
+import { radius, shadow, useTheme, type ThemeColors } from '@/theme';
 
 import { useCreateAnnouncement } from '../api';
 import { ANNOUNCEMENT_TYPES, type AnnouncementType } from '../types';
@@ -43,15 +44,18 @@ const TYPE_LABEL_KEYS: Record<AnnouncementType, string> = {
   RULE_UPDATE: 'announcements.typeShort.RULE_UPDATE',
 };
 
-const TYPE_SELECTED_BG: Record<AnnouncementType, string> = {
-  GENERAL: color.ink,
-  MAINTENANCE: color.info,
-  EMERGENCY: color.danger,
-  RULE_UPDATE: color.ink,
-};
+function typeSelectedBg(colors: ThemeColors): Record<AnnouncementType, string> {
+  return {
+    GENERAL: colors.ink,
+    MAINTENANCE: colors.info,
+    EMERGENCY: colors.danger,
+    RULE_UPDATE: colors.ink,
+  };
+}
 
 export function CreateAnnouncementScreen() {
   const navigation = useNavigation();
+  const { colors } = useTheme();
   const create = useCreateAnnouncement();
   const buildings = useBuildingList();
   const locale = useAuthStore((s) => s.user?.language) ?? 'en';
@@ -68,15 +72,13 @@ export function CreateAnnouncementScreen() {
     mode: 'onBlur',
   });
 
-  const buildingList = useMemo(
-    () => buildings.data?.pages.flatMap((p) => p.data) ?? [],
-    [buildings.data],
-  );
+  const buildingList = useMemo(() => flattenPages(buildings.data?.pages), [buildings.data]);
   const buildingId = watch('buildingId');
   const currentType = watch('type');
   const unitsQuery = useBuildingUnits(buildingId || undefined);
   const selectedBuilding = buildingList.find((b) => b.id === buildingId);
   const unitCount = unitsQuery.data?.length ?? selectedBuilding?.unitCount ?? 0;
+  const typeBg = typeSelectedBg(colors);
 
   const buildingOptions = useMemo(
     () =>
@@ -118,16 +120,16 @@ export function CreateAnnouncementScreen() {
               paddingHorizontal: 20,
               paddingVertical: 20,
               gap: 6,
-              backgroundColor: color.paperWarm,
+              backgroundColor: colors.surfaceAlt,
               borderBottomWidth: 1,
-              borderBottomColor: color.lineSoft,
+              borderBottomColor: colors.hairline,
             }}
           >
             <Text variant="display/section">
               {t('announcements.heroPrefix')}
               <AccentItalic>{t('announcements.heroItalic')}</AccentItalic>
             </Text>
-            <Text variant="ui/tiny" style={{ color: color.inkMute }}>
+            <Text variant="ui/tiny" style={{ color: colors.sub }}>
               {heroSubtitle}
             </Text>
           </View>
@@ -187,15 +189,15 @@ export function CreateAnnouncementScreen() {
             />
 
             <View style={{ gap: 6 }}>
-              <Text variant="eyebrow" style={{ color: color.inkMute }}>
+              <Text variant="eyebrow" style={{ color: colors.sub }}>
                 {t('announcements.typeLabel')}
               </Text>
               <View style={{ flexDirection: 'row', gap: 5 }}>
                 {ANNOUNCEMENT_TYPES.map((ty) => {
                   const selected = currentType === ty;
-                  const bg = selected ? TYPE_SELECTED_BG[ty] : color.paper;
-                  const border = selected ? TYPE_SELECTED_BG[ty] : color.line;
-                  const fg = selected ? color.paper : color.inkSoft;
+                  const bg = selected ? typeBg[ty] : colors.surface;
+                  const border = selected ? typeBg[ty] : colors.hairline;
+                  const fg = selected ? colors.surface : colors.sub;
                   return (
                     <Pressable
                       key={ty}
@@ -260,14 +262,14 @@ export function CreateAnnouncementScreen() {
                 hitSlop={6}
                 style={{ alignSelf: 'flex-start' }}
               >
-                <Text variant="ui/caption" style={{ color: color.inkMute }}>
+                <Text variant="ui/caption" style={{ color: colors.sub }}>
                   {t('common.clear')}
                 </Text>
               </Pressable>
             ) : null}
 
             <View style={{ gap: 6 }}>
-              <Text variant="eyebrow" style={{ color: color.inkMute }}>
+              <Text variant="eyebrow" style={{ color: colors.sub }}>
                 {t('announcements.audienceLabel')}
               </Text>
               <View
@@ -277,8 +279,8 @@ export function CreateAnnouncementScreen() {
                   padding: 4,
                   borderRadius: radius.lg,
                   borderWidth: 1,
-                  borderColor: color.line,
-                  backgroundColor: color.paperWarm,
+                  borderColor: colors.hairline,
+                  backgroundColor: colors.surfaceAlt,
                 }}
               >
                 <SegmentOption
@@ -308,10 +310,10 @@ export function CreateAnnouncementScreen() {
                       paddingVertical: 10,
                       borderRadius: radius.lg,
                       borderWidth: 1,
-                      borderColor: selectedUnits.includes(u.id) ? color.ink : color.line,
+                      borderColor: selectedUnits.includes(u.id) ? colors.ink : colors.hairline,
                       backgroundColor: selectedUnits.includes(u.id)
-                        ? color.accentSoft
-                        : color.paperWarm,
+                        ? colors.accentSoft
+                        : colors.surfaceAlt,
                     }}
                   >
                     <Text variant="ui/label-strong">
@@ -354,6 +356,7 @@ function pad(n: number): string {
 }
 
 function CloseBar({ title, onClose }: { title: string; onClose: () => void }) {
+  const { colors } = useTheme();
   return (
     <View
       style={{
@@ -363,7 +366,7 @@ function CloseBar({ title, onClose }: { title: string; onClose: () => void }) {
         alignItems: 'center',
         gap: 12,
         borderBottomWidth: 1,
-        borderBottomColor: color.lineSoft,
+        borderBottomColor: colors.hairline,
       }}
     >
       <Pressable
@@ -372,9 +375,9 @@ function CloseBar({ title, onClose }: { title: string; onClose: () => void }) {
         accessibilityLabel={t('common.close')}
         hitSlop={8}
       >
-        <Ionicons name="close" size={20} color={color.ink} />
+        <Ionicons name="close" size={20} color={colors.ink} />
       </Pressable>
-      <Text variant="ui/label" style={{ flex: 1, color: color.ink }}>
+      <Text variant="ui/label" style={{ flex: 1, color: colors.ink }}>
         {title}
       </Text>
     </View>
@@ -390,6 +393,7 @@ function SegmentOption({
   selected: boolean;
   onPress: () => void;
 }) {
+  const { colors } = useTheme();
   return (
     <Pressable
       onPress={onPress}
@@ -401,14 +405,14 @@ function SegmentOption({
         borderRadius: 7,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: selected ? color.ink : 'transparent',
+        backgroundColor: selected ? colors.ink : 'transparent',
         opacity: pressed ? 0.85 : 1,
       })}
     >
       <Text
         variant="ui/pill"
         style={{
-          color: selected ? color.paper : color.inkMute,
+          color: selected ? colors.surface : colors.sub,
           fontSize: 10,
           letterSpacing: 0.2,
         }}
@@ -430,6 +434,7 @@ function SendButton({
   loading: boolean;
   disabled: boolean;
 }) {
+  const { colors } = useTheme();
   const isDisabled = disabled || loading;
   return (
     <Pressable
@@ -444,7 +449,7 @@ function SendButton({
           paddingVertical: 14,
           paddingHorizontal: 20,
           borderRadius: radius.xl,
-          backgroundColor: color.accent,
+          backgroundColor: colors.accent,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
@@ -457,14 +462,14 @@ function SendButton({
       <Text
         variant="ui/button"
         style={{
-          color: color.paper,
+          color: colors.surface,
           fontSize: 13,
           letterSpacing: 0.26,
         }}
       >
         {label}
       </Text>
-      <Ionicons name="checkmark" size={14} color={color.paper} />
+      <Ionicons name="checkmark" size={14} color={colors.surface} />
     </Pressable>
   );
 }

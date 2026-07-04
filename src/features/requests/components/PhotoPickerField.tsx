@@ -4,7 +4,7 @@ import { Alert, Pressable, View } from 'react-native';
 
 import { Text } from '@/components/ui';
 import { t } from '@/lib/i18n';
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import type { Photo } from '../types';
 
@@ -24,6 +24,7 @@ export function PhotoPickerField({
   onChange: (next: PickedPhoto[]) => void;
   label?: string;
 }) {
+  const { colors } = useTheme();
   const [error, setError] = useState<string | null>(null);
 
   const add = async () => {
@@ -81,7 +82,7 @@ export function PhotoPickerField({
   return (
     <View style={{ gap: 8 }}>
       {label ? (
-        <Text variant="ui/label-strong" style={{ color: color.inkSoft }}>
+        <Text variant="ui/label-strong" style={{ color: colors.ink }}>
           {label}
         </Text>
       ) : null}
@@ -96,7 +97,7 @@ export function PhotoPickerField({
           borderRadius: radius.lg,
           borderWidth: 1,
           borderStyle: 'dashed',
-          borderColor: color.line,
+          borderColor: colors.hairline,
           padding: 16,
           alignItems: 'center',
           justifyContent: 'center',
@@ -111,7 +112,7 @@ export function PhotoPickerField({
       </Pressable>
 
       {error ? (
-        <Text variant="ui/caption" style={{ color: color.danger }}>
+        <Text variant="ui/caption" style={{ color: colors.danger }}>
           {error}
         </Text>
       ) : null}

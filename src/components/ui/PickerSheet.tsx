@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { FlatList, Modal, Pressable, View } from 'react-native';
 
-import { color, radius, shadow } from '@/theme';
+import { radius, shadow, useTheme } from '@/theme';
 
 import { Text } from './Text';
 
@@ -32,12 +32,13 @@ export function PickerSheet<T extends string>({
   onSelect,
   onCancel,
 }: PickerSheetProps<T>) {
+  const { colors, isDark } = useTheme();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onCancel}>
       <Pressable
         onPress={onCancel}
         accessibilityLabel="Close"
-        style={{ flex: 1, backgroundColor: 'rgba(22, 22, 19, 0.4)' }}
+        style={{ flex: 1, backgroundColor: 'rgba(8, 8, 10, 0.5)' }}
       />
       <View
         style={[
@@ -46,14 +47,16 @@ export function PickerSheet<T extends string>({
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: color.paper,
+            backgroundColor: colors.surface,
             borderTopLeftRadius: radius['3xl'],
             borderTopRightRadius: radius['3xl'],
+            borderWidth: isDark ? 1 : 0,
+            borderColor: colors.hairline,
             paddingTop: 12,
             paddingBottom: 32,
             maxHeight: '80%',
           },
-          shadow.card,
+          isDark ? undefined : shadow.card,
         ]}
       >
         <View
@@ -62,7 +65,7 @@ export function PickerSheet<T extends string>({
             width: 36,
             height: 4,
             borderRadius: radius.pill,
-            backgroundColor: color.line,
+            backgroundColor: colors.line,
             marginBottom: 12,
           }}
         />
@@ -85,21 +88,21 @@ export function PickerSheet<T extends string>({
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: 12,
-                  backgroundColor: pressed ? color.paperWarm : 'transparent',
+                  backgroundColor: pressed ? colors.surfaceAlt : 'transparent',
                 })}
               >
                 <View style={{ flex: 1 }}>
-                  <Text variant="body/default" style={{ color: color.ink }}>
+                  <Text variant="body/default" style={{ color: colors.ink }}>
                     {item.label}
                   </Text>
                   {item.sublabel ? <Text variant="ui/tiny">{item.sublabel}</Text> : null}
                 </View>
-                {isSelected ? <Ionicons name="checkmark" size={20} color={color.accent} /> : null}
+                {isSelected ? <Ionicons name="checkmark" size={20} color={colors.accent} /> : null}
               </Pressable>
             );
           }}
           ItemSeparatorComponent={() => (
-            <View style={{ height: 1, backgroundColor: color.lineSoft }} />
+            <View style={{ height: 1, backgroundColor: colors.lineSoft }} />
           )}
         />
       </View>
@@ -126,10 +129,11 @@ export function DropdownField({
   onPress,
   disabled,
 }: DropdownFieldProps) {
+  const { colors } = useTheme();
   return (
     <View style={{ gap: 6 }}>
       {label ? (
-        <Text variant="eyebrow" style={{ color: color.inkMute }}>
+        <Text variant="eyebrow" style={{ color: colors.sub }}>
           {label}
         </Text>
       ) : null}
@@ -140,9 +144,9 @@ export function DropdownField({
         accessibilityLabel={label}
         accessibilityState={{ disabled: !!disabled }}
         style={{
-          backgroundColor: color.paperWarm,
+          backgroundColor: colors.surfaceAlt,
           borderWidth: 1,
-          borderColor: color.line,
+          borderColor: colors.hairline,
           borderRadius: radius.lg,
           paddingHorizontal: 14,
           minHeight: 46,
@@ -155,14 +159,14 @@ export function DropdownField({
         <Text
           variant="body/default"
           style={{
-            color: value ? color.ink : color.inkFaint,
+            color: value ? colors.ink : colors.faint,
             flex: 1,
           }}
           numberOfLines={1}
         >
           {value || placeholder || ''}
         </Text>
-        <Ionicons name="chevron-down" size={16} color={color.inkMute} />
+        <Ionicons name="chevron-down" size={16} color={colors.sub} />
       </Pressable>
     </View>
   );

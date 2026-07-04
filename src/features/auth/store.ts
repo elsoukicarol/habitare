@@ -23,7 +23,8 @@ type AuthState = {
   isHydrated: boolean;
   isAuthenticating: boolean;
   hydrate: () => Promise<void>;
-  setSession: (token: string, user: AuthUser) => Promise<void>;
+  /** `persist: false` keeps the session in memory only ("remember me" off). */
+  setSession: (token: string, user: AuthUser, options?: { persist?: boolean }) => Promise<void>;
   setUser: (user: AuthUser | null) => void;
   signOut: () => Promise<void>;
 };
@@ -39,8 +40,12 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ token, isHydrated: true });
   },
 
-  async setSession(token, user) {
-    await secureStore.setToken(token);
+  async setSession(token, user, options) {
+    if (options?.persist === false) {
+      await secureStore.clearToken();
+    } else {
+      await secureStore.setToken(token);
+    }
     set({ token, user });
   },
 

@@ -2,13 +2,12 @@ import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useEffect } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 
-import { isApiError } from '@/api/errors';
-import { EmptyState, Pill, Screen, Text } from '@/components/ui';
+import { ErrorState, Pill, Screen, Text } from '@/components/ui';
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { formatDate } from '@/lib/date';
 import { t } from '@/lib/i18n';
 import type { TenantAnnouncementsStackParamList } from '@/navigation/types';
-import { color } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { useAnnouncement, useMarkAnnouncementRead } from '../api';
 
@@ -17,6 +16,7 @@ type RouteT = RouteProp<TenantAnnouncementsStackParamList, 'TenantAnnouncementDe
 export function AnnouncementDetailScreen() {
   const route = useRoute<RouteT>();
   const { id } = route.params;
+  const { colors } = useTheme();
   const user = useAuthStore(selectUser);
   const locale = user?.language ?? 'en';
 
@@ -35,7 +35,7 @@ export function AnnouncementDetailScreen() {
     return (
       <Screen>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color={color.ink} />
+          <ActivityIndicator color={colors.ink} />
         </View>
       </Screen>
     );
@@ -44,9 +44,7 @@ export function AnnouncementDetailScreen() {
   if (detail.isError || !detail.data) {
     return (
       <Screen>
-        <EmptyState
-          title={isApiError(detail.error) ? detail.error.message : t('common.unknownError')}
-        />
+        <ErrorState error={detail.error} onRetry={() => detail.refetch()} />
       </Screen>
     );
   }

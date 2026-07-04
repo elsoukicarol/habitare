@@ -70,10 +70,12 @@ export type RequestListItem = {
 
 export type RequestDetail = RequestListItem & {
   description: string;
-  photos: Photo[];
-  comments: Comment[];
-  scheduleProposals: ScheduleProposal[];
-  timeline: TimelineEvent[];
+  // These collections are omitted/null by the backend on a freshly created
+  // request, so callers must guard (e.g. `request.photos?.length`).
+  photos?: Photo[];
+  comments?: Comment[];
+  scheduleProposals?: ScheduleProposal[];
+  timeline?: TimelineEvent[];
   maintainer?: UserRef;
   resolvedAt?: string;
   closedAt?: string;

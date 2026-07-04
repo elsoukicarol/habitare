@@ -2,13 +2,14 @@ import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 
-import { Card, Chip, EmptyState, Screen, Text } from '@/components/ui';
+import { flattenPages } from '@/api/envelope';
+import { Card, Chip, EmptyState, ErrorState, Screen, Text } from '@/components/ui';
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { useBuildingList } from '@/features/buildings/api';
 import { formatCurrency } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import type { LandlordExpensesStackParamList } from '@/navigation/types';
-import { color } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { useExpenseList, useExpenseSummary } from '../api';
 import { CategoryBreakdown } from '../components/CategoryBreakdown';
@@ -18,19 +19,20 @@ type Nav = NavigationProp<LandlordExpensesStackParamList>;
 
 export function LandlordExpensesScreen() {
   const navigation = useNavigation<Nav>();
+  const { colors } = useTheme();
   const user = useAuthStore(selectUser);
   const locale = user?.language ?? 'en';
   const [buildingId, setBuildingId] = useState<string | null>(null);
 
   const { from, to } = useMemo(() => monthRange(), []);
   const buildings = useBuildingList();
-  const buildingList = buildings.data?.pages.flatMap((p) => p.data) ?? [];
+  const buildingList = flattenPages(buildings.data?.pages);
 
   const params = buildingId ? { buildingId } : {};
   const list = useExpenseList(params);
   const summary = useExpenseSummary(from, to, buildingId ?? undefined);
 
-  const items = list.data?.pages.flatMap((p) => p.data) ?? [];
+  const items = flattenPages(list.data?.pages);
 
   return (
     <Screen>
@@ -88,8 +90,10 @@ export function LandlordExpensesScreen() {
 
       {list.isLoading ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color={color.ink} />
+          <ActivityIndicator color={colors.ink} />
         </View>
+      ) : list.isError ? (
+        <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState title={t('expenses.emptyLandlord')} />
       ) : (

@@ -5,11 +5,11 @@ import { Controller, useForm } from 'react-hook-form';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, View } from 'react-native';
 
 import { isApiError } from '@/api/errors';
-import { Banner, Button, Card, Input, Pill, Screen, Text } from '@/components/ui';
+import { Banner, Button, Card, ErrorState, Input, Pill, Screen, Text } from '@/components/ui';
 import { registerPushToken } from '@/features/devices/api';
 import { t } from '@/lib/i18n';
 import type { UnauthedStackParamList } from '@/navigation/types';
-import { color } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { useAcceptInvitation, useInvitationByToken } from '../api';
 import { type AcceptInvitationInput, acceptInvitationSchema } from '../schemas';
@@ -21,6 +21,7 @@ export function InvitationAcceptScreen() {
   const token = route.params.token;
   const preview = useInvitationByToken(token);
   const accept = useAcceptInvitation(token);
+  const { colors } = useTheme();
   const [visible, setVisible] = useState(false);
 
   const { control, handleSubmit } = useForm<AcceptInvitationInput>({
@@ -41,7 +42,7 @@ export function InvitationAcceptScreen() {
     return (
       <Screen>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color={color.ink} />
+          <ActivityIndicator color={colors.ink} />
         </View>
       </Screen>
     );
@@ -50,9 +51,7 @@ export function InvitationAcceptScreen() {
   if (preview.isError) {
     return (
       <Screen>
-        <View style={{ flex: 1, justifyContent: 'center', gap: 16 }}>
-          <Banner tone="danger" message={t('auth.invitationInvalid')} />
-        </View>
+        <ErrorState error={preview.error} onRetry={() => preview.refetch()} />
       </Screen>
     );
   }

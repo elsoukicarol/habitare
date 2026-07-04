@@ -19,7 +19,7 @@ import { isApiError } from '@/api/errors';
 import { Banner, Button, Input, Screen, Text } from '@/components/ui';
 import { t } from '@/lib/i18n';
 import type { MaintainerRequestsStackParamList } from '@/navigation/types';
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import { useResolveRequest } from '../api';
 import { MAX_PHOTO_BYTES, MAX_PHOTOS, type PickedPhoto } from '../components/PhotoPickerField';
@@ -37,6 +37,7 @@ export function ResolveRequestScreen() {
   const route = useRoute<RouteT>();
   const navigation = useNavigation();
   const { id } = route.params;
+  const { colors } = useTheme();
   const resolve = useResolveRequest();
 
   const [evidence, setEvidence] = useState<PickedPhoto[]>([]);
@@ -175,7 +176,7 @@ export function ResolveRequestScreen() {
                     padding: 8,
                     borderRadius: radius.sm,
                     borderWidth: 1,
-                    borderColor: color.line,
+                    borderColor: colors.hairline,
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: 8,
@@ -188,7 +189,7 @@ export function ResolveRequestScreen() {
                     accessibilityLabel="Remove evidence"
                     hitSlop={8}
                   >
-                    <Text variant="ui/label" style={{ color: color.danger }}>
+                    <Text variant="ui/label" style={{ color: colors.danger }}>
                       ×
                     </Text>
                   </Pressable>
@@ -203,7 +204,7 @@ export function ResolveRequestScreen() {
                 borderRadius: radius.lg,
                 borderWidth: 1,
                 borderStyle: 'dashed',
-                borderColor: color.line,
+                borderColor: colors.hairline,
                 padding: 16,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -213,7 +214,7 @@ export function ResolveRequestScreen() {
               <Text variant="ui/label">{t('requests.addEvidence')}</Text>
             </Pressable>
             {evidenceError ? (
-              <Text variant="ui/caption" style={{ color: color.danger }}>
+              <Text variant="ui/caption" style={{ color: colors.danger }}>
                 {evidenceError}
               </Text>
             ) : null}
@@ -231,7 +232,7 @@ export function ResolveRequestScreen() {
               value={autoGeneratePdf}
               onValueChange={setAutoGeneratePdf}
               accessibilityLabel={t('requests.autoGeneratePdf')}
-              trackColor={{ false: color.line, true: color.accent }}
+              trackColor={{ false: colors.hairline, true: colors.accent }}
             />
             <View style={{ flex: 1 }}>
               <Text variant="ui/label-strong">{t('requests.autoGeneratePdf')}</Text>
@@ -250,7 +251,7 @@ export function ResolveRequestScreen() {
                   borderRadius: radius.lg,
                   borderWidth: 1,
                   borderStyle: 'dashed',
-                  borderColor: color.line,
+                  borderColor: colors.hairline,
                   padding: 16,
                   alignItems: 'center',
                   minHeight: 56,

@@ -364,6 +364,23 @@ logout.mutate(); // POST /auth/logout → signOut() → queryClient.clear()
 
 `queryClient.clear()` drops every cached query so the next user starts fresh.
 
+### Offline behavior
+
+Connectivity is bridged into TanStack Query in [src/lib/network.ts](src/lib/network.ts):
+`initNetworkMonitoring()` (called once in App.tsx) feeds NetInfo state into
+`onlineManager`, so queries **pause** while offline and resume + refetch on
+reconnect (`refetchOnReconnect: true`). The retry policy in App.tsx skips
+retries for deterministic 4xx `ApiError`s and retries network/5xx twice.
+
+UI surfaces:
+
+- `<OfflineBanner />` (App.tsx) — global pill that slides in while offline
+  and flashes "back online" on reconnect.
+- `<ErrorState error={q.error} onRetry={() => q.refetch()} />` — per-screen
+  failure state; shows offline copy when `useIsOnline()` is false or the
+  error is a network-level `ApiError` (`statusCode === 0`, see
+  `ApiError.isNetwork`).
+
 ### 401 handler
 
 The axios response interceptor catches every 401 and calls
@@ -435,25 +452,12 @@ testing, build a development client (`eas build --profile development`).
 
 ## 9. Internationalization
 
-**Default locale is Spanish** (`es`) — the backend's `user.language` column
-defaults to it. English (`en`) is a secondary translation.
-
-### Structure
-
-```
-src/locales/
-├── es.json      # source of truth, every key present
-└── en.json      # mirror — every key present in es must exist here
-```
+The app ships **English only** (`src/locales/en.json`); the Spanish locale was
+removed. The `t()` plumbing (i18n-js) stays so copy lives in one flat JSON
+tree instead of components, and a future locale is a one-file addition.
 
 Keys are namespaced by feature: `auth.*`, `requests.*`, `announcements.*`, etc.
-Interpolation uses `{{name}}` syntax (i18n-js):
-
-```json
-"auth": {
-  "lockedBody": "Demasiados intentos fallidos. Podrás intentar de nuevo en {{countdown}}."
-}
-```
+Interpolation uses `{{name}}` syntax (i18n-js).
 
 ### Usage
 
@@ -477,14 +481,13 @@ The screen resolves them at render:
 error={fieldState.error ? t(fieldState.error.message ?? '') : undefined}
 ```
 
-This keeps forms translatable and the schema library-agnostic.
-
 ### Rules
 
 - **Never** put a user-visible string in a component. Always use `t()`.
-- Adding a key to `es.json`? Add the same key to `en.json` in the same commit.
 - Backend enum values (`PLUMBING`, `URGENT`) stay in English on the wire; we
-  translate them on display via `requests.category.PLUMBING` etc.
+  map them on display via `requests.category.PLUMBING` etc.
+- The backend `user.language` column still exists (may hold `es` for legacy
+  rows); the client ignores it and always renders English.
 
 ---
 
@@ -535,19 +538,22 @@ _nuevo_.").
 
 ### Primitives ([src/components/ui/](src/components/ui/))
 
-| Primitive      | Purpose                                                            |
-| -------------- | ------------------------------------------------------------------ |
-| `Text`         | Typography by variant                                              |
-| `AccentItalic` | The one-italic-word rule                                           |
-| `Button`       | Primary / secondary / ghost / danger, md / lg sizes, loading state |
-| `Input`        | Label + error + hint + optional right-action (show/hide password)  |
-| `Chip`         | Pill-shaped selectable (filter chips, small selectors)             |
-| `Pill`         | Tone-colored label (status, priority, badges)                      |
-| `Card`         | Paper background + line border + optional shadow                   |
-| `Banner`       | Tone-colored info/ok/warn/danger/accent block                      |
-| `Screen`       | SafeAreaView + consistent 20px horizontal padding                  |
-| `EmptyState`   | Centered title + body + optional action                            |
-| `Skeleton`     | Pulsing placeholder rectangle                                      |
+| Primitive       | Purpose                                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `Text`          | Typography by variant                                                                                             |
+| `AccentItalic`  | The one-italic-word rule                                                                                          |
+| `Button`        | Primary / secondary / ghost / danger, md / lg sizes, loading state                                                |
+| `Input`         | Label + error + hint + optional right-action (show/hide password)                                                 |
+| `Chip`          | Pill-shaped selectable (filter chips, small selectors)                                                            |
+| `Pill`          | Tone-colored label (status, priority, badges)                                                                     |
+| `Card`          | Paper background + line border + optional shadow                                                                  |
+| `Banner`        | Tone-colored info/ok/warn/danger/accent block                                                                     |
+| `Screen`        | SafeAreaView + consistent 20px horizontal padding                                                                 |
+| `HeroHeader`    | Dark gradient header (ink→inkSoft), rounded bottom corners; use `edges={[]} padding={0}` on the Screen beneath it |
+| `EmptyState`    | Centered title + body + optional action                                                                           |
+| `ErrorState`    | Query-failure state; auto-detects offline vs server error, offers retry                                           |
+| `OfflineBanner` | Global connectivity pill above the navigator (mounted in App.tsx)                                                 |
+| `Skeleton`      | Pulsing placeholder rectangle                                                                                     |
 
 Role-coloured shared primitives (RequestCard, AnnouncementCard, etc.) live in
 `features/*/components/`, not here.

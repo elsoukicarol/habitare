@@ -2,7 +2,8 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { FlatList, View } from 'react-native';
 
-import { Button, EmptyState, Screen, Text } from '@/components/ui';
+import { flattenPages } from '@/api/envelope';
+import { Button, EmptyState, ErrorState, Screen, Text } from '@/components/ui';
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { t } from '@/lib/i18n';
 import type { MaintainerHomeStackParamList } from '@/navigation/types';
@@ -17,7 +18,7 @@ export function MaintainerAnnouncementsScreen() {
   const navigation = useNavigation<Nav>();
   const user = useAuthStore(selectUser);
   const list = useAnnouncementList();
-  const items = list.data?.pages.flatMap((p) => p.data) ?? [];
+  const items = flattenPages(list.data?.pages);
 
   return (
     <Screen>
@@ -39,6 +40,8 @@ export function MaintainerAnnouncementsScreen() {
 
       {list.isLoading ? (
         <AnnouncementCardSkeletonList />
+      ) : list.isError ? (
+        <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
           title={t('announcements.empty')}

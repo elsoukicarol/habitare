@@ -4,13 +4,13 @@ import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
 import { isApiError } from '@/api/errors';
-import { Banner, Button, Card, EmptyState, Input, Pill, Screen, Text } from '@/components/ui';
+import { Banner, Button, Card, ErrorState, Input, Pill, Screen, Text } from '@/components/ui';
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { formatDate } from '@/lib/date';
 import { env } from '@/lib/env';
 import { formatCurrency } from '@/lib/format';
 import { t } from '@/lib/i18n';
-import { color } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { useExpense, useFlagExpense } from '../api';
 
@@ -19,6 +19,7 @@ type DetailRoute = RouteProp<{ Detail: { id: string } }, 'Detail'>;
 export function LandlordExpenseDetailScreen() {
   const route = useRoute<DetailRoute>();
   const { id } = route.params;
+  const { colors } = useTheme();
   const user = useAuthStore(selectUser);
   const locale = user?.language ?? 'en';
 
@@ -33,7 +34,7 @@ export function LandlordExpenseDetailScreen() {
     return (
       <Screen>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color={color.ink} />
+          <ActivityIndicator color={colors.ink} />
         </View>
       </Screen>
     );
@@ -42,9 +43,7 @@ export function LandlordExpenseDetailScreen() {
   if (expense.isError || !expense.data) {
     return (
       <Screen>
-        <EmptyState
-          title={isApiError(expense.error) ? expense.error.message : t('common.unknownError')}
-        />
+        <ErrorState error={expense.error} onRetry={() => expense.refetch()} />
       </Screen>
     );
   }

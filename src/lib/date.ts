@@ -1,9 +1,10 @@
 import { format, formatDistanceToNow, isValid, parseISO } from 'date-fns';
-import { enUS, es as esLocale } from 'date-fns/locale';
+import { enUS } from 'date-fns/locale';
 
 import type { Language } from './i18n';
 
-const locales = { es: esLocale, en: enUS };
+// English-only app; the language param is kept for call-site compatibility.
+const locales = { es: enUS, en: enUS };
 
 /**
  * Normalize an incoming value (string | Date | null | undefined) to a Date,

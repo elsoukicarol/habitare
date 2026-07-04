@@ -1,6 +1,6 @@
 import { Image, Pressable, ScrollView, View } from 'react-native';
 
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import type { Photo } from '../types';
 
@@ -19,6 +19,7 @@ export function PhotoGallery({
   onRemove?: (index: number) => void;
   onPress?: (index: number) => void;
 }) {
+  const { colors } = useTheme();
   if (photos.length === 0) return null;
   return (
     <ScrollView
@@ -39,7 +40,7 @@ export function PhotoGallery({
                 width: size.width,
                 height: size.height,
                 borderRadius: radius.lg,
-                backgroundColor: color.lineSoft,
+                backgroundColor: colors.lineSoft,
               }}
               resizeMode="cover"
             />
@@ -54,7 +55,7 @@ export function PhotoGallery({
                 position: 'absolute',
                 top: 4,
                 right: 4,
-                backgroundColor: color.ink,
+                backgroundColor: colors.ink,
                 borderRadius: radius.pill,
                 width: 24,
                 height: 24,
@@ -66,7 +67,7 @@ export function PhotoGallery({
                 style={{
                   width: 10,
                   height: 2,
-                  backgroundColor: color.paper,
+                  backgroundColor: colors.surface,
                   borderRadius: 1,
                 }}
               />

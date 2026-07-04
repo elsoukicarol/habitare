@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Card, Pill, Text } from '@/components/ui';
 import { timeAgo } from '@/lib/date';
 import { t } from '@/lib/i18n';
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import type { AnnouncementListItem, AnnouncementType } from '../types';
 
@@ -23,6 +23,7 @@ export function AnnouncementCard({
   onPress: () => void;
   locale?: 'es' | 'en';
 }) {
+  const { colors } = useTheme();
   return (
     <Pressable
       onPress={onPress}
@@ -51,7 +52,7 @@ export function AnnouncementCard({
                 width: 8,
                 height: 8,
                 borderRadius: radius.pill,
-                backgroundColor: color.accent,
+                backgroundColor: colors.accent,
               }}
             />
           ) : null}

@@ -4,7 +4,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AnnouncementDetailScreen } from '@/features/announcements/screens/AnnouncementDetailScreen';
 import { AnnouncementsListScreen } from '@/features/announcements/screens/AnnouncementsListScreen';
 import { NotificationsScreen } from '@/features/notifications/screens/NotificationsScreen';
-import { LanguagePickerScreen } from '@/features/profile/screens/LanguagePickerScreen';
 import { NotificationsSettingsScreen } from '@/features/profile/screens/NotificationsSettingsScreen';
 import { PersonalDetailsScreen } from '@/features/profile/screens/PersonalDetailsScreen';
 import { ProfileScreen } from '@/features/profile/screens/ProfileScreen';
@@ -13,13 +12,13 @@ import { MyRequestsScreen } from '@/features/requests/screens/MyRequestsScreen';
 import { RequestDetailScreen } from '@/features/requests/screens/RequestDetailScreen';
 import { SubmitRequestScreen } from '@/features/requests/screens/SubmitRequestScreen';
 import { t } from '@/lib/i18n';
-import { color } from '@/theme';
 
+import { AppTabBar } from './AppTabBar';
 import { tabIcon } from './tabIcons';
+import { modernTabOptions, useStackOptions } from './tabStyles';
 import type {
   TenantAnnouncementsStackParamList,
   TenantHomeStackParamList,
-  TenantNotificationsStackParamList,
   TenantProfileStackParamList,
   TenantRequestsStackParamList,
   TenantTabParamList,
@@ -29,18 +28,11 @@ const Tab = createBottomTabNavigator<TenantTabParamList>();
 const HomeStack = createNativeStackNavigator<TenantHomeStackParamList>();
 const RequestsStack = createNativeStackNavigator<TenantRequestsStackParamList>();
 const AnnouncementsStack = createNativeStackNavigator<TenantAnnouncementsStackParamList>();
-const NotificationsStack = createNativeStackNavigator<TenantNotificationsStackParamList>();
 const ProfileStack = createNativeStackNavigator<TenantProfileStackParamList>();
-
-const stackOptions = {
-  headerStyle: { backgroundColor: color.bg },
-  headerShadowVisible: false,
-  headerTitleStyle: { color: color.ink },
-};
 
 function HomeStackScreen() {
   return (
-    <HomeStack.Navigator screenOptions={stackOptions}>
+    <HomeStack.Navigator screenOptions={useStackOptions()}>
       <HomeStack.Screen
         name="TenantHomeIndex"
         component={TenantHomeScreen}
@@ -51,13 +43,18 @@ function HomeStackScreen() {
         component={RequestDetailScreen}
         options={{ title: '' }}
       />
+      <HomeStack.Screen
+        name="TenantNotificationsList"
+        component={NotificationsScreen}
+        options={{ title: t('nav.notifications') }}
+      />
     </HomeStack.Navigator>
   );
 }
 
 function RequestsStackScreen() {
   return (
-    <RequestsStack.Navigator screenOptions={stackOptions}>
+    <RequestsStack.Navigator screenOptions={useStackOptions()}>
       <RequestsStack.Screen
         name="TenantRequestsList"
         component={MyRequestsScreen}
@@ -79,7 +76,7 @@ function RequestsStackScreen() {
 
 function AnnouncementsStackScreen() {
   return (
-    <AnnouncementsStack.Navigator screenOptions={stackOptions}>
+    <AnnouncementsStack.Navigator screenOptions={useStackOptions()}>
       <AnnouncementsStack.Screen
         name="TenantAnnouncementsList"
         component={AnnouncementsListScreen}
@@ -94,21 +91,9 @@ function AnnouncementsStackScreen() {
   );
 }
 
-function NotificationsStackScreen() {
-  return (
-    <NotificationsStack.Navigator screenOptions={stackOptions}>
-      <NotificationsStack.Screen
-        name="TenantNotificationsList"
-        component={NotificationsScreen}
-        options={{ headerShown: false }}
-      />
-    </NotificationsStack.Navigator>
-  );
-}
-
 function ProfileStackScreen() {
   return (
-    <ProfileStack.Navigator screenOptions={stackOptions}>
+    <ProfileStack.Navigator screenOptions={useStackOptions()}>
       <ProfileStack.Screen
         name="TenantProfileIndex"
         component={ProfileScreen}
@@ -124,11 +109,6 @@ function ProfileStackScreen() {
         component={NotificationsSettingsScreen}
         options={{ title: '' }}
       />
-      <ProfileStack.Screen
-        name="ProfileLanguage"
-        component={LanguagePickerScreen}
-        options={{ title: '' }}
-      />
     </ProfileStack.Navigator>
   );
 }
@@ -136,32 +116,49 @@ function ProfileStackScreen() {
 export function TenantTabs() {
   return (
     <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: color.ink,
-        tabBarInactiveTintColor: color.inkMute,
-        tabBarStyle: { backgroundColor: color.paper, borderTopColor: color.line },
-      }}
+      screenOptions={modernTabOptions}
+      tabBar={(props) => (
+        <AppTabBar
+          {...props}
+          centerAction={{
+            icon: 'add',
+            accessibilityLabel: t('requests.new'),
+            onPress: () =>
+              props.navigation.navigate('TenantRequests', {
+                screen: 'TenantSubmitRequest',
+              }),
+          }}
+        />
+      )}
     >
       <Tab.Screen
         name="TenantHome"
         component={HomeStackScreen}
-        options={{ title: t('nav.home'), tabBarIcon: tabIcon('home-outline') }}
+        options={{
+          title: t('nav.home'),
+          tabBarIcon: tabIcon('home-outline'),
+          popToTopOnBlur: true,
+        }}
       />
       <Tab.Screen
         name="TenantRequests"
         component={RequestsStackScreen}
-        options={{ title: t('nav.requests'), tabBarIcon: tabIcon('construct-outline') }}
+        // Reset to the list when leaving the tab, so it never resumes on a
+        // request detail left behind by the submit flow.
+        options={{
+          title: t('nav.requests'),
+          tabBarIcon: tabIcon('construct-outline'),
+          popToTopOnBlur: true,
+        }}
       />
       <Tab.Screen
         name="TenantAnnouncements"
         component={AnnouncementsStackScreen}
-        options={{ title: t('nav.announcements'), tabBarIcon: tabIcon('megaphone-outline') }}
-      />
-      <Tab.Screen
-        name="TenantNotifications"
-        component={NotificationsStackScreen}
-        options={{ title: t('nav.notifications'), tabBarIcon: tabIcon('notifications-outline') }}
+        options={{
+          title: t('nav.updates'),
+          tabBarIcon: tabIcon('megaphone-outline'),
+          popToTopOnBlur: true,
+        }}
       />
       <Tab.Screen
         name="TenantProfile"

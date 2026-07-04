@@ -4,7 +4,7 @@ import { Modal, Platform, Pressable, View } from 'react-native';
 
 import { Button, Input, Text } from '@/components/ui';
 import { t } from '@/lib/i18n';
-import { color, radius, shadow } from '@/theme';
+import { radius, shadow, useTheme } from '@/theme';
 
 export function ScheduleProposalSheet({
   visible,
@@ -19,6 +19,7 @@ export function ScheduleProposalSheet({
   onCancel: () => void;
   submitting: boolean;
 }) {
+  const { colors, isDark } = useTheme();
   const [date, setDate] = useState<Date>(() => {
     const d = new Date();
     d.setHours(d.getHours() + 24);
@@ -33,7 +34,7 @@ export function ScheduleProposalSheet({
       <Pressable
         onPress={onCancel}
         accessibilityLabel={t('common.close')}
-        style={{ flex: 1, backgroundColor: 'rgba(22, 22, 19, 0.4)' }}
+        style={{ flex: 1, backgroundColor: 'rgba(8, 8, 10, 0.5)' }}
       />
       <View
         style={[
@@ -42,13 +43,15 @@ export function ScheduleProposalSheet({
             bottom: 0,
             left: 0,
             right: 0,
-            backgroundColor: color.paper,
+            backgroundColor: colors.surface,
             borderTopLeftRadius: radius['3xl'],
             borderTopRightRadius: radius['3xl'],
+            borderTopWidth: isDark ? 1 : 0,
+            borderColor: colors.hairline,
             padding: 20,
             gap: 16,
           },
-          shadow.card,
+          isDark ? undefined : shadow.card,
         ]}
       >
         <Text variant="display/section">{title}</Text>
@@ -63,11 +66,11 @@ export function ScheduleProposalSheet({
               style={{
                 minHeight: 48,
                 borderWidth: 1,
-                borderColor: color.line,
+                borderColor: colors.hairline,
                 borderRadius: radius.lg,
                 paddingHorizontal: 14,
                 justifyContent: 'center',
-                backgroundColor: color.paper,
+                backgroundColor: colors.surface,
               }}
             >
               <Text variant="body/default">{date.toLocaleString()}</Text>

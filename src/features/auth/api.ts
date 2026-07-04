@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api } from '@/api/client';
-import { setLanguage } from '@/lib/i18n';
 
 import type {
   AcceptInvitationInput,
@@ -11,12 +10,6 @@ import type {
   UpdateProfileInput,
 } from './schemas';
 import { type AuthUser, useAuthStore } from './store';
-
-function syncLocale(user: AuthUser | null | undefined): void {
-  if (user?.language === 'es' || user?.language === 'en') {
-    setLanguage(user.language);
-  }
-}
 
 type LoginResponse = { token: string; user: AuthUser };
 type InvitationPreview = {
@@ -32,13 +25,15 @@ const AUTH_ME_KEY = ['auth', 'me'] as const;
 
 export function useLogin() {
   return useMutation({
-    mutationFn: async (input: LoginInput): Promise<LoginResponse> => {
-      const res = await api.post<LoginResponse>('/auth/login', input);
-      return res.data;
+    mutationFn: async ({
+      rememberMe = true,
+      ...credentials
+    }: LoginInput & { rememberMe?: boolean }): Promise<LoginResponse & { rememberMe: boolean }> => {
+      const res = await api.post<LoginResponse>('/auth/login', credentials);
+      return { ...res.data, rememberMe };
     },
-    onSuccess: async ({ token, user }) => {
-      await useAuthStore.getState().setSession(token, user);
-      syncLocale(user);
+    onSuccess: async ({ token, user, rememberMe }) => {
+      await useAuthStore.getState().setSession(token, user, { persist: rememberMe });
     },
   });
 }
@@ -50,7 +45,6 @@ export function useMe(enabled = true) {
     queryFn: async () => {
       const res = await api.get<AuthUser>('/auth/me');
       useAuthStore.getState().setUser(res.data);
-      syncLocale(res.data);
       return res.data;
     },
     staleTime: 60_000,

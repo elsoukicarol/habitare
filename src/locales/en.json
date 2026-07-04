@@ -14,7 +14,12 @@
     "unknownError": "Something went wrong. Please try again.",
     "show": "Show",
     "hide": "Hide",
-    "clear": "Clear"
+    "clear": "Clear",
+    "offlineTitle": "No internet connection",
+    "offlineBody": "Check your connection — we'll reconnect and refresh automatically.",
+    "backOnline": "Back online",
+    "errorTitle": "Something went wrong",
+    "errorBody": "We couldn't load this right now. Please try again."
   },
   "auth": {
     "signIn": "Sign in",
@@ -54,7 +59,27 @@
     "invitationRole": "You'll join as {{role}}",
     "invitationInvalid": "This invitation has expired or was already used.",
     "fullName": "Full name",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "welcomeTo": "Welcome to",
+    "welcomeTaglinePrefix": "Requests, schedules and sign-offs — your ",
+    "welcomeTaglineItalic": "home",
+    "welcomeTaglineSuffix": ", all in one place.",
+    "getStarted": "Get started",
+    "signInWelcomePrefix": "Welcome back — you've been ",
+    "signInWelcomeItalic": "missed",
+    "signInWelcomeSuffix": ".",
+    "rememberMe": "Remember me",
+    "noAccount": "Don't have an account?",
+    "invitationHint": "Check your email for an invitation",
+    "orWith": "Or with",
+    "welcomeHeadlinePrefix": "Your home, ",
+    "welcomeHeadlineAccent": "in order.",
+    "welcomeSubtitleFull": "Report an issue, track its status in real time, and message your maintainer — all in one place.",
+    "haveInvitation": "I have an invitation",
+    "invitationNote": "Access is by invitation from your property manager.",
+    "welcomePreviewTitle": "Leaking kitchen faucet",
+    "signInSubtitleWarm": "Welcome back. Good to see you.",
+    "noAccountShort": "No account?"
   },
   "roles": {
     "tenant": "tenant",
@@ -71,7 +96,8 @@
     "buildings": "Buildings",
     "expenses": "Expenses",
     "invitations": "Invitations",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "updates": "Updates"
   },
   "home": {
     "greeting": "Good morning, {{name}}.",
@@ -83,7 +109,15 @@
     "pendingSignOff": "Pending sign-off",
     "recentOpen": "Recent open",
     "allClear": "All clear.",
-    "unreadAnnouncements": "Unread announcements"
+    "unreadAnnouncements": "Unread announcements",
+    "sheetHelloPrefix": "Hi ",
+    "sheetHelloItalic": "here's",
+    "sheetTagline": "Your home at a glance.",
+    "activeRequests": "Active requests",
+    "quickReportBadge": "Report",
+    "quickReportTitle": "Submit a request",
+    "quickUpdatesBadge": "Updates",
+    "quickUpdatesTitle": "Announcements"
   },
   "requests": {
     "title": "Requests",
@@ -336,7 +370,6 @@
     "personalDetails": "Personal details",
     "personalDetailsSubtitle": "Update your name and contact info.",
     "emailImmutable": "Contact support to change your email.",
-    "language": "Language",
     "languageSubtitle": "Affects all app text and notifications.",
     "notifications": "Notifications",
     "notificationsSubtitle": "Control how Habitare reaches you.",
@@ -352,6 +385,22 @@
     "supportFaqs": "Support & FAQs",
     "signOutConfirmBody": "You'll need to sign in again to use Habitare.",
     "comingSoonTitle": "Coming soon",
-    "comingSoonBody": "This is part of the next Habitare release."
+    "comingSoonBody": "This is part of the next Habitare release.",
+    "expenses": "Expenses",
+    "invitations": "Invitations",
+    "sectionManage": "Manage",
+    "settings": "Settings",
+    "sectionPreferences": "Preferences",
+    "appearance": "Appearance",
+    "appearanceTitle": "Appearance",
+    "appearanceSystem": "System",
+    "appearanceLight": "Light",
+    "appearanceDark": "Dark"
+  },
+  "create": {
+    "title": "Create",
+    "announcement": "New announcement",
+    "expense": "New expense",
+    "invitation": "New invitation"
   }
 }

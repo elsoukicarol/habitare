@@ -4,12 +4,13 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
 
-import { AccentItalic, EmptyState, PickerSheet, Screen, Text } from '@/components/ui';
+import { flattenPages } from '@/api/envelope';
+import { AccentItalic, EmptyState, ErrorState, PickerSheet, Screen, Text } from '@/components/ui';
 import { useAuthStore } from '@/features/auth/store';
 import { useBuildingList } from '@/features/buildings/api';
 import { t } from '@/lib/i18n';
 import type { MaintainerRequestsStackParamList } from '@/navigation/types';
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import { useRequestList } from '../api';
 import { RequestCard } from '../components/RequestCard';
@@ -23,6 +24,7 @@ const STATUS_FILTERS: StatusFilter[] = ['ALL', 'OPEN', 'IN_PROGRESS', 'RESOLVED'
 
 export function MaintainerRequestsScreen() {
   const navigation = useNavigation<Nav>();
+  const { colors } = useTheme();
   const user = useAuthStore((s) => s.user);
   const locale = user?.language ?? 'en';
 
@@ -31,10 +33,7 @@ export function MaintainerRequestsScreen() {
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const buildings = useBuildingList();
-  const buildingList = useMemo(
-    () => buildings.data?.pages.flatMap((p) => p.data) ?? [],
-    [buildings.data],
-  );
+  const buildingList = useMemo(() => flattenPages(buildings.data?.pages), [buildings.data]);
 
   const apiStatus: RequestStatus | undefined = statusFilter === 'ALL' ? undefined : statusFilter;
 
@@ -42,7 +41,7 @@ export function MaintainerRequestsScreen() {
     ...(apiStatus ? { status: apiStatus } : {}),
     ...(buildingId ? { buildingId } : {}),
   });
-  const items = list.data?.pages.flatMap((p) => p.data) ?? [];
+  const items = flattenPages(list.data?.pages);
 
   const allCount = useAllCount(buildingId);
   const { openCount, inProgressCount } = useHeroCounts(buildingId);
@@ -85,7 +84,7 @@ export function MaintainerRequestsScreen() {
           paddingTop: 10,
           paddingBottom: 14,
           borderBottomWidth: 1,
-          borderBottomColor: color.lineSoft,
+          borderBottomColor: colors.hairline,
         }}
       >
         {STATUS_FILTERS.map((s) => {
@@ -108,6 +107,8 @@ export function MaintainerRequestsScreen() {
         <View style={{ paddingHorizontal: 20 }}>
           <RequestCardSkeletonList />
         </View>
+      ) : list.isError ? (
+        <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState title={t('requests.emptyMaintainer')} />
       ) : (
@@ -130,7 +131,7 @@ export function MaintainerRequestsScreen() {
           ListFooterComponent={
             list.isFetchingNextPage ? (
               <View style={{ paddingVertical: 16, alignItems: 'center' }}>
-                <ActivityIndicator color={color.inkMute} />
+                <ActivityIndicator color={colors.sub} />
               </View>
             ) : null
           }
@@ -167,9 +168,10 @@ function FilterChip({
   selected: boolean;
   onPress: () => void;
 }) {
-  const bg = selected ? color.ink : color.paper;
-  const border = selected ? color.ink : color.line;
-  const fg = selected ? color.paper : color.inkSoft;
+  const { colors } = useTheme();
+  const bg = selected ? colors.ink : colors.surface;
+  const border = selected ? colors.ink : colors.hairline;
+  const fg = selected ? colors.surface : colors.sub;
 
   return (
     <Pressable
@@ -204,6 +206,7 @@ function TopBar({
   onFilter: () => void;
   filterActive: boolean;
 }) {
+  const { colors } = useTheme();
   return (
     <View
       style={{
@@ -214,7 +217,7 @@ function TopBar({
         alignItems: 'center',
         justifyContent: 'space-between',
         borderBottomWidth: 1,
-        borderBottomColor: color.lineSoft,
+        borderBottomColor: colors.hairline,
       }}
     >
       <Text variant="title/app">{title}</Text>
@@ -228,11 +231,15 @@ function TopBar({
           height: 34,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: filterActive ? color.ink : color.paperWarm,
+          backgroundColor: filterActive ? colors.ink : colors.surfaceAlt,
           borderRadius: radius.pill,
         }}
       >
-        <Ionicons name="options-outline" size={16} color={filterActive ? color.paper : color.ink} />
+        <Ionicons
+          name="options-outline"
+          size={16}
+          color={filterActive ? colors.surface : colors.ink}
+        />
       </Pressable>
     </View>
   );

@@ -44,6 +44,13 @@ export class ApiError extends Error {
   get isNotFound(): boolean {
     return this.statusCode === 404;
   }
+  /** Request never reached the server — offline, DNS failure, or timeout. */
+  get isNetwork(): boolean {
+    return this.statusCode === 0;
+  }
+  get isServer(): boolean {
+    return this.statusCode >= 500;
+  }
 
   /** For 423 lockout responses, the ISO timestamp when the account unlocks. */
   get lockoutUntil(): string | null {

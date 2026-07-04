@@ -2,8 +2,15 @@ import * as SecureStore from 'expo-secure-store';
 
 const TOKEN_KEY = 'habitare.authToken';
 const PUSH_TOKEN_KEY = 'habitare.pushToken';
+const APPEARANCE_KEY = 'habitare.appearance';
 
 export const secureStore = {
+  async getAppearance(): Promise<string | null> {
+    return SecureStore.getItemAsync(APPEARANCE_KEY);
+  },
+  async setAppearance(mode: string): Promise<void> {
+    await SecureStore.setItemAsync(APPEARANCE_KEY, mode);
+  },
   async getToken(): Promise<string | null> {
     return SecureStore.getItemAsync(TOKEN_KEY);
   },

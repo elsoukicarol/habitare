@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Card, Pill, Text } from '@/components/ui';
 import { formatDate, timeAgo } from '@/lib/date';
 import { t } from '@/lib/i18n';
-import { color } from '@/theme';
+import { useTheme } from '@/theme';
 
 import type { ProposalStatus, ScheduleProposal } from '../types';
 
@@ -23,6 +23,7 @@ export function ScheduleProposalCard({
   locale?: 'es' | 'en';
   actions?: React.ReactNode;
 }) {
+  const { colors } = useTheme();
   return (
     <Card style={{ gap: 10 }}>
       <View
@@ -32,7 +33,7 @@ export function ScheduleProposalCard({
           alignItems: 'center',
         }}
       >
-        <Text variant="ui/label" style={{ color: color.inkMute }}>
+        <Text variant="ui/label" style={{ color: colors.sub }}>
           {t('requests.proposalBy', { name: proposal.createdBy.name })}
         </Text>
         <Pill

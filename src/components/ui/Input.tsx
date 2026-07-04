@@ -1,29 +1,53 @@
+import { Ionicons } from '@expo/vector-icons';
 import { forwardRef, useState } from 'react';
 import { Pressable, TextInput, type TextInputProps, View } from 'react-native';
 
-import { color, radius, typography } from '@/theme';
+import { radius, typography, useTheme, type TypographyToken } from '@/theme';
 
 import { Text } from './Text';
 
 export type InputProps = TextInputProps & {
   label?: string;
+  /** Typography for the label; the default eyebrow renders muted uppercase. */
+  labelVariant?: TypographyToken;
   error?: string;
   hint?: string;
-  rightAction?: { label: string; onPress: () => void; accessibilityLabel?: string };
+  /** Renders `icon` when given, otherwise the text label. */
+  rightAction?: {
+    label: string;
+    icon?: keyof typeof Ionicons.glyphMap;
+    onPress: () => void;
+    accessibilityLabel?: string;
+  };
 };
 
 export const Input = forwardRef<TextInput, InputProps>(function Input(
-  { label, error, hint, rightAction, style, onFocus, onBlur, multiline, ...rest },
+  {
+    label,
+    labelVariant = 'eyebrow',
+    error,
+    hint,
+    rightAction,
+    style,
+    onFocus,
+    onBlur,
+    multiline,
+    ...rest
+  },
   ref,
 ) {
+  const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
 
-  const borderColor = error ? color.danger : focused ? color.ink : color.line;
+  const borderColor = error ? colors.danger : focused ? colors.ink : colors.hairline;
 
   return (
     <View style={{ gap: 6 }}>
       {label ? (
-        <Text variant="eyebrow" style={{ color: color.inkMute }}>
+        <Text
+          variant={labelVariant}
+          style={{ color: labelVariant === 'eyebrow' ? colors.sub : colors.ink }}
+        >
           {label}
         </Text>
       ) : null}
@@ -32,12 +56,12 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
         style={{
           flexDirection: multiline ? 'column' : 'row',
           alignItems: multiline ? 'stretch' : 'center',
-          backgroundColor: color.paperWarm,
+          backgroundColor: colors.surfaceAlt,
           borderWidth: 1,
           borderColor,
-          borderRadius: radius.lg,
-          paddingHorizontal: 14,
-          minHeight: 46,
+          borderRadius: radius['3xl'],
+          paddingHorizontal: 16,
+          minHeight: 52,
         }}
       >
         <TextInput
@@ -45,10 +69,10 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
           multiline={multiline}
           style={[
             typography['body/default'],
-            { flex: 1, color: color.ink, paddingVertical: 12 },
+            { flex: 1, color: colors.ink, paddingVertical: 12 },
             style,
           ]}
-          placeholderTextColor={color.inkFaint}
+          placeholderTextColor={colors.faint}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);
@@ -67,15 +91,19 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
             hitSlop={8}
             style={{ paddingLeft: 8, minHeight: 44, justifyContent: 'center' }}
           >
-            <Text variant="ui/label" style={{ color: color.inkMute }}>
-              {rightAction.label}
-            </Text>
+            {rightAction.icon ? (
+              <Ionicons name={rightAction.icon} size={18} color={colors.sub} />
+            ) : (
+              <Text variant="ui/label" style={{ color: colors.sub }}>
+                {rightAction.label}
+              </Text>
+            )}
           </Pressable>
         ) : null}
       </View>
 
       {error ? (
-        <Text variant="ui/caption" style={{ color: color.danger }}>
+        <Text variant="ui/caption" style={{ color: colors.danger }}>
           {error}
         </Text>
       ) : hint ? (

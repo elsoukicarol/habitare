@@ -3,10 +3,11 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 
-import { Button, Chip, EmptyState, Screen, Text } from '@/components/ui';
+import { flattenPages } from '@/api/envelope';
+import { Button, Chip, EmptyState, ErrorState, Screen, Text } from '@/components/ui';
 import { t } from '@/lib/i18n';
 import type { TenantRequestsStackParamList } from '@/navigation/types';
-import { color } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { useRequestList } from '../api';
 import { RequestCard } from '../components/RequestCard';
@@ -17,27 +18,19 @@ type Nav = NativeStackNavigationProp<TenantRequestsStackParamList, 'TenantReques
 
 export function MyRequestsScreen() {
   const navigation = useNavigation<Nav>();
+  const { colors } = useTheme();
   const [statusFilter, setStatusFilter] = useState<RequestStatus | null>(null);
 
   const list = useRequestList(statusFilter ? { status: statusFilter } : {});
-  const items = list.data?.pages.flatMap((p) => p.data) ?? [];
+  const items = flattenPages(list.data?.pages);
 
   return (
     <Screen>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 16,
-        }}
-      >
+      {/* Single title only — the primary "New request" entry point lives in the
+          floating nav "+". The empty state below keeps a contextual CTA for
+          first-time users. */}
+      <View style={{ marginBottom: 16 }}>
         <Text variant="display/screen-title">{t('requests.title')}</Text>
-        <Button
-          label={t('requests.new')}
-          size="md"
-          onPress={() => navigation.navigate('TenantSubmitRequest')}
-        />
       </View>
 
       <FlatList
@@ -65,6 +58,8 @@ export function MyRequestsScreen() {
 
       {list.isLoading ? (
         <RequestCardSkeletonList />
+      ) : list.isError ? (
+        <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
           title={t('requests.empty')}
@@ -93,7 +88,7 @@ export function MyRequestsScreen() {
           ListFooterComponent={
             list.isFetchingNextPage ? (
               <View style={{ paddingVertical: 16, alignItems: 'center' }}>
-                <ActivityIndicator color={color.inkMute} />
+                <ActivityIndicator color={colors.sub} />
               </View>
             ) : null
           }

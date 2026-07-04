@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Text } from '@/components/ui';
 import { timeAgo } from '@/lib/date';
 import { t } from '@/lib/i18n';
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import type { TimelineEvent } from '../types';
 
@@ -14,6 +14,7 @@ export function Timeline({
   events: TimelineEvent[];
   locale?: 'es' | 'en';
 }) {
+  const { colors } = useTheme();
   if (events.length === 0) return null;
 
   return (
@@ -27,7 +28,7 @@ export function Timeline({
                 width: 10,
                 height: 10,
                 borderRadius: radius.pill,
-                backgroundColor: i === 0 ? color.accent : color.inkFaint,
+                backgroundColor: i === 0 ? colors.accent : colors.faint,
                 marginTop: 4,
               }}
             />
@@ -36,7 +37,7 @@ export function Timeline({
                 style={{
                   flex: 1,
                   width: 1,
-                  backgroundColor: color.line,
+                  backgroundColor: colors.line,
                   marginTop: 2,
                 }}
               />

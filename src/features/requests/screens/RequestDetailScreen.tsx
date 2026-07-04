@@ -15,7 +15,7 @@ import {
   Banner,
   Button,
   Card,
-  EmptyState,
+  ErrorState,
   Input,
   Pill,
   Screen,
@@ -24,7 +24,7 @@ import {
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { formatDate } from '@/lib/date';
 import { t } from '@/lib/i18n';
-import { color } from '@/theme';
+import { useTheme } from '@/theme';
 
 import {
   useAcceptProposal,
@@ -42,6 +42,7 @@ import { CommentComposer } from '../components/CommentComposer';
 import { CommentsList } from '../components/CommentsList';
 import { PhotoGallery } from '../components/PhotoGallery';
 import { PriorityPill } from '../components/PriorityPill';
+import { ProgressRail } from '../components/ProgressRail';
 import { ScheduleProposalCard } from '../components/ScheduleProposalCard';
 import { ScheduleProposalSheet } from '../components/ScheduleProposalSheet';
 import { SignOffSection } from '../components/SignOffSection';
@@ -56,6 +57,7 @@ export function RequestDetailScreen() {
   const route = useRoute<DetailRoute>();
   const navigation = useNavigation();
   const { id } = route.params;
+  const { colors } = useTheme();
   const user = useAuthStore(selectUser);
   const role = user?.role ?? 'tenant';
   const locale = user?.language ?? 'en';
@@ -80,7 +82,7 @@ export function RequestDetailScreen() {
     return (
       <Screen>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color={color.ink} />
+          <ActivityIndicator color={colors.ink} />
         </View>
       </Screen>
     );
@@ -89,9 +91,7 @@ export function RequestDetailScreen() {
   if (detail.isError || !detail.data) {
     return (
       <Screen>
-        <EmptyState
-          title={isApiError(detail.error) ? detail.error.message : t('common.unknownError')}
-        />
+        <ErrorState error={detail.error} onRetry={() => detail.refetch()} />
       </Screen>
     );
   }
@@ -204,7 +204,13 @@ export function RequestDetailScreen() {
             ) : null}
           </View>
 
-          {request.photos.length > 0 ? <PhotoGallery photos={request.photos} /> : null}
+          <Card>
+            <ProgressRail status={request.status} />
+          </Card>
+
+          {request.photos && request.photos.length > 0 ? (
+            <PhotoGallery photos={request.photos} />
+          ) : null}
 
           <Card>
             <Text variant="body/default">{request.description}</Text>

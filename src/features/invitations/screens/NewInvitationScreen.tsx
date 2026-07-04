@@ -4,12 +4,13 @@ import { Controller, useForm } from 'react-hook-form';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { z } from 'zod';
 
+import { flattenPages } from '@/api/envelope';
 import { isApiError } from '@/api/errors';
 import { Banner, Button, Input, Screen, Text } from '@/components/ui';
 import { selectRole, useAuthStore } from '@/features/auth/store';
 import { useBuildingList, useBuildingUnits } from '@/features/buildings/api';
 import { t } from '@/lib/i18n';
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import { useCreateInvitation } from '../api';
 
@@ -23,6 +24,7 @@ type FormInput = z.infer<typeof schema>;
 
 export function NewInvitationScreen() {
   const navigation = useNavigation();
+  const { colors } = useTheme();
   const create = useCreateInvitation();
   const buildings = useBuildingList();
   const callerRole = useAuthStore(selectRole);
@@ -33,7 +35,7 @@ export function NewInvitationScreen() {
     mode: 'onBlur',
   });
 
-  const buildingList = buildings.data?.pages.flatMap((p) => p.data) ?? [];
+  const buildingList = flattenPages(buildings.data?.pages);
   const role = watch('role');
   const buildingId = watch('buildingId');
   const unitId = watch('unitId');
@@ -93,15 +95,15 @@ export function NewInvitationScreen() {
                       paddingVertical: 10,
                       borderRadius: radius.lg,
                       borderWidth: 1,
-                      borderColor: role === r ? color.ink : color.line,
-                      backgroundColor: role === r ? color.ink : color.paper,
+                      borderColor: role === r ? colors.ink : colors.hairline,
+                      backgroundColor: role === r ? colors.ink : colors.surface,
                       justifyContent: 'center',
                       alignItems: 'center',
                     }}
                   >
                     <Text
                       variant="ui/label-strong"
-                      style={{ color: role === r ? color.paper : color.ink }}
+                      style={{ color: role === r ? colors.surface : colors.ink }}
                     >
                       {t(`roles.${r.toLowerCase()}`, { defaultValue: r })}
                     </Text>
@@ -130,13 +132,13 @@ export function NewInvitationScreen() {
                     padding: 12,
                     borderRadius: radius.lg,
                     borderWidth: 1,
-                    borderColor: buildingId === b.id ? color.ink : color.line,
-                    backgroundColor: buildingId === b.id ? color.ink : color.paper,
+                    borderColor: buildingId === b.id ? colors.ink : colors.hairline,
+                    backgroundColor: buildingId === b.id ? colors.ink : colors.surface,
                   }}
                 >
                   <Text
                     variant="ui/label-strong"
-                    style={{ color: buildingId === b.id ? color.paper : color.ink }}
+                    style={{ color: buildingId === b.id ? colors.surface : colors.ink }}
                   >
                     {b.name}
                   </Text>
@@ -163,8 +165,8 @@ export function NewInvitationScreen() {
                     padding: 12,
                     borderRadius: radius.lg,
                     borderWidth: 1,
-                    borderColor: unitId === u.id ? color.ink : color.line,
-                    backgroundColor: unitId === u.id ? color.accentSoft : color.paper,
+                    borderColor: unitId === u.id ? colors.ink : colors.hairline,
+                    backgroundColor: unitId === u.id ? colors.accentSoft : colors.surface,
                   }}
                 >
                   <Text variant="ui/label-strong">

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Animated, View, type ViewStyle } from 'react-native';
 
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 export type SkeletonProps = {
   width?: ViewStyle['width'];
@@ -16,6 +16,7 @@ export function Skeleton({
   borderRadius: br = radius.sm,
   style,
 }: SkeletonProps) {
+  const { colors } = useTheme();
   const pulse = useRef(new Animated.Value(0.6)).current;
 
   useEffect(() => {
@@ -46,7 +47,7 @@ export function Skeleton({
         {
           width,
           height,
-          backgroundColor: color.lineSoft,
+          backgroundColor: colors.lineSoft,
           borderRadius: br,
           opacity: pulse,
         },

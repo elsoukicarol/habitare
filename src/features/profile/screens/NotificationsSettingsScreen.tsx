@@ -6,7 +6,7 @@ import { Banner, Button, Screen, Text } from '@/components/ui';
 import { useUpdateMe } from '@/features/auth/api';
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { t } from '@/lib/i18n';
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 const DEFAULT_PREFS = {
   pushEnabled: true,
@@ -15,6 +15,7 @@ const DEFAULT_PREFS = {
 };
 
 export function NotificationsSettingsScreen() {
+  const { colors } = useTheme();
   const user = useAuthStore(selectUser);
   const updateMe = useUpdateMe();
   const [prefs, setPrefs] = useState(user?.notificationPrefs ?? DEFAULT_PREFS);
@@ -30,7 +31,7 @@ export function NotificationsSettingsScreen() {
       <ScrollView contentContainerStyle={{ gap: 18, paddingVertical: 12 }}>
         <View style={{ gap: 6 }}>
           <Text variant="display/section">{t('profile.notifications')}</Text>
-          <Text variant="ui/tiny" style={{ color: color.inkMute }}>
+          <Text variant="ui/tiny" style={{ color: colors.sub }}>
             {t('profile.notificationsSubtitle')}
           </Text>
         </View>
@@ -42,9 +43,9 @@ export function NotificationsSettingsScreen() {
         <View
           style={{
             borderWidth: 1,
-            borderColor: color.line,
+            borderColor: colors.hairline,
             borderRadius: radius.lg,
-            backgroundColor: color.paperWarm,
+            backgroundColor: colors.surfaceAlt,
           }}
         >
           <PrefRow
@@ -99,6 +100,7 @@ function PrefRow({
   disabled?: boolean;
   isLast?: boolean;
 }) {
+  const { colors } = useTheme();
   return (
     <View
       style={{
@@ -111,11 +113,11 @@ function PrefRow({
       }}
     >
       <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="ui/label" style={{ color: color.ink }}>
+        <Text variant="ui/label" style={{ color: colors.ink }}>
           {label}
         </Text>
         {description ? (
-          <Text variant="ui/tiny" style={{ color: color.inkMute }}>
+          <Text variant="ui/tiny" style={{ color: colors.sub }}>
             {description}
           </Text>
         ) : null}
@@ -125,7 +127,7 @@ function PrefRow({
         onValueChange={onValueChange}
         disabled={disabled}
         accessibilityLabel={label}
-        trackColor={{ false: color.line, true: color.accent }}
+        trackColor={{ false: colors.hairline, true: colors.accent }}
       />
       {isLast ? null : null}
     </View>
@@ -133,5 +135,6 @@ function PrefRow({
 }
 
 function Divider() {
-  return <View style={{ height: 1, backgroundColor: color.lineSoft }} />;
+  const { colors } = useTheme();
+  return <View style={{ height: 1, backgroundColor: colors.lineSoft }} />;
 }

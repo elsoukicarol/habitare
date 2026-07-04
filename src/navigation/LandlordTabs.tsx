@@ -9,14 +9,14 @@ import { InvitationsScreen } from '@/features/invitations/screens/InvitationsScr
 import { NewInvitationScreen } from '@/features/invitations/screens/NewInvitationScreen';
 import { NotificationsScreen } from '@/features/notifications/screens/NotificationsScreen';
 import { LandlordDashboardScreen } from '@/features/portfolio/screens/LandlordDashboardScreen';
-import { LanguagePickerScreen } from '@/features/profile/screens/LanguagePickerScreen';
 import { NotificationsSettingsScreen } from '@/features/profile/screens/NotificationsSettingsScreen';
 import { PersonalDetailsScreen } from '@/features/profile/screens/PersonalDetailsScreen';
 import { ProfileScreen } from '@/features/profile/screens/ProfileScreen';
 import { t } from '@/lib/i18n';
-import { color } from '@/theme';
 
+import { AppTabBar } from './AppTabBar';
 import { tabIcon } from './tabIcons';
+import { modernTabOptions, useStackOptions } from './tabStyles';
 import type {
   LandlordBuildingsStackParamList,
   LandlordDashboardStackParamList,
@@ -36,15 +36,9 @@ const Invitations = createNativeStackNavigator<LandlordInvitationsStackParamList
 const Notifications = createNativeStackNavigator<LandlordNotificationsStackParamList>();
 const Profile = createNativeStackNavigator<LandlordProfileStackParamList>();
 
-const stackOptions = {
-  headerStyle: { backgroundColor: color.bg },
-  headerShadowVisible: false,
-  headerTitleStyle: { color: color.ink },
-};
-
 function DashboardStack() {
   return (
-    <Dashboard.Navigator screenOptions={stackOptions}>
+    <Dashboard.Navigator screenOptions={useStackOptions()}>
       <Dashboard.Screen
         name="LandlordDashboardIndex"
         component={LandlordDashboardScreen}
@@ -61,7 +55,7 @@ function DashboardStack() {
 
 function BuildingsStack() {
   return (
-    <Buildings.Navigator screenOptions={stackOptions}>
+    <Buildings.Navigator screenOptions={useStackOptions()}>
       <Buildings.Screen
         name="LandlordBuildingsList"
         component={BuildingsListScreen}
@@ -78,7 +72,7 @@ function BuildingsStack() {
 
 function ExpensesStack() {
   return (
-    <Expenses.Navigator screenOptions={stackOptions}>
+    <Expenses.Navigator screenOptions={useStackOptions()}>
       <Expenses.Screen
         name="LandlordExpensesList"
         component={LandlordExpensesScreen}
@@ -95,7 +89,7 @@ function ExpensesStack() {
 
 function InvitationsStack() {
   return (
-    <Invitations.Navigator screenOptions={stackOptions}>
+    <Invitations.Navigator screenOptions={useStackOptions()}>
       <Invitations.Screen
         name="LandlordInvitationsList"
         component={InvitationsScreen}
@@ -112,7 +106,7 @@ function InvitationsStack() {
 
 function NotificationsStack() {
   return (
-    <Notifications.Navigator screenOptions={stackOptions}>
+    <Notifications.Navigator screenOptions={useStackOptions()}>
       <Notifications.Screen
         name="LandlordNotificationsList"
         component={NotificationsScreen}
@@ -124,7 +118,7 @@ function NotificationsStack() {
 
 function ProfileStack() {
   return (
-    <Profile.Navigator screenOptions={stackOptions}>
+    <Profile.Navigator screenOptions={useStackOptions()}>
       <Profile.Screen
         name="LandlordProfileIndex"
         component={ProfileScreen}
@@ -140,49 +134,57 @@ function ProfileStack() {
         component={NotificationsSettingsScreen}
         options={{ title: '' }}
       />
-      <Profile.Screen
-        name="ProfileLanguage"
-        component={LanguagePickerScreen}
-        options={{ title: '' }}
-      />
     </Profile.Navigator>
   );
 }
 
 export function LandlordTabs() {
   return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: color.ink,
-        tabBarInactiveTintColor: color.inkMute,
-        tabBarStyle: { backgroundColor: color.paper, borderTopColor: color.line },
-      }}
-    >
+    <Tab.Navigator screenOptions={modernTabOptions} tabBar={(props) => <AppTabBar {...props} />}>
       <Tab.Screen
         name="LandlordDashboard"
         component={DashboardStack}
-        options={{ title: t('nav.dashboard'), tabBarIcon: tabIcon('stats-chart-outline') }}
+        options={{
+          title: t('nav.dashboard'),
+          tabBarIcon: tabIcon('stats-chart-outline'),
+          popToTopOnBlur: true,
+        }}
       />
       <Tab.Screen
         name="LandlordBuildings"
         component={BuildingsStack}
-        options={{ title: t('nav.buildings'), tabBarIcon: tabIcon('business-outline') }}
+        options={{
+          title: t('nav.buildings'),
+          tabBarIcon: tabIcon('business-outline'),
+          popToTopOnBlur: true,
+        }}
       />
       <Tab.Screen
         name="LandlordExpenses"
         component={ExpensesStack}
-        options={{ title: t('nav.expenses'), tabBarIcon: tabIcon('receipt-outline') }}
+        options={{
+          title: t('nav.expenses'),
+          tabBarIcon: tabIcon('receipt-outline'),
+          popToTopOnBlur: true,
+        }}
       />
       <Tab.Screen
         name="LandlordInvitations"
         component={InvitationsStack}
-        options={{ title: t('nav.invitations'), tabBarIcon: tabIcon('mail-outline') }}
+        options={{
+          title: t('nav.invitations'),
+          tabBarIcon: tabIcon('mail-outline'),
+          popToTopOnBlur: true,
+        }}
       />
       <Tab.Screen
         name="LandlordNotifications"
         component={NotificationsStack}
-        options={{ title: t('nav.notifications'), tabBarIcon: tabIcon('notifications-outline') }}
+        options={{
+          title: t('nav.notifications'),
+          tabBarIcon: tabIcon('notifications-outline'),
+          popToTopOnBlur: true,
+        }}
       />
       <Tab.Screen
         name="LandlordProfile"

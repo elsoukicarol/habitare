@@ -5,39 +5,47 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        bg: '#F4F1EC',
-        paper: '#FBFAF6',
-        'paper-warm': '#F8F4EC',
+        // Canonical design-system names
+        canvas: '#ECEBE6',
+        surface: '#FFFFFF',
+        'surface-alt': '#F5F4F0',
+        hairline: '#E7E5DE',
+        sub: '#8B8A83',
+        faint: '#B6B4AC',
+        dark: '#100F14',
+        // Back-compat aliases → new palette
+        bg: '#ECEBE6',
+        paper: '#FFFFFF',
+        'paper-warm': '#F5F4F0',
         ink: {
-          DEFAULT: '#161613',
-          soft: '#3A3A35',
-          mute: '#6B6A62',
-          faint: '#9A998F',
+          DEFAULT: '#15141A',
+          soft: '#15141A',
+          mute: '#8B8A83',
+          faint: '#B6B4AC',
         },
         line: {
-          DEFAULT: '#E2DDD2',
-          soft: '#EDE8DE',
+          DEFAULT: '#E7E5DE',
+          soft: '#EFEDE7',
         },
         accent: {
-          DEFAULT: '#E8502A',
-          soft: '#FCE8DF',
+          DEFAULT: '#4B45E0',
+          soft: '#ECEBFC',
         },
-        ok: {
-          DEFAULT: '#2F6F4E',
-          soft: '#DDEAE0',
-        },
-        warn: {
-          DEFAULT: '#B8871C',
-          soft: '#F5ECD3',
-        },
-        danger: {
-          DEFAULT: '#9B2D20',
-          soft: '#F3DBD6',
-        },
-        info: {
-          DEFAULT: '#2E4F7A',
-          soft: '#DCE5F0',
-        },
+        // Status palette
+        open: { DEFAULT: '#C98A18', soft: '#F8EDD2' },
+        acknowledged: { DEFAULT: '#2A7BC8', soft: '#DFECFA' },
+        'in-progress': { DEFAULT: '#0E9C93', soft: '#D5F0ED' },
+        resolved: { DEFAULT: '#2E9E5B', soft: '#DCF0E2' },
+        // Semantic aliases (sourced from status palette)
+        ok: { DEFAULT: '#2E9E5B', soft: '#DCF0E2' },
+        warn: { DEFAULT: '#C98A18', soft: '#F8EDD2' },
+        danger: { DEFAULT: '#E23B3B', soft: '#FBDDDD' },
+        info: { DEFAULT: '#2A7BC8', soft: '#DFECFA' },
+        // Priority
+        'prio-low': '#8A9A90',
+        'prio-medium': '#4B45E0',
+        'prio-high': '#D97A1E',
+        'prio-urgent': '#E23B3B',
       },
       spacing: {
         0: '0px',
@@ -59,15 +67,20 @@ module.exports = {
         xl: '12px',
         '2xl': '14px',
         '3xl': '16px',
+        '4xl': '20px',
+        '5xl': '28px',
+        card: '22px',
+        input: '15px',
+        button: '16px',
         pill: '999px',
       },
       fontFamily: {
-        display: ['Fraunces'],
-        'display-italic': ['Fraunces-Italic'],
+        display: ['BricolageGrotesque'],
+        'display-bold': ['BricolageGrotesque-Bold'],
         body: ['Inter'],
         'body-medium': ['Inter-Medium'],
         'body-semibold': ['Inter-SemiBold'],
-        mono: ['JetBrainsMono'],
+        mono: ['monospace'],
       },
     },
   },

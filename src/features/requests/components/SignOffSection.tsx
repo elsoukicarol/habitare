@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { Banner, Button, Card, Input, Text } from '@/components/ui';
 import { t } from '@/lib/i18n';
-import { color } from '@/theme';
+import { useTheme } from '@/theme';
 
 import type { RequestDetail } from '../types';
 
@@ -20,6 +20,7 @@ export function SignOffSection({
   signOffPending: boolean;
   disputePending: boolean;
 }) {
+  const { colors } = useTheme();
   const [disputing, setDisputing] = useState(false);
   const [reason, setReason] = useState('');
   const [notes, setNotes] = useState('');
@@ -50,7 +51,7 @@ export function SignOffSection({
         </View>
       ) : (
         <View style={{ gap: 12 }}>
-          <Text variant="ui/label-strong" style={{ color: color.inkSoft }}>
+          <Text variant="ui/label-strong" style={{ color: colors.ink }}>
             {t('requests.disputeTitle')}
           </Text>
           <Input

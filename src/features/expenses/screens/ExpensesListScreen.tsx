@@ -3,12 +3,13 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useMemo } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 
-import { Button, Card, EmptyState, Screen, Text } from '@/components/ui';
+import { flattenPages } from '@/api/envelope';
+import { Button, Card, EmptyState, ErrorState, Screen, Text } from '@/components/ui';
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { formatCurrency } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import type { MaintainerExpensesStackParamList } from '@/navigation/types';
-import { color } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { useExpenseList, useExpenseSummary } from '../api';
 import { ExpenseRow } from '../components/ExpenseRow';
@@ -17,6 +18,7 @@ type Nav = NativeStackNavigationProp<MaintainerExpensesStackParamList, 'Maintain
 
 export function ExpensesListScreen() {
   const navigation = useNavigation<Nav>();
+  const { colors } = useTheme();
   const user = useAuthStore(selectUser);
   const locale = user?.language ?? 'en';
 
@@ -25,7 +27,7 @@ export function ExpensesListScreen() {
   const list = useExpenseList();
   const summary = useExpenseSummary(from, to);
 
-  const items = list.data?.pages.flatMap((p) => p.data) ?? [];
+  const items = flattenPages(list.data?.pages);
 
   return (
     <Screen>
@@ -59,8 +61,10 @@ export function ExpensesListScreen() {
 
       {list.isLoading ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color={color.ink} />
+          <ActivityIndicator color={colors.ink} />
         </View>
+      ) : list.isError ? (
+        <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
           title={t('expenses.empty')}

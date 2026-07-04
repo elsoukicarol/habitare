@@ -4,11 +4,12 @@ import { Pressable, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { timeAgo } from '@/lib/date';
 import { t } from '@/lib/i18n';
-import { color } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { categoryIcon, priorityIcon } from '../icons';
 import type { RequestListItem } from '../types';
 
+import { ProgressRail } from './ProgressRail';
 import { StatusPill } from './StatusPill';
 
 /**
@@ -26,6 +27,10 @@ export function RequestCard({
   locale?: 'es' | 'en';
   showBottomBorder?: boolean;
 }) {
+  const { colors } = useTheme();
+  // Defensive: never render a card for a malformed/empty record.
+  if (!request?.id) return null;
+
   const footerRight = formatFooterRight(request, locale);
 
   return (
@@ -37,7 +42,7 @@ export function RequestCard({
         paddingVertical: 16,
         gap: 8,
         borderBottomWidth: showBottomBorder ? 1 : 0,
-        borderBottomColor: color.lineSoft,
+        borderBottomColor: colors.hairline,
         opacity: pressed ? 0.85 : 1,
       })}
     >
@@ -48,16 +53,27 @@ export function RequestCard({
         <StatusPill status={request.status} />
       </View>
 
+      {/* Only render meta chips for known enum values — a missing category or
+          priority on a partial record must not surface a translated
+          "Undefined" label. */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <MetaChip
-          icon={categoryIcon[request.category]}
-          label={t(`requests.category.${request.category}`)}
-        />
-        <MetaChip
-          icon={priorityIcon[request.priority]}
-          label={t(`requests.priority.${request.priority}`)}
-        />
+        {categoryIcon[request.category] ? (
+          <MetaChip
+            icon={categoryIcon[request.category]}
+            label={t(`requests.category.${request.category}`)}
+          />
+        ) : null}
+        {priorityIcon[request.priority] ? (
+          <MetaChip
+            icon={priorityIcon[request.priority]}
+            label={t(`requests.priority.${request.priority}`)}
+          />
+        ) : null}
       </View>
+
+      {/* Compact lifecycle rail (no labels) on every card, per the design
+          system. Renders nothing for off-happy-path statuses (DISPUTED). */}
+      <ProgressRail status={request.status} showLabels={false} />
 
       <View
         style={{
@@ -70,7 +86,7 @@ export function RequestCard({
         <Text variant="mono/data" numberOfLines={1}>
           {buildReference(request)}
         </Text>
-        <Text variant="ui/tiny" style={{ color: color.inkMute }} numberOfLines={1}>
+        <Text variant="ui/tiny" style={{ color: colors.sub }} numberOfLines={1}>
           {footerRight}
         </Text>
       </View>
@@ -79,10 +95,11 @@ export function RequestCard({
 }
 
 function MetaChip({ icon, label }: { icon: keyof typeof Ionicons.glyphMap; label: string }) {
+  const { colors } = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-      <Ionicons name={icon} size={10} color={color.inkMute} />
-      <Text variant="ui/tiny" style={{ color: color.inkMute }}>
+      <Ionicons name={icon} size={10} color={colors.sub} />
+      <Text variant="ui/tiny" style={{ color: colors.sub }}>
         {label}
       </Text>
     </View>

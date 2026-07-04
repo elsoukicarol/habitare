@@ -1,24 +1,27 @@
 import { View, type ViewProps } from 'react-native';
 
-import { color, radius, shadow } from '@/theme';
+import { radius, shadow, useTheme } from '@/theme';
 
 export type CardProps = ViewProps & {
   padded?: boolean;
   elevated?: boolean;
 };
 
-export function Card({ padded = true, elevated = false, style, ...rest }: CardProps) {
+export function Card({ padded = true, elevated = true, style, ...rest }: CardProps) {
+  const { colors, isDark } = useTheme();
   return (
     <View
       style={[
         {
-          backgroundColor: color.paper,
-          borderRadius: radius['2xl'],
+          backgroundColor: colors.surface,
+          borderRadius: radius['4xl'],
           borderWidth: 1,
-          borderColor: color.line,
+          borderColor: colors.hairline,
           padding: padded ? 16 : 0,
         },
-        elevated ? shadow.card : undefined,
+        // In dark mode, elevation reads from the lighter surface + hairline
+        // border rather than a drop shadow.
+        elevated && !isDark ? shadow.card : undefined,
         style,
       ]}
       {...rest}

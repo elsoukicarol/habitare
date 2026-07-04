@@ -3,13 +3,12 @@ import { useNavigation, type CompositeNavigationProp } from '@react-navigation/n
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
-import { isApiError } from '@/api/errors';
-import { AccentItalic, Card, EmptyState, Screen, Text } from '@/components/ui';
+import { AccentItalic, Banner, Card, ErrorState, HeroHeader, Screen, Text } from '@/components/ui';
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { formatCurrency } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import type { LandlordDashboardStackParamList, LandlordTabParamList } from '@/navigation/types';
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import { usePortfolioDashboard } from '../api';
 import type { PortfolioBuilding } from '../types';
@@ -21,6 +20,7 @@ type Nav = CompositeNavigationProp<
 
 export function LandlordDashboardScreen() {
   const navigation = useNavigation<Nav>();
+  const { colors } = useTheme();
   const user = useAuthStore(selectUser);
   const locale = user?.language ?? 'en';
 
@@ -30,7 +30,7 @@ export function LandlordDashboardScreen() {
     return (
       <Screen>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color={color.ink} />
+          <ActivityIndicator color={colors.ink} />
         </View>
       </Screen>
     );
@@ -39,9 +39,7 @@ export function LandlordDashboardScreen() {
   if (dashboard.isError || !dashboard.data) {
     return (
       <Screen>
-        <EmptyState
-          title={isApiError(dashboard.error) ? dashboard.error.message : t('common.unknownError')}
-        />
+        <ErrorState error={dashboard.error} onRetry={() => dashboard.refetch()} />
       </Screen>
     );
   }
@@ -50,59 +48,84 @@ export function LandlordDashboardScreen() {
   const firstName = user?.name.split(' ')[0] ?? '';
 
   return (
-    <Screen>
-      <ScrollView contentContainerStyle={{ gap: 20, paddingBottom: 40 }}>
-        <View style={{ gap: 8 }}>
-          <Text variant="display/hero">
-            {t('portfolio.heroPrefix')}
-            <AccentItalic>{firstName}</AccentItalic>.
-          </Text>
-          <Text variant="body/lead">{t('portfolio.heroSubtitle')}</Text>
-        </View>
+    <Screen edges={[]} padding={0}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+        <HeroHeader
+          leading={
+            <Text variant="eyebrow" style={{ color: colors.onDarkMuted }}>
+              {t('common.appName')}
+            </Text>
+          }
+        >
+          <View style={{ gap: 8 }}>
+            <Text variant="display/hero" style={{ color: colors.onDark }}>
+              {t('portfolio.heroPrefix')}
+              <AccentItalic>{firstName}</AccentItalic>.
+            </Text>
+            <Text variant="body/lead" style={{ color: colors.onDarkMuted }}>
+              {t('portfolio.heroSubtitle')}
+            </Text>
+          </View>
+        </HeroHeader>
 
-        <Card elevated style={{ gap: 12 }}>
-          <Text variant="mono/label">{t('portfolio.netIncome')}</Text>
-          <Text variant="display/stat-large">{formatCurrency(totals.netIncome, locale)}</Text>
-        </Card>
+        <View style={{ paddingHorizontal: 20, gap: 20, marginTop: -12 }}>
+          <Card
+            padded
+            style={{
+              gap: 12,
+              backgroundColor: colors.accentSoft,
+              borderColor: colors.accentSoft,
+            }}
+          >
+            <Text variant="mono/label" style={{ color: colors.accent }}>
+              {t('portfolio.netIncome')}
+            </Text>
+            <Text variant="display/stat-large" style={{ color: colors.accent }}>
+              {formatCurrency(totals.netIncome, locale)}
+            </Text>
+          </Card>
 
-        <View style={{ flexDirection: 'row', gap: 12, flexWrap: 'wrap' }}>
-          <StatCard
-            label={t('portfolio.monthlyRent')}
-            value={formatCurrency(totals.totalMonthlyRent, locale)}
-          />
-          <StatCard
-            label={t('portfolio.monthlyExpenses')}
-            value={formatCurrency(totals.totalExpenses, locale)}
-          />
-        </View>
+          <View style={{ flexDirection: 'row', gap: 12, flexWrap: 'wrap' }}>
+            <StatCard
+              label={t('portfolio.monthlyRent')}
+              value={formatCurrency(totals.totalMonthlyRent, locale)}
+            />
+            <StatCard
+              label={t('portfolio.monthlyExpenses')}
+              value={formatCurrency(totals.totalExpenses, locale)}
+            />
+          </View>
 
-        <View style={{ flexDirection: 'row', gap: 12 }}>
-          <StatCard
-            label={t('portfolio.occupied')}
-            value={`${totals.occupiedUnits}/${totals.totalUnits}`}
-          />
-          <StatCard label={t('portfolio.vacant')} value={totals.vacantUnits.toString()} />
-        </View>
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <StatCard
+              label={t('portfolio.occupied')}
+              value={`${totals.occupiedUnits}/${totals.totalUnits}`}
+            />
+            <StatCard label={t('portfolio.vacant')} value={totals.vacantUnits.toString()} />
+          </View>
 
-        <View style={{ gap: 12 }}>
-          <Text variant="eyebrow">{t('portfolio.byBuilding')}</Text>
-          {buildings.length === 0 ? (
-            <Text variant="body/small">{t('buildings.empty')}</Text>
-          ) : (
-            buildings.map((b) => (
-              <PortfolioBuildingCard
-                key={b.id}
-                building={b}
-                locale={locale}
-                onPress={() =>
-                  navigation.navigate('LandlordDashboard', {
-                    screen: 'LandlordBuildingDetail',
-                    params: { id: b.id },
-                  })
-                }
-              />
-            ))
-          )}
+          <Banner tone="info" message={t('portfolio.expensesPlaceholderNote')} />
+
+          <View style={{ gap: 12 }}>
+            <Text variant="eyebrow">{t('portfolio.byBuilding')}</Text>
+            {buildings.length === 0 ? (
+              <Text variant="body/small">{t('buildings.empty')}</Text>
+            ) : (
+              buildings.map((b) => (
+                <PortfolioBuildingCard
+                  key={b.id}
+                  building={b}
+                  locale={locale}
+                  onPress={() =>
+                    navigation.navigate('LandlordDashboard', {
+                      screen: 'LandlordBuildingDetail',
+                      params: { id: b.id },
+                    })
+                  }
+                />
+              ))
+            )}
+          </View>
         </View>
       </ScrollView>
     </Screen>
@@ -118,6 +141,7 @@ function PortfolioBuildingCard({
   locale: 'es' | 'en';
   onPress: () => void;
 }) {
+  const { colors } = useTheme();
   const expenses = building.expenses?.totalAmount ?? 0;
   const net = building.totalMonthlyRent - expenses;
 
@@ -145,11 +169,11 @@ function PortfolioBuildingCard({
               style={{
                 paddingHorizontal: 8,
                 paddingVertical: 4,
-                backgroundColor: color.lineSoft,
+                backgroundColor: colors.lineSoft,
                 borderRadius: radius.pill,
               }}
             >
-              <Text variant="ui/tiny" style={{ color: color.inkSoft }}>
+              <Text variant="ui/tiny" style={{ color: colors.sub }}>
                 {t('buildings.occupancy', {
                   occupied: building.occupiedUnits,
                   total: building.totalUnits,
@@ -189,7 +213,7 @@ function Metric({ label, value, strong }: { label: string; value: string; strong
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <Card style={{ flex: 1, minWidth: '45%', gap: 6 }}>
+    <Card padded style={{ flex: 1, minWidth: '45%', gap: 6 }}>
       <Text variant="mono/label">{label}</Text>
       <Text variant="display/stat-medium">{value}</Text>
     </Card>

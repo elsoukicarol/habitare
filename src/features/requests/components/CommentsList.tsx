@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { Text } from '@/components/ui';
 import { timeAgo } from '@/lib/date';
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import type { Comment } from '../types';
 
@@ -13,6 +13,7 @@ export function CommentsList({
   comments: Comment[];
   locale?: 'es' | 'en';
 }) {
+  const { colors } = useTheme();
   if (comments.length === 0) return null;
   return (
     <View style={{ gap: 10 }}>
@@ -20,11 +21,11 @@ export function CommentsList({
         <View
           key={c.id}
           style={{
-            backgroundColor: color.paper,
+            backgroundColor: colors.surface,
             borderRadius: radius.lg,
             padding: 12,
             borderWidth: 1,
-            borderColor: color.line,
+            borderColor: colors.hairline,
             gap: 4,
           }}
         >

@@ -1,16 +1,17 @@
 import { View } from 'react-native';
 
 import { Skeleton } from '@/components/ui';
-import { color } from '@/theme';
+import { useTheme } from '@/theme';
 
 export function RequestCardSkeleton() {
+  const { colors } = useTheme();
   return (
     <View
       style={{
         paddingVertical: 16,
         gap: 8,
         borderBottomWidth: 1,
-        borderBottomColor: color.lineSoft,
+        borderBottomColor: colors.lineSoft,
       }}
     >
       <View

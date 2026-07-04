@@ -2,11 +2,12 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 
-import { EmptyState, Screen, Text } from '@/components/ui';
+import { flattenPages } from '@/api/envelope';
+import { EmptyState, ErrorState, Screen, Text } from '@/components/ui';
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { t } from '@/lib/i18n';
 import type { TenantAnnouncementsStackParamList } from '@/navigation/types';
-import { color } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { useAnnouncementList } from '../api';
 import { AnnouncementCard } from '../components/AnnouncementCard';
@@ -16,9 +17,10 @@ type Nav = NativeStackNavigationProp<TenantAnnouncementsStackParamList, 'TenantA
 
 export function AnnouncementsListScreen() {
   const navigation = useNavigation<Nav>();
+  const { colors } = useTheme();
   const user = useAuthStore(selectUser);
   const list = useAnnouncementList();
-  const items = list.data?.pages.flatMap((p) => p.data) ?? [];
+  const items = flattenPages(list.data?.pages);
 
   return (
     <Screen>
@@ -28,6 +30,8 @@ export function AnnouncementsListScreen() {
 
       {list.isLoading ? (
         <AnnouncementCardSkeletonList />
+      ) : list.isError ? (
+        <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState title={t('announcements.empty')} />
       ) : (
@@ -49,7 +53,7 @@ export function AnnouncementsListScreen() {
           ListFooterComponent={
             list.isFetchingNextPage ? (
               <View style={{ paddingVertical: 16, alignItems: 'center' }}>
-                <ActivityIndicator color={color.inkMute} />
+                <ActivityIndicator color={colors.sub} />
               </View>
             ) : null
           }

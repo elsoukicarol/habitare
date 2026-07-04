@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { Card, Text } from '@/components/ui';
 import { t } from '@/lib/i18n';
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import type { BuildingListItem, Colorway } from '../types';
 
@@ -19,6 +19,7 @@ export function BuildingCard({
   building: BuildingListItem;
   onPress: () => void;
 }) {
+  const { colors } = useTheme();
   return (
     <Pressable
       onPress={onPress}
@@ -55,7 +56,7 @@ export function BuildingCard({
                 style={{
                   paddingHorizontal: 10,
                   paddingVertical: 4,
-                  backgroundColor: color.lineSoft,
+                  backgroundColor: colors.lineSoft,
                   borderRadius: radius.pill,
                 }}
               >

@@ -36,7 +36,6 @@ export type AcceptInvitationInput = z.infer<typeof acceptInvitationSchema>;
 
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(2, 'auth.nameTooShort').optional(),
-  language: z.enum(['es', 'en']).optional(),
   notificationPrefs: z
     .object({
       pushEnabled: z.boolean(),

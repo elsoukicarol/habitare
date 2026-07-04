@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
+import { useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 
-import { Screen, Text } from '@/components/ui';
+import { Card, HeroHeader, PickerSheet, Screen, Text } from '@/components/ui';
 import { useLogout } from '@/features/auth/api';
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { unregisterPushToken } from '@/features/devices/api';
 import { i18n, t } from '@/lib/i18n';
-import { color, radius } from '@/theme';
+import { radius, useTheme, type AppearanceMode } from '@/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -15,6 +16,14 @@ export function ProfileScreen() {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const user = useAuthStore(selectUser);
   const logout = useLogout();
+  const { colors, mode, setMode } = useTheme();
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
+
+  const appearanceLabel: Record<AppearanceMode, string> = {
+    system: t('profile.appearanceSystem'),
+    light: t('profile.appearanceLight'),
+    dark: t('profile.appearanceDark'),
+  };
 
   if (!user) return <Screen />;
 
@@ -27,8 +36,6 @@ export function ProfileScreen() {
         ? t('profile.allEnabled')
         : t('profile.muted')
     : undefined;
-  const languageLabel = user.language === 'es' ? 'Español' : 'English';
-
   const confirmSignOut = () => {
     Alert.alert(t('auth.signOut'), t('profile.signOutConfirmBody'), [
       { text: t('common.cancel'), style: 'cancel' },
@@ -44,160 +51,205 @@ export function ProfileScreen() {
   };
 
   return (
-    <Screen edges={['top']} padding={0}>
-      <TopBar
-        title={t('profile.title')}
-        onEdit={() => navigation.navigate('ProfilePersonalDetails')}
-      />
-
+    <Screen edges={[]} padding={0}>
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
-        <View
-          style={{
-            paddingVertical: 32,
-            paddingHorizontal: 20,
-            gap: 12,
-            alignItems: 'center',
-            backgroundColor: color.paperWarm,
-            borderBottomWidth: 1,
-            borderBottomColor: color.lineSoft,
-          }}
-        >
-          <View
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: radius.pill,
-              borderWidth: 1,
-              borderColor: color.line,
-              backgroundColor: color.paperWarm,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Text variant="display/stat-medium" style={{ color: color.inkSoft, fontSize: 26 }}>
-              {initials}
+        <HeroHeader
+          style={{ paddingBottom: 44 }}
+          leading={
+            <Text variant="title/app" style={{ color: colors.onDark }}>
+              {t('profile.title')}
             </Text>
-          </View>
-          <View style={{ alignItems: 'center', gap: 4 }}>
-            <Text variant="display/card-title">{user.name}</Text>
-            <Text variant="ui/tiny" style={{ color: color.inkMute }}>
-              {user.email}
-            </Text>
-          </View>
-          <View
-            style={{
-              backgroundColor: color.ink,
-              borderRadius: radius.pill,
-              paddingHorizontal: 12,
-              paddingVertical: 4,
-            }}
-          >
-            <Text variant="ui/pill" style={{ color: color.paper }}>
-              {capitalize(t(`roles.${user.role}`, { defaultValue: user.role }))}
-            </Text>
-          </View>
-        </View>
-
-        <View style={{ paddingHorizontal: 20, paddingTop: 20, gap: 24 }}>
-          <Section title={t('profile.sectionAccount')}>
-            <NavRow
-              icon="person-outline"
-              label={t('profile.personalDetails')}
-              onPress={() => navigation.navigate('ProfilePersonalDetails')}
-            />
-            <NavRow
-              icon="notifications-outline"
-              label={t('profile.notifications')}
-              trailing={notificationSummary}
+          }
+          actions={
+            <Pressable
               onPress={() => navigation.navigate('ProfileNotifications')}
-            />
-            <NavRow
-              icon="globe-outline"
-              label={t('profile.language')}
-              trailing={languageLabel}
-              onPress={() => navigation.navigate('ProfileLanguage')}
-              isLast
-            />
-          </Section>
+              accessibilityRole="button"
+              accessibilityLabel={t('profile.settings')}
+              hitSlop={8}
+              style={({ pressed }) => ({
+                width: 38,
+                height: 38,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                borderRadius: radius.pill,
+                opacity: pressed ? 0.7 : 1,
+              })}
+            >
+              <Ionicons name="settings-outline" size={17} color={colors.onDark} />
+            </Pressable>
+          }
+        />
 
-          <Section title={t('profile.sectionSecurity')}>
-            <NavRow
-              icon="shield-outline"
-              label={t('profile.passwordSignIn')}
-              onPress={() => Alert.alert(t('profile.comingSoonTitle'), t('profile.comingSoonBody'))}
-              isLast
-            />
-          </Section>
+        <View style={{ paddingHorizontal: 20, marginTop: -28, gap: 20 }}>
+          {/* Identity card overlapping the header, avatar left + details right. */}
+          <Card
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 18 }}
+          >
+            <View style={{ width: 72, height: 72 }}>
+              <View
+                style={{
+                  width: 72,
+                  height: 72,
+                  borderRadius: radius.pill,
+                  borderWidth: 2,
+                  borderColor: colors.accent,
+                  backgroundColor: colors.surfaceAlt,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Text variant="display/stat-medium" style={{ color: colors.ink, fontSize: 26 }}>
+                  {initials}
+                </Text>
+              </View>
+              <View
+                style={{
+                  position: 'absolute',
+                  bottom: -7,
+                  alignSelf: 'center',
+                  backgroundColor: colors.accent,
+                  borderRadius: radius.pill,
+                  paddingHorizontal: 9,
+                  paddingVertical: 2,
+                  borderWidth: 2,
+                  borderColor: colors.surface,
+                }}
+              >
+                <Text variant="ui/pill" style={{ color: colors.onDark }}>
+                  {capitalize(t(`roles.${user.role}`, { defaultValue: user.role }))}
+                </Text>
+              </View>
+            </View>
 
-          <Section title={t('profile.sectionHelp')}>
-            <NavRow
-              icon="help-circle-outline"
-              label={t('profile.supportFaqs')}
-              onPress={() => Alert.alert(t('profile.comingSoonTitle'), t('profile.comingSoonBody'))}
-            />
-            <NavRow
-              icon="log-out-outline"
-              iconBackground={color.dangerSoft}
-              iconColor={color.danger}
-              label={t('auth.signOut')}
-              labelColor={color.danger}
-              onPress={confirmSignOut}
-              hideChevron
-              isLast
-            />
-          </Section>
+            <View style={{ flex: 1, gap: 4 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text variant="display/card-title" numberOfLines={1} style={{ flexShrink: 1 }}>
+                  {user.name}
+                </Text>
+                <Pressable
+                  onPress={() => navigation.navigate('ProfilePersonalDetails')}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('profile.edit')}
+                  hitSlop={8}
+                >
+                  <Ionicons name="create-outline" size={16} color={colors.accent} />
+                </Pressable>
+              </View>
+              <Text variant="ui/tiny" style={{ color: colors.sub }} numberOfLines={1}>
+                {user.email}
+              </Text>
+            </View>
+          </Card>
 
-          <Text variant="ui/tiny" style={{ textAlign: 'center', marginTop: 12 }}>
-            {t('common.appName')} · v0.1.0 · {i18n.locale.toUpperCase()}
-          </Text>
+          <View style={{ gap: 24 }}>
+            <Section title={t('profile.sectionAccount')}>
+              <NavRow
+                icon="person-outline"
+                label={t('profile.personalDetails')}
+                onPress={() => navigation.navigate('ProfilePersonalDetails')}
+              />
+              <NavRow
+                icon="notifications-outline"
+                label={t('profile.notifications')}
+                trailing={notificationSummary}
+                onPress={() => navigation.navigate('ProfileNotifications')}
+                isLast
+              />
+            </Section>
+
+            <Section title={t('profile.sectionPreferences')}>
+              <NavRow
+                icon="contrast-outline"
+                label={t('profile.appearance')}
+                trailing={appearanceLabel[mode]}
+                onPress={() => setAppearanceOpen(true)}
+                isLast
+              />
+            </Section>
+
+            {user.role === 'maintainer' ? (
+              <Section title={t('profile.sectionManage')}>
+                <NavRow
+                  icon="receipt-outline"
+                  label={t('profile.expenses')}
+                  onPress={() => navigation.navigate('MaintainerExpenses')}
+                />
+                <NavRow
+                  icon="mail-outline"
+                  label={t('profile.invitations')}
+                  onPress={() => navigation.navigate('MaintainerInvitations')}
+                  isLast
+                />
+              </Section>
+            ) : null}
+
+            <Section title={t('profile.sectionSecurity')}>
+              <NavRow
+                icon="shield-outline"
+                label={t('profile.passwordSignIn')}
+                onPress={() =>
+                  Alert.alert(t('profile.comingSoonTitle'), t('profile.comingSoonBody'))
+                }
+                isLast
+              />
+            </Section>
+
+            <Section title={t('profile.sectionHelp')}>
+              <NavRow
+                icon="help-circle-outline"
+                label={t('profile.supportFaqs')}
+                onPress={() =>
+                  Alert.alert(t('profile.comingSoonTitle'), t('profile.comingSoonBody'))
+                }
+              />
+              <NavRow
+                icon="log-out-outline"
+                iconBackground={colors.dangerSoft}
+                iconColor={colors.danger}
+                label={t('auth.signOut')}
+                labelColor={colors.danger}
+                onPress={confirmSignOut}
+                hideChevron
+                isLast
+              />
+            </Section>
+
+            <Text variant="ui/tiny" style={{ textAlign: 'center', marginTop: 12 }}>
+              {t('common.appName')} · v0.1.0 · {i18n.locale.toUpperCase()}
+            </Text>
+          </View>
         </View>
       </ScrollView>
-    </Screen>
-  );
-}
 
-function TopBar({ title, onEdit }: { title: string; onEdit: () => void }) {
-  return (
-    <View
-      style={{
-        paddingHorizontal: 20,
-        paddingTop: 12,
-        paddingBottom: 16,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        borderBottomWidth: 1,
-        borderBottomColor: color.lineSoft,
-      }}
-    >
-      <Text variant="title/app">{title}</Text>
-      <Pressable
-        onPress={onEdit}
-        accessibilityRole="button"
-        accessibilityLabel={t('profile.edit')}
-        hitSlop={8}
-        style={{
-          width: 34,
-          height: 34,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: color.paperWarm,
-          borderRadius: radius.pill,
+      <PickerSheet<AppearanceMode>
+        visible={appearanceOpen}
+        title={t('profile.appearanceTitle')}
+        selectedValue={mode}
+        options={[
+          { value: 'system', label: appearanceLabel.system },
+          { value: 'light', label: appearanceLabel.light },
+          { value: 'dark', label: appearanceLabel.dark },
+        ]}
+        onSelect={(v) => {
+          setMode(v);
+          setAppearanceOpen(false);
         }}
-      >
-        <Ionicons name="create-outline" size={16} color={color.ink} />
-      </Pressable>
-    </View>
+        onCancel={() => setAppearanceOpen(false)}
+      />
+    </Screen>
   );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View>
-      <View style={{ paddingBottom: 8 }}>
+      <View style={{ paddingBottom: 8, paddingLeft: 4 }}>
         <Text variant="eyebrow">{title}</Text>
       </View>
-      {children}
+      <Card padded={false} style={{ paddingHorizontal: 16 }}>
+        {children}
+      </Card>
     </View>
   );
 }
@@ -223,6 +275,7 @@ function NavRow({
   iconColor?: string;
   labelColor?: string;
 }) {
+  const { colors } = useTheme();
   return (
     <Pressable
       onPress={onPress}
@@ -234,7 +287,7 @@ function NavRow({
         gap: 12,
         paddingVertical: 14,
         borderBottomWidth: isLast ? 0 : 1,
-        borderBottomColor: color.lineSoft,
+        borderBottomColor: colors.hairline,
         opacity: pressed ? 0.7 : 1,
       })}
     >
@@ -243,26 +296,26 @@ function NavRow({
           width: 36,
           height: 36,
           borderRadius: radius.lg,
-          backgroundColor: iconBackground ?? color.paperWarm,
+          backgroundColor: iconBackground ?? colors.surfaceAlt,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <Ionicons name={icon} size={16} color={iconColor ?? color.ink} />
+        <Ionicons name={icon} size={16} color={iconColor ?? colors.ink} />
       </View>
       <Text
         variant="ui/label"
-        style={{ flex: 1, color: labelColor ?? color.ink }}
+        style={{ flex: 1, color: labelColor ?? colors.ink }}
         numberOfLines={1}
       >
         {label}
       </Text>
       {trailing ? (
-        <Text variant="ui/tiny" style={{ color: color.inkMute }}>
+        <Text variant="ui/tiny" style={{ color: colors.sub }}>
           {trailing}
         </Text>
       ) : null}
-      {hideChevron ? null : <Ionicons name="chevron-forward" size={14} color={color.inkMute} />}
+      {hideChevron ? null : <Ionicons name="chevron-forward" size={14} color={colors.sub} />}
     </Pressable>
   );
 }

@@ -3,12 +3,13 @@ import { useNavigation, type NavigationProp, type ParamListBase } from '@react-n
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, View } from 'react-native';
 
-import { AccentItalic, EmptyState, Pill, Screen, Text } from '@/components/ui';
+import { flattenPages } from '@/api/envelope';
+import { AccentItalic, EmptyState, ErrorState, Pill, Screen, Text } from '@/components/ui';
 import { selectRole, useAuthStore } from '@/features/auth/store';
 import { useBuildingList } from '@/features/buildings/api';
 import { timeAgo } from '@/lib/date';
 import { t } from '@/lib/i18n';
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import { useInvitationList, useResendInvitation, useRevokeInvitation } from '../api';
 import type { InvitationListItem, InvitationStatus } from '../types';
@@ -33,6 +34,7 @@ const STATUS_FILTERS: StatusFilter[] = ['ALL', 'pending', 'accepted', 'expired']
 
 export function InvitationsScreen() {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
+  const { colors } = useTheme();
   const role = useAuthStore(selectRole);
   const locale = useAuthStore((s) => s.user?.language) ?? 'en';
 
@@ -46,7 +48,7 @@ export function InvitationsScreen() {
   const newInvitationScreen =
     role === 'landlord' ? 'LandlordNewInvitation' : 'MaintainerNewInvitation';
 
-  const items = useMemo(() => list.data?.pages.flatMap((p) => p.data) ?? [], [list.data]);
+  const items = useMemo(() => flattenPages(list.data?.pages), [list.data]);
   const counts = list.data?.pages[0]?.counts;
   const total = list.data?.pages[0]?.pagination?.total ?? items.length;
 
@@ -130,8 +132,10 @@ export function InvitationsScreen() {
 
       {list.isLoading ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color={color.ink} />
+          <ActivityIndicator color={colors.ink} />
         </View>
+      ) : list.isError ? (
+        <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : filtered.length === 0 ? (
         <EmptyState title={t('invitations.empty')} />
       ) : (
@@ -173,6 +177,7 @@ function InvitationRow({
   onResend: () => void;
   onRevoke: () => void;
 }) {
+  const { colors } = useTheme();
   const footer = buildFooterText(item, locale);
   const locationText = buildLocationText(item, buildingName);
   const canAct = item.status === 'pending';
@@ -184,7 +189,7 @@ function InvitationRow({
         paddingVertical: 14,
         gap: 4,
         borderBottomWidth: 1,
-        borderBottomColor: color.lineSoft,
+        borderBottomColor: colors.hairline,
       }}
     >
       <View
@@ -207,26 +212,26 @@ function InvitationRow({
 
       {locationText ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <Ionicons name="home-outline" size={10} color={color.inkMute} />
-          <Text variant="ui/tiny" style={{ color: color.inkMute }}>
+          <Ionicons name="home-outline" size={10} color={colors.sub} />
+          <Text variant="ui/tiny" style={{ color: colors.sub }}>
             {locationText}
           </Text>
         </View>
       ) : null}
 
-      <Text variant="ui/tiny" style={{ color: color.inkMute, paddingTop: 2 }}>
+      <Text variant="ui/tiny" style={{ color: colors.sub, paddingTop: 2 }}>
         {footer}
       </Text>
 
       {canAct ? (
         <View style={{ flexDirection: 'row', gap: 16, paddingTop: 6 }}>
           <Pressable onPress={onResend} accessibilityRole="button" hitSlop={6}>
-            <Text variant="ui/caption" style={{ color: color.accent }}>
+            <Text variant="ui/caption" style={{ color: colors.accent }}>
               {t('invitations.resend')}
             </Text>
           </Pressable>
           <Pressable onPress={onRevoke} accessibilityRole="button" hitSlop={6}>
-            <Text variant="ui/caption" style={{ color: color.danger }}>
+            <Text variant="ui/caption" style={{ color: colors.danger }}>
               {t('invitations.revoke')}
             </Text>
           </Pressable>
@@ -292,9 +297,10 @@ function FilterChip({
   selected: boolean;
   onPress: () => void;
 }) {
-  const bg = selected ? color.ink : color.paper;
-  const border = selected ? color.ink : color.line;
-  const fg = selected ? color.paper : color.inkSoft;
+  const { colors } = useTheme();
+  const bg = selected ? colors.ink : colors.surface;
+  const border = selected ? colors.ink : colors.hairline;
+  const fg = selected ? colors.surface : colors.sub;
   return (
     <Pressable
       onPress={onPress}
@@ -320,6 +326,7 @@ function FilterChip({
 }
 
 function TopBar({ title, onNew }: { title: string; onNew: () => void }) {
+  const { colors } = useTheme();
   return (
     <View
       style={{
@@ -330,7 +337,7 @@ function TopBar({ title, onNew }: { title: string; onNew: () => void }) {
         alignItems: 'center',
         justifyContent: 'space-between',
         borderBottomWidth: 1,
-        borderBottomColor: color.lineSoft,
+        borderBottomColor: colors.hairline,
       }}
     >
       <Text variant="title/app">{title}</Text>
@@ -344,11 +351,11 @@ function TopBar({ title, onNew }: { title: string; onNew: () => void }) {
           height: 34,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: color.ink,
+          backgroundColor: colors.ink,
           borderRadius: radius.pill,
         }}
       >
-        <Ionicons name="add" size={16} color={color.paper} />
+        <Ionicons name="add" size={16} color={colors.surface} />
       </Pressable>
     </View>
   );

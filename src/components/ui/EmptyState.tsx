@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { color } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { Text } from './Text';
 
@@ -11,6 +11,7 @@ export type EmptyStateProps = {
 };
 
 export function EmptyState({ title, body, action }: EmptyStateProps) {
+  const { colors } = useTheme();
   return (
     <View
       style={{
@@ -21,7 +22,7 @@ export function EmptyState({ title, body, action }: EmptyStateProps) {
         gap: 8,
       }}
     >
-      <Text variant="display/card-title" style={{ color: color.inkSoft, textAlign: 'center' }}>
+      <Text variant="display/card-title" style={{ color: colors.ink, textAlign: 'center' }}>
         {title}
       </Text>
       {body ? (

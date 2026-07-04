@@ -1,6 +1,6 @@
 import { Pressable, type PressableProps } from 'react-native';
 
-import { MIN_TAP_TARGET, color, radius } from '@/theme';
+import { MIN_TAP_TARGET, radius, useTheme } from '@/theme';
 
 import { Text } from './Text';
 
@@ -11,21 +11,24 @@ export type ChipProps = Omit<PressableProps, 'children'> & {
 };
 
 /**
- * Filter pill, matching the Figma pattern:
- *   selected   → ink background, paper text, no border
- *   unselected → paper background, line border, ink-soft text
+ * Filter pill:
+ *   selected   → ink background, surface text, no border
+ *   unselected → surface background, hairline border, muted text
  */
 export function Chip({ label, selected = false, count, style, ...rest }: ChipProps) {
-  const bg = selected ? color.ink : color.paper;
-  const border = selected ? color.ink : color.line;
-  const fg = selected ? color.paper : color.inkSoft;
+  const { colors } = useTheme();
+  const bg = selected ? colors.ink : colors.surface;
+  const border = selected ? colors.ink : colors.hairline;
+  const fg = selected ? colors.surface : colors.sub;
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
       hitSlop={4}
-      style={(state) => [
+      // Static array style (not a function): NativeWind can drop a
+      // style-as-function on Pressable, which would strip the fill/border.
+      style={[
         {
           minHeight: MIN_TAP_TARGET - 8,
           paddingHorizontal: 12,
@@ -36,9 +39,8 @@ export function Chip({ label, selected = false, count, style, ...rest }: ChipPro
           borderRadius: radius.pill,
           alignItems: 'center',
           justifyContent: 'center',
-          opacity: state.pressed ? 0.85 : 1,
         },
-        typeof style === 'function' ? style(state) : style,
+        style as object,
       ]}
       {...rest}
     >

@@ -1,6 +1,7 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
 export type UnauthedStackParamList = {
+  Welcome: undefined;
   SignIn: undefined;
   ForgotPassword: undefined;
   ResetPassword: { token: string };
@@ -9,6 +10,7 @@ export type UnauthedStackParamList = {
 
 export type TenantHomeStackParamList = {
   TenantHomeIndex: undefined;
+  TenantNotificationsList: undefined;
   TenantRequestDetail: { id: string };
 };
 
@@ -23,22 +25,16 @@ export type TenantAnnouncementsStackParamList = {
   TenantAnnouncementDetail: { id: string };
 };
 
-export type TenantNotificationsStackParamList = {
-  TenantNotificationsList: undefined;
-};
-
 export type TenantProfileStackParamList = {
   TenantProfileIndex: undefined;
   ProfilePersonalDetails: undefined;
   ProfileNotifications: undefined;
-  ProfileLanguage: undefined;
 };
 
 export type TenantTabParamList = {
   TenantHome: NavigatorScreenParams<TenantHomeStackParamList>;
   TenantRequests: NavigatorScreenParams<TenantRequestsStackParamList>;
   TenantAnnouncements: NavigatorScreenParams<TenantAnnouncementsStackParamList>;
-  TenantNotifications: NavigatorScreenParams<TenantNotificationsStackParamList>;
   TenantProfile: NavigatorScreenParams<TenantProfileStackParamList>;
 };
 
@@ -81,15 +77,15 @@ export type MaintainerProfileStackParamList = {
   MaintainerProfileIndex: undefined;
   ProfilePersonalDetails: undefined;
   ProfileNotifications: undefined;
-  ProfileLanguage: undefined;
+  // Expenses & Invitations moved off the tab bar; reachable from Profile.
+  MaintainerExpenses: NavigatorScreenParams<MaintainerExpensesStackParamList>;
+  MaintainerInvitations: NavigatorScreenParams<MaintainerInvitationsStackParamList>;
 };
 
 export type MaintainerTabParamList = {
   MaintainerHome: NavigatorScreenParams<MaintainerHomeStackParamList>;
   MaintainerRequests: NavigatorScreenParams<MaintainerRequestsStackParamList>;
   MaintainerBuildings: NavigatorScreenParams<MaintainerBuildingsStackParamList>;
-  MaintainerExpenses: NavigatorScreenParams<MaintainerExpensesStackParamList>;
-  MaintainerInvitations: NavigatorScreenParams<MaintainerInvitationsStackParamList>;
   MaintainerProfile: NavigatorScreenParams<MaintainerProfileStackParamList>;
 };
 
@@ -123,7 +119,6 @@ export type LandlordProfileStackParamList = {
   LandlordProfileIndex: undefined;
   ProfilePersonalDetails: undefined;
   ProfileNotifications: undefined;
-  ProfileLanguage: undefined;
 };
 
 export type LandlordTabParamList = {

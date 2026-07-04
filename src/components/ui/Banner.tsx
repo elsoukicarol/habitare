@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import { Text } from './Text';
 
@@ -12,23 +12,23 @@ export type BannerProps = {
   message: string;
 };
 
-const toneBg: Record<Tone, string> = {
-  info: color.infoSoft,
-  ok: color.okSoft,
-  warn: color.warnSoft,
-  danger: color.dangerSoft,
-  accent: color.accentSoft,
-};
-
-const toneFg: Record<Tone, string> = {
-  info: color.info,
-  ok: color.ok,
-  warn: color.warn,
-  danger: color.danger,
-  accent: color.accent,
-};
-
 export function Banner({ tone, title, message }: BannerProps) {
+  const { colors } = useTheme();
+  const toneBg: Record<Tone, string> = {
+    info: colors.infoSoft,
+    ok: colors.okSoft,
+    warn: colors.warnSoft,
+    danger: colors.dangerSoft,
+    accent: colors.accentSoft,
+  };
+  const toneFg: Record<Tone, string> = {
+    info: colors.info,
+    ok: colors.ok,
+    warn: colors.warn,
+    danger: colors.danger,
+    accent: colors.accent,
+  };
+
   return (
     <View
       style={{

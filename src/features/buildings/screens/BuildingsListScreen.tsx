@@ -1,19 +1,21 @@
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 
-import { EmptyState, Screen, Text } from '@/components/ui';
+import { flattenPages } from '@/api/envelope';
+import { EmptyState, ErrorState, Screen, Text } from '@/components/ui';
 import { selectRole, useAuthStore } from '@/features/auth/store';
 import { t } from '@/lib/i18n';
-import { color } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { useBuildingList } from '../api';
 import { BuildingCard } from '../components/BuildingCard';
 
 export function BuildingsListScreen() {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
+  const { colors } = useTheme();
   const role = useAuthStore(selectRole);
   const list = useBuildingList();
-  const items = list.data?.pages.flatMap((p) => p.data) ?? [];
+  const items = flattenPages(list.data?.pages);
 
   const navigateToDetail = (id: string) => {
     const name = role === 'landlord' ? 'LandlordBuildingDetail' : 'MaintainerBuildingDetail';
@@ -28,8 +30,10 @@ export function BuildingsListScreen() {
 
       {list.isLoading ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color={color.ink} />
+          <ActivityIndicator color={colors.ink} />
         </View>
+      ) : list.isError ? (
+        <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState title={t('buildings.empty')} />
       ) : (

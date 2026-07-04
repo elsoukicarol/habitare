@@ -7,12 +7,13 @@ import { Controller, useForm } from 'react-hook-form';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { z } from 'zod';
 
+import { flattenPages } from '@/api/envelope';
 import { isApiError } from '@/api/errors';
 import { Banner, Button, Input, Screen, Text } from '@/components/ui';
 import { useBuildingList } from '@/features/buildings/api';
 import { CATEGORIES } from '@/features/requests/types';
 import { t } from '@/lib/i18n';
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import { useCreateExpense } from '../api';
 
@@ -35,6 +36,7 @@ type Receipt = { uri: string; name: string; type: string; size: number };
 
 export function CreateExpenseScreen() {
   const navigation = useNavigation();
+  const { colors } = useTheme();
   const create = useCreateExpense();
   const buildings = useBuildingList();
   const [date, setDate] = useState(() => new Date());
@@ -48,7 +50,7 @@ export function CreateExpenseScreen() {
     mode: 'onBlur',
   });
 
-  const buildingList = buildings.data?.pages.flatMap((p) => p.data) ?? [];
+  const buildingList = flattenPages(buildings.data?.pages);
   const buildingId = watch('buildingId');
   const category = watch('category');
 
@@ -117,19 +119,19 @@ export function CreateExpenseScreen() {
                       padding: 12,
                       borderRadius: radius.lg,
                       borderWidth: 1,
-                      borderColor: buildingId === b.id ? color.ink : color.line,
-                      backgroundColor: buildingId === b.id ? color.ink : color.paper,
+                      borderColor: buildingId === b.id ? colors.ink : colors.hairline,
+                      backgroundColor: buildingId === b.id ? colors.ink : colors.surface,
                     }}
                   >
                     <Text
                       variant="ui/label-strong"
-                      style={{ color: buildingId === b.id ? color.paper : color.ink }}
+                      style={{ color: buildingId === b.id ? colors.surface : colors.ink }}
                     >
                       {b.name}
                     </Text>
                     <Text
                       variant="body/small"
-                      style={{ color: buildingId === b.id ? color.paper : color.inkMute }}
+                      style={{ color: buildingId === b.id ? colors.surface : colors.sub }}
                     >
                       {b.address}
                     </Text>
@@ -184,15 +186,15 @@ export function CreateExpenseScreen() {
                     paddingHorizontal: 14,
                     borderRadius: radius.lg,
                     borderWidth: 1,
-                    borderColor: category === c ? color.ink : color.line,
-                    backgroundColor: category === c ? color.ink : color.paper,
+                    borderColor: category === c ? colors.ink : colors.hairline,
+                    backgroundColor: category === c ? colors.ink : colors.surface,
                     minHeight: 44,
                     justifyContent: 'center',
                   }}
                 >
                   <Text
                     variant="ui/label-strong"
-                    style={{ color: category === c ? color.paper : color.ink }}
+                    style={{ color: category === c ? colors.surface : colors.ink }}
                   >
                     {t(`requests.category.${c}`)}
                   </Text>
@@ -211,7 +213,7 @@ export function CreateExpenseScreen() {
                 style={{
                   minHeight: 48,
                   borderWidth: 1,
-                  borderColor: color.line,
+                  borderColor: colors.hairline,
                   borderRadius: radius.lg,
                   paddingHorizontal: 14,
                   justifyContent: 'center',
@@ -243,7 +245,7 @@ export function CreateExpenseScreen() {
                 borderRadius: radius.lg,
                 borderWidth: 1,
                 borderStyle: 'dashed',
-                borderColor: color.line,
+                borderColor: colors.hairline,
                 padding: 16,
                 alignItems: 'center',
                 minHeight: 56,
@@ -253,7 +255,7 @@ export function CreateExpenseScreen() {
               <Text variant="ui/label">{receipt ? receipt.name : t('expenses.attachReceipt')}</Text>
             </Pressable>
             {receiptError ? (
-              <Text variant="ui/caption" style={{ color: color.danger }}>
+              <Text variant="ui/caption" style={{ color: colors.danger }}>
                 {receiptError}
               </Text>
             ) : null}

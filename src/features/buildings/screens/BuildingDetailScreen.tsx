@@ -1,12 +1,11 @@
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 
-import { isApiError } from '@/api/errors';
-import { Card, EmptyState, Screen, Text } from '@/components/ui';
+import { Card, ErrorState, Screen, Text } from '@/components/ui';
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { formatCurrency, PLACEHOLDER } from '@/lib/format';
 import { t } from '@/lib/i18n';
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import { useBuilding, useBuildingUnits } from '../api';
 
@@ -15,6 +14,7 @@ type DetailRoute = RouteProp<{ Detail: { id: string } }, 'Detail'>;
 export function BuildingDetailScreen() {
   const route = useRoute<DetailRoute>();
   const { id } = route.params;
+  const { colors } = useTheme();
   const user = useAuthStore(selectUser);
   const locale = user?.language ?? 'en';
 
@@ -25,7 +25,7 @@ export function BuildingDetailScreen() {
     return (
       <Screen>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color={color.ink} />
+          <ActivityIndicator color={colors.ink} />
         </View>
       </Screen>
     );
@@ -34,9 +34,7 @@ export function BuildingDetailScreen() {
   if (building.isError || !building.data) {
     return (
       <Screen>
-        <EmptyState
-          title={isApiError(building.error) ? building.error.message : t('common.unknownError')}
-        />
+        <ErrorState error={building.error} onRetry={() => building.refetch()} />
       </Screen>
     );
   }
@@ -75,7 +73,11 @@ export function BuildingDetailScreen() {
         <View style={{ gap: 12 }}>
           <Text variant="eyebrow">{t('buildings.unitsHeader')}</Text>
           {unitList.length === 0 ? (
-            <Text variant="body/small">{t('buildings.noUnits')}</Text>
+            units.isError ? (
+              <ErrorState compact error={units.error} onRetry={() => units.refetch()} />
+            ) : (
+              <Text variant="body/small">{t('buildings.noUnits')}</Text>
+            )
           ) : (
             unitList.map((u) => (
               <Card key={u.id} style={{ gap: 4 }}>
@@ -94,13 +96,13 @@ export function BuildingDetailScreen() {
                       paddingHorizontal: 8,
                       paddingVertical: 2,
                       borderRadius: radius.pill,
-                      backgroundColor: u.status === 'occupied' ? color.okSoft : color.lineSoft,
+                      backgroundColor: u.status === 'occupied' ? colors.okSoft : colors.lineSoft,
                     }}
                   >
                     <Text
                       variant="ui/tiny"
                       style={{
-                        color: u.status === 'occupied' ? color.ok : color.inkMute,
+                        color: u.status === 'occupied' ? colors.ok : colors.sub,
                         textTransform: 'uppercase',
                       }}
                     >

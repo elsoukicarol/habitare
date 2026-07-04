@@ -9,7 +9,7 @@ import { Banner, Button, Input, Screen, Text } from '@/components/ui';
 import { useUpdateMe } from '@/features/auth/api';
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { t } from '@/lib/i18n';
-import { color } from '@/theme';
+import { useTheme } from '@/theme';
 
 const schema = z.object({
   name: z.string().trim().min(2, 'auth.nameTooShort'),
@@ -18,6 +18,7 @@ type FormInput = z.infer<typeof schema>;
 
 export function PersonalDetailsScreen() {
   const navigation = useNavigation();
+  const { colors } = useTheme();
   const user = useAuthStore(selectUser);
   const updateMe = useUpdateMe();
 
@@ -38,7 +39,7 @@ export function PersonalDetailsScreen() {
       <ScrollView contentContainerStyle={{ gap: 18, paddingVertical: 12 }}>
         <View style={{ gap: 6 }}>
           <Text variant="display/section">{t('profile.personalDetails')}</Text>
-          <Text variant="ui/tiny" style={{ color: color.inkMute }}>
+          <Text variant="ui/tiny" style={{ color: colors.sub }}>
             {t('profile.personalDetailsSubtitle')}
           </Text>
         </View>

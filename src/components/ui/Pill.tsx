@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { View } from 'react-native';
 
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import { Text } from './Text';
 
@@ -13,26 +13,26 @@ export type PillProps = {
   icon?: keyof typeof Ionicons.glyphMap;
 };
 
-const toneBg: Record<Tone, string> = {
-  neutral: color.lineSoft,
-  accent: color.accentSoft,
-  ok: color.okSoft,
-  warn: color.warnSoft,
-  danger: color.dangerSoft,
-  info: color.infoSoft,
-};
-
-const toneFg: Record<Tone, string> = {
-  neutral: color.inkSoft,
-  accent: color.accent,
-  ok: color.ok,
-  warn: color.warn,
-  danger: color.danger,
-  info: color.info,
-};
-
 export function Pill({ label, tone = 'neutral', icon }: PillProps) {
+  const { colors } = useTheme();
+  const toneBg: Record<Tone, string> = {
+    neutral: colors.lineSoft,
+    accent: colors.accentSoft,
+    ok: colors.okSoft,
+    warn: colors.warnSoft,
+    danger: colors.dangerSoft,
+    info: colors.infoSoft,
+  };
+  const toneFg: Record<Tone, string> = {
+    neutral: colors.inkSoft,
+    accent: colors.accent,
+    ok: colors.ok,
+    warn: colors.warn,
+    danger: colors.danger,
+    info: colors.info,
+  };
   const fg = toneFg[tone];
+
   return (
     <View
       style={{

@@ -1,7 +1,7 @@
 import { StyleSheet, View, type ViewProps } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { color } from '@/theme';
+import { useTheme } from '@/theme';
 
 export type ScreenProps = ViewProps & {
   edges?: Edge[];
@@ -13,14 +13,16 @@ export type ScreenProps = ViewProps & {
 
 export function Screen({
   edges = ['top', 'bottom'],
-  background = color.bg,
+  background,
   padding = 20,
   style,
   children,
   ...rest
 }: ScreenProps) {
+  const { colors } = useTheme();
+  const bg = background ?? colors.canvas;
   return (
-    <SafeAreaView style={[styles.flex, { backgroundColor: background }]} edges={edges}>
+    <SafeAreaView style={[styles.flex, { backgroundColor: bg }]} edges={edges}>
       <View style={[styles.flex, { paddingHorizontal: padding }, style]} {...rest}>
         {children}
       </View>

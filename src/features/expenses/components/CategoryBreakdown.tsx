@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Text } from '@/components/ui';
 import { formatCurrency } from '@/lib/format';
 import { t } from '@/lib/i18n';
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import type { ExpenseSummary } from '../types';
 
@@ -14,6 +14,7 @@ export function CategoryBreakdown({
   summary: ExpenseSummary;
   locale?: 'es' | 'en';
 }) {
+  const { colors } = useTheme();
   const entries = [...summary.byCategory].sort((a, b) => b.amount - a.amount);
   const max = Math.max(...entries.map((e) => e.amount), 1);
 
@@ -37,7 +38,7 @@ export function CategoryBreakdown({
           <View
             style={{
               height: 4,
-              backgroundColor: color.lineSoft,
+              backgroundColor: colors.lineSoft,
               borderRadius: radius.pill,
               overflow: 'hidden',
             }}
@@ -46,7 +47,7 @@ export function CategoryBreakdown({
               style={{
                 width: `${(entry.amount / max) * 100}%`,
                 height: '100%',
-                backgroundColor: color.accent,
+                backgroundColor: colors.accent,
               }}
             />
           </View>

@@ -1,12 +1,13 @@
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
 
-import { Button, EmptyState, Screen, Text } from '@/components/ui';
+import { flattenPages } from '@/api/envelope';
+import { Button, EmptyState, ErrorState, Screen, Text } from '@/components/ui';
 import { selectRole, useAuthStore } from '@/features/auth/store';
 import { timeAgo } from '@/lib/date';
 import { t } from '@/lib/i18n';
 import type { RootStackParamList } from '@/navigation/types';
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import { useMarkAllNotificationsRead, useMarkNotificationRead, useNotificationList } from '../api';
 import { resolveDeepLink } from '../deepLinkResolver';
@@ -14,11 +15,12 @@ import type { Notification } from '../types';
 
 export function NotificationsScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const { colors } = useTheme();
   const role = useAuthStore(selectRole);
   const list = useNotificationList();
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
-  const items = list.data?.pages.flatMap((p) => p.data) ?? [];
+  const items = flattenPages(list.data?.pages);
   const unread = items.some((n) => !n.isRead);
 
   const handlePress = (n: Notification) => {
@@ -54,8 +56,10 @@ export function NotificationsScreen() {
 
       {list.isLoading ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color={color.ink} />
+          <ActivityIndicator color={colors.ink} />
         </View>
+      ) : list.isError ? (
+        <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState title={t('notifications.empty')} />
       ) : (
@@ -83,6 +87,7 @@ function NotificationRow({
   notification: Notification;
   onPress: () => void;
 }) {
+  const { colors } = useTheme();
   return (
     <Pressable
       onPress={onPress}
@@ -90,11 +95,11 @@ function NotificationRow({
       accessibilityLabel={notification.title}
       style={({ pressed }) => ({
         opacity: pressed ? 0.85 : 1,
-        backgroundColor: notification.isRead ? color.paper : color.accentSoft,
+        backgroundColor: notification.isRead ? colors.surface : colors.accentSoft,
         padding: 14,
         borderRadius: radius.lg,
         borderWidth: 1,
-        borderColor: color.line,
+        borderColor: colors.hairline,
         gap: 4,
       })}
     >

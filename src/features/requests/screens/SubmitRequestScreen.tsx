@@ -10,7 +10,7 @@ import { isApiError } from '@/api/errors';
 import { Banner, Button, Input, Screen, Text } from '@/components/ui';
 import { t } from '@/lib/i18n';
 import type { TenantRequestsStackParamList } from '@/navigation/types';
-import { color, radius } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import { useCreateRequest } from '../api';
 import { MAX_PHOTOS, PhotoPickerField, type PickedPhoto } from '../components/PhotoPickerField';
@@ -166,6 +166,7 @@ function SegmentButton({
   selected: boolean;
   onPress: () => void;
 }) {
+  const { colors } = useTheme();
   return (
     <Pressable
       onPress={onPress}
@@ -176,13 +177,13 @@ function SegmentButton({
         paddingHorizontal: 14,
         borderRadius: radius.lg,
         borderWidth: 1,
-        borderColor: selected ? color.ink : color.line,
-        backgroundColor: selected ? color.ink : color.paper,
+        borderColor: selected ? colors.ink : colors.hairline,
+        backgroundColor: selected ? colors.ink : colors.surface,
         minHeight: 44,
         justifyContent: 'center',
       }}
     >
-      <Text variant="ui/label-strong" style={{ color: selected ? color.paper : color.ink }}>
+      <Text variant="ui/label-strong" style={{ color: selected ? colors.surface : colors.ink }}>
         {label}
       </Text>
     </Pressable>

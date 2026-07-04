@@ -69,8 +69,9 @@ export const api = {
   delete: <T>(url: string, data?: unknown): Promise<ApiResponse<T>> =>
     request<T>('delete', url, { data }),
   upload: <T>(url: string, form: FormData): Promise<ApiResponse<T>> =>
-    request<T>('post', url, {
-      data: form,
-      headers: { 'Content-Type': 'multipart/form-data' },
-    }),
+    // Do NOT set Content-Type manually: axios/React Native generate
+    // `multipart/form-data; boundary=...` automatically from the FormData.
+    // Hard-coding the header strips the boundary and the server can't parse
+    // the body, so all fields arrive empty.
+    request<T>('post', url, { data: form }),
 };
