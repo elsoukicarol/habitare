@@ -19,6 +19,7 @@ export const initializeFirebase = (configService: ConfigService) => {
           .replace(/\\n/g, '\n'),
       }),
     });
+    console.info('Firebase initialized - push notifications enabled');
   }
 
   return admin.messaging();
