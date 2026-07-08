@@ -1,13 +1,12 @@
-import {
-  BricolageGrotesque_600SemiBold,
-  BricolageGrotesque_700Bold,
-} from '@expo-google-fonts/bricolage-grotesque';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { Platform, type TextStyle } from 'react-native';
 
-// Display face: Bricolage Grotesque (600 semibold / 700 bold).
-const DISPLAY = 'BricolageGrotesque';
-const DISPLAY_BOLD = 'BricolageGrotesque-Bold';
+import ClashDisplayBold from '../../assets/fonts/ClashDisplay-Bold.ttf';
+import ClashDisplaySemibold from '../../assets/fonts/ClashDisplay-Semibold.ttf';
+
+// Display face: Clash Display (600 semibold / 700 bold), bundled locally in assets/fonts.
+const DISPLAY = 'ClashDisplay';
+const DISPLAY_BOLD = 'ClashDisplay-Bold';
 // Body / UI face: Inter (400 / 500 / 600).
 const INTER = 'Inter';
 const INTER_MEDIUM = 'Inter-Medium';
@@ -23,8 +22,8 @@ const MONO = Platform.select({
 const DISPLAY_TRACKING = -0.5;
 
 export const FONT_ASSETS = {
-  [DISPLAY]: BricolageGrotesque_600SemiBold,
-  [DISPLAY_BOLD]: BricolageGrotesque_700Bold,
+  [DISPLAY]: ClashDisplaySemibold,
+  [DISPLAY_BOLD]: ClashDisplayBold,
   [INTER]: Inter_400Regular,
   [INTER_MEDIUM]: Inter_500Medium,
   [INTER_SEMIBOLD]: Inter_600SemiBold,

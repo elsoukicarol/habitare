@@ -1,16 +1,25 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigation } from '@react-navigation/native';
+import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { z } from 'zod';
 
 import { flattenPages } from '@/api/envelope';
 import { isApiError } from '@/api/errors';
-import { Banner, Button, Input, Screen, Text } from '@/components/ui';
+import {
+  Banner,
+  Button,
+  DropdownField,
+  Input,
+  PickerSheet,
+  Screen,
+  type PickerOption,
+} from '@/components/ui';
 import { selectRole, useAuthStore } from '@/features/auth/store';
 import { useBuildingList, useBuildingUnits } from '@/features/buildings/api';
 import { t } from '@/lib/i18n';
-import { radius, useTheme } from '@/theme';
+import { space } from '@/theme';
 
 import { useCreateInvitation } from '../api';
 
@@ -21,13 +30,16 @@ const schema = z.object({
   unitId: z.string().uuid().optional(),
 });
 type FormInput = z.infer<typeof schema>;
+type InviteRole = FormInput['role'];
+type Sheet = null | 'role' | 'building' | 'unit';
 
 export function NewInvitationScreen() {
   const navigation = useNavigation();
-  const { colors } = useTheme();
   const create = useCreateInvitation();
   const buildings = useBuildingList();
   const callerRole = useAuthStore(selectRole);
+
+  const [sheet, setSheet] = useState<Sheet>(null);
 
   const { control, handleSubmit, watch, setValue } = useForm<FormInput>({
     resolver: zodResolver(schema),
@@ -40,13 +52,36 @@ export function NewInvitationScreen() {
   const buildingId = watch('buildingId');
   const unitId = watch('unitId');
   const unitsQuery = useBuildingUnits(buildingId || undefined);
+  const units = unitsQuery.data ?? [];
 
   const onSubmit = handleSubmit((values) => {
     create.mutate(values, { onSuccess: () => navigation.goBack() });
   });
 
-  const rolesAllowed: ('tenant' | 'maintainer')[] =
+  // A maintainer may only invite tenants; anyone else may invite tenants or
+  // maintainers. Landlord is no longer a role in this app.
+  const rolesAllowed: InviteRole[] =
     callerRole === 'maintainer' ? ['tenant'] : ['tenant', 'maintainer'];
+
+  const roleOptions: PickerOption<InviteRole>[] = rolesAllowed.map((r) => ({
+    value: r,
+    label: capitalize(t(`roles.${r}`, { defaultValue: r })),
+  }));
+  const buildingOptions: PickerOption<string>[] = buildingList.map((b) => ({
+    value: b.id,
+    label: b.name,
+  }));
+  const unitOptions: PickerOption<string>[] = units.map((u) => ({
+    value: u.id,
+    label: t('buildings.unitNumber', { number: u.label }),
+    sublabel: u.tenant?.name,
+  }));
+
+  const selectedBuildingName = buildingList.find((b) => b.id === buildingId)?.name ?? '';
+  const selectedUnitLabel = (() => {
+    const u = units.find((x) => x.id === unitId);
+    return u ? t('buildings.unitNumber', { number: u.label }) : '';
+  })();
 
   return (
     <Screen>
@@ -54,9 +89,12 @@ export function NewInvitationScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <ScrollView contentContainerStyle={{ gap: 20, paddingBottom: 40 }}>
-          <Text variant="display/screen-title">{t('invitations.new')}</Text>
-
+        <ScrollView
+          contentContainerStyle={{ gap: space[6], paddingBottom: space[10] }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentInsetAdjustmentBehavior="automatic"
+        >
           {create.isError && isApiError(create.error) ? (
             <Banner tone="danger" message={create.error.message} />
           ) : null}
@@ -80,112 +118,83 @@ export function NewInvitationScreen() {
           />
 
           {rolesAllowed.length > 1 ? (
-            <View style={{ gap: 8 }}>
-              <Text variant="ui/label-strong">{t('invitations.roleLabel')}</Text>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                {rolesAllowed.map((r) => (
-                  <Pressable
-                    key={r}
-                    onPress={() => setValue('role', r, { shouldValidate: true })}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: role === r }}
-                    style={{
-                      flex: 1,
-                      minHeight: 44,
-                      paddingVertical: 10,
-                      borderRadius: radius.lg,
-                      borderWidth: 1,
-                      borderColor: role === r ? colors.ink : colors.hairline,
-                      backgroundColor: role === r ? colors.ink : colors.surface,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <Text
-                      variant="ui/label-strong"
-                      style={{ color: role === r ? colors.surface : colors.ink }}
-                    >
-                      {t(`roles.${r.toLowerCase()}`, { defaultValue: r })}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
+            <DropdownField
+              label={t('invitations.roleLabel')}
+              value={capitalize(t(`roles.${role}`, { defaultValue: role }))}
+              disabled={create.isPending}
+              onPress={() => setSheet('role')}
+            />
           ) : null}
 
-          <View style={{ gap: 8 }}>
-            <Text variant="ui/label-strong">{t('expenses.buildingLabel')}</Text>
-            {buildings.isLoading ? (
-              <Text variant="body/small">{t('common.loading')}</Text>
-            ) : (
-              buildingList.map((b) => (
-                <Pressable
-                  key={b.id}
-                  onPress={() => {
-                    setValue('buildingId', b.id, { shouldValidate: true });
-                    setValue('unitId', undefined);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: buildingId === b.id }}
-                  style={{
-                    minHeight: 48,
-                    padding: 12,
-                    borderRadius: radius.lg,
-                    borderWidth: 1,
-                    borderColor: buildingId === b.id ? colors.ink : colors.hairline,
-                    backgroundColor: buildingId === b.id ? colors.ink : colors.surface,
-                  }}
-                >
-                  <Text
-                    variant="ui/label-strong"
-                    style={{ color: buildingId === b.id ? colors.surface : colors.ink }}
-                  >
-                    {b.name}
-                  </Text>
-                </Pressable>
-              ))
-            )}
-          </View>
+          <DropdownField
+            label={t('expenses.buildingLabel')}
+            value={selectedBuildingName}
+            placeholder={t('invitations.selectBuilding')}
+            disabled={create.isPending || buildings.isLoading}
+            onPress={() => setSheet('building')}
+          />
 
           {role === 'tenant' && buildingId ? (
-            <View style={{ gap: 8 }}>
-              <Text variant="ui/label-strong">{t('invitations.unitLabel')}</Text>
-              {(unitsQuery.data ?? []).map((u) => (
-                <Pressable
-                  key={u.id}
-                  onPress={() =>
-                    setValue('unitId', unitId === u.id ? undefined : u.id, {
-                      shouldValidate: true,
-                    })
-                  }
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: unitId === u.id }}
-                  style={{
-                    minHeight: 48,
-                    padding: 12,
-                    borderRadius: radius.lg,
-                    borderWidth: 1,
-                    borderColor: unitId === u.id ? colors.ink : colors.hairline,
-                    backgroundColor: unitId === u.id ? colors.accentSoft : colors.surface,
-                  }}
-                >
-                  <Text variant="ui/label-strong">
-                    {t('buildings.unitNumber', { number: u.label })}
-                  </Text>
-                  {u.tenant ? <Text variant="body/small">{u.tenant.name}</Text> : null}
-                </Pressable>
-              ))}
-            </View>
+            <DropdownField
+              label={t('invitations.unitLabel')}
+              value={selectedUnitLabel}
+              placeholder={t('invitations.unitLabel')}
+              disabled={create.isPending}
+              onPress={() => setSheet('unit')}
+            />
           ) : null}
 
-          <Button
-            label={t('invitations.send')}
-            onPress={onSubmit}
-            loading={create.isPending}
-            fullWidth
-          />
+          <View style={{ paddingTop: space[2] }}>
+            <Button
+              label={t('invitations.send')}
+              onPress={onSubmit}
+              loading={create.isPending}
+              fullWidth
+            />
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <PickerSheet<InviteRole>
+        visible={sheet === 'role'}
+        title={t('invitations.roleLabel')}
+        options={roleOptions}
+        selectedValue={role}
+        onSelect={(value) => {
+          setValue('role', value, { shouldValidate: true });
+          setSheet(null);
+        }}
+        onCancel={() => setSheet(null)}
+      />
+
+      <PickerSheet<string>
+        visible={sheet === 'building'}
+        title={t('expenses.buildingLabel')}
+        options={buildingOptions}
+        selectedValue={buildingId || undefined}
+        onSelect={(value) => {
+          setValue('buildingId', value, { shouldValidate: true });
+          setValue('unitId', undefined);
+          setSheet(null);
+        }}
+        onCancel={() => setSheet(null)}
+      />
+
+      <PickerSheet<string>
+        visible={sheet === 'unit'}
+        title={t('invitations.unitLabel')}
+        options={unitOptions}
+        selectedValue={unitId}
+        onSelect={(value) => {
+          setValue('unitId', unitId === value ? undefined : value, { shouldValidate: true });
+          setSheet(null);
+        }}
+        onCancel={() => setSheet(null)}
+      />
     </Screen>
   );
+}
+
+function capitalize(s: string): string {
+  return s.length === 0 ? s : s.charAt(0).toUpperCase() + s.slice(1);
 }

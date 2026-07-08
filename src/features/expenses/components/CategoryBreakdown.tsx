@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Text } from '@/components/ui';
+import { CategoryBadge, Text } from '@/components/ui';
 import { formatCurrency } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { radius, useTheme } from '@/theme';
@@ -21,35 +21,41 @@ export function CategoryBreakdown({
   if (entries.length === 0) return null;
 
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 14 }}>
       <Text variant="eyebrow">{t('expenses.byCategory')}</Text>
       {entries.map((entry) => (
-        <View key={entry.category} style={{ gap: 4 }}>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
-            <Text variant="ui/label">{t(`requests.category.${entry.category}`)}</Text>
-            <Text variant="ui/label-strong">{formatCurrency(entry.amount, locale)}</Text>
-          </View>
-          <View
-            style={{
-              height: 4,
-              backgroundColor: colors.lineSoft,
-              borderRadius: radius.pill,
-              overflow: 'hidden',
-            }}
-          >
+        <View key={entry.category} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <CategoryBadge category={entry.category} size={30} />
+          <View style={{ flex: 1, gap: 6 }}>
             <View
               style={{
-                width: `${(entry.amount / max) * 100}%`,
-                height: '100%',
-                backgroundColor: colors.accent,
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
               }}
-            />
+            >
+              <Text variant="ui/label">{t(`requests.category.${entry.category}`)}</Text>
+              <Text variant="mono/data" style={{ color: colors.ink }}>
+                {formatCurrency(entry.amount, locale)}
+              </Text>
+            </View>
+            <View
+              style={{
+                height: 6,
+                backgroundColor: colors.lineSoft,
+                borderRadius: radius.pill,
+                overflow: 'hidden',
+              }}
+            >
+              <View
+                style={{
+                  width: `${(entry.amount / max) * 100}%`,
+                  height: '100%',
+                  backgroundColor: colors.accent,
+                  borderRadius: radius.pill,
+                }}
+              />
+            </View>
           </View>
         </View>
       ))}

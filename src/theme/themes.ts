@@ -4,12 +4,12 @@
  * Both sets share an identical key structure — same color keys, same status
  * keys, same priority keys — so components can read `useTheme()` and stay
  * completely theme-agnostic. The light set reuses the canonical palette from
- * `tokens.ts` (design-system section 1); the dark set mirrors it structurally
- * with the section-9 values.
+ * `tokens.ts` (design-system section 1); the dark set mirrors it structurally.
  *
  * In dark mode, elevation is expressed by lighter surfaces + hairline borders
- * rather than shadows — consumers should prefer `colors.surface` / `surfaceAlt`
- * steps and `colors.hairline` over drop shadows when `scheme === 'dark'`.
+ * (and Liquid Glass), rather than shadows — consumers should prefer
+ * `colors.surface` / `surfaceAlt` steps and `colors.hairline` over drop shadows
+ * when `scheme === 'dark'`.
  */
 import { color as lightColors, priority as lightPriority, status as lightStatus } from './tokens';
 
@@ -18,30 +18,30 @@ export type ThemeStatus = Record<keyof typeof lightStatus, { solid: string; soft
 export type ThemePriority = Record<keyof typeof lightPriority, string>;
 
 const darkPalette = {
-  accent: '#7A73FF',
-  accentSoft: '#211F3A',
-  ink: '#F3F2EE',
-  dark: '#0B0A0E',
-  sub: '#9E9DA6',
-  faint: '#6E6D77',
-  canvas: '#100F14',
-  surface: '#1A1920',
-  surfaceAlt: '#232230',
-  hairline: '#2C2B35',
+  accent: '#2AD3C8',
+  accentSoft: '#123A36',
+  ink: '#F4F6FA',
+  dark: '#05070B',
+  sub: '#B7C1D0',
+  faint: '#808D9F',
+  canvas: '#0B0F16',
+  surface: '#161C27',
+  surfaceAlt: '#1D2430',
+  hairline: '#28303C',
 } as const;
 
 export const darkStatus: ThemeStatus = {
-  open: { solid: '#E6B24D', soft: '#39300F' },
-  acknowledged: { solid: '#5BA6E8', soft: '#152F45' },
-  inProgress: { solid: '#2FC7BC', soft: '#0E322F' },
-  resolved: { solid: '#4FC57E', soft: '#123626' },
+  open: { solid: '#5B9BFF', soft: '#12233B' },
+  acknowledged: { solid: '#9A8CFF', soft: '#221E3C' },
+  inProgress: { solid: '#FFB020', soft: '#3A2A0C' },
+  resolved: { solid: '#35C98A', soft: '#0E3325' },
 };
 
 export const darkPriority: ThemePriority = {
-  low: '#9BAAA1',
-  medium: '#8B84FF',
-  high: '#E89A4A',
-  urgent: '#F0605A',
+  low: '#8B98AB',
+  medium: '#5B9BFF',
+  high: '#FFB020',
+  urgent: '#FF6B6B',
 };
 
 export const darkColors: ThemeColors = {
@@ -55,21 +55,21 @@ export const darkColors: ThemeColors = {
   inkMute: darkPalette.sub,
   inkFaint: darkPalette.faint,
   line: darkPalette.hairline,
-  lineSoft: '#26252F',
+  lineSoft: '#222A36',
 
   // Content on an always-dark band — near-white in the dark theme too.
-  onDark: '#F3F2EE',
-  onDarkMuted: '#9E9DA6',
+  onDark: '#F4F6FA',
+  onDarkMuted: '#B7C1D0',
 
-  // Semantic status aliases, sourced from the dark status palette
-  ok: darkStatus.resolved.solid,
-  okSoft: darkStatus.resolved.soft,
-  warn: darkStatus.open.solid,
-  warnSoft: darkStatus.open.soft,
+  // Semantic status tones (ok/warn/danger/info) — explicit, brighter for dark.
+  ok: '#35C98A',
+  okSoft: '#0E3325',
+  warn: '#FFB020',
+  warnSoft: '#3A2A0C',
   danger: darkPriority.urgent,
-  dangerSoft: '#3A1614',
-  info: darkStatus.acknowledged.solid,
-  infoSoft: darkStatus.acknowledged.soft,
+  dangerSoft: '#3A1616',
+  info: '#5B9BFF',
+  infoSoft: '#12233B',
 };
 
 export const lightTheme = {

@@ -21,11 +21,9 @@ export function CommentsList({
         <View
           key={c.id}
           style={{
-            backgroundColor: colors.surface,
-            borderRadius: radius.lg,
-            padding: 12,
-            borderWidth: 1,
-            borderColor: colors.hairline,
+            backgroundColor: colors.surfaceAlt,
+            borderRadius: radius.input,
+            padding: 14,
             gap: 4,
           }}
         >

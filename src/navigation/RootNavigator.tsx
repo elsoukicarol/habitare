@@ -2,7 +2,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { selectRole, useAuthStore } from '@/features/auth/store';
 
-import { LandlordTabs } from './LandlordTabs';
 import { MaintainerTabs } from './MaintainerTabs';
 import { TenantTabs } from './TenantTabs';
 import type { RootStackParamList } from './types';
@@ -19,8 +18,6 @@ export function RootNavigator() {
         <Stack.Screen name="TenantRoot" component={TenantTabs} />
       ) : role === 'maintainer' ? (
         <Stack.Screen name="MaintainerRoot" component={MaintainerTabs} />
-      ) : role === 'landlord' ? (
-        <Stack.Screen name="LandlordRoot" component={LandlordTabs} />
       ) : (
         <Stack.Screen name="Unauthed" component={UnauthedStack} />
       )}

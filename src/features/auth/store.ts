@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 import { secureStore } from '@/lib/secureStore';
 
-export type Role = 'tenant' | 'maintainer' | 'landlord' | 'super_admin';
+export type Role = 'tenant' | 'maintainer' | 'super_admin';
 
 export type AuthUser = {
   id: string;

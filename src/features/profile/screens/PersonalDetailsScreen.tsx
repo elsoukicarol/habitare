@@ -5,11 +5,10 @@ import { ScrollView, View } from 'react-native';
 import { z } from 'zod';
 
 import { isApiError } from '@/api/errors';
-import { Banner, Button, Input, Screen, Text } from '@/components/ui';
+import { Banner, Button, Input, Screen } from '@/components/ui';
 import { useUpdateMe } from '@/features/auth/api';
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { t } from '@/lib/i18n';
-import { useTheme } from '@/theme';
 
 const schema = z.object({
   name: z.string().trim().min(2, 'auth.nameTooShort'),
@@ -18,7 +17,6 @@ type FormInput = z.infer<typeof schema>;
 
 export function PersonalDetailsScreen() {
   const navigation = useNavigation();
-  const { colors } = useTheme();
   const user = useAuthStore(selectUser);
   const updateMe = useUpdateMe();
 
@@ -36,40 +34,38 @@ export function PersonalDetailsScreen() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={{ gap: 18, paddingVertical: 12 }}>
-        <View style={{ gap: 6 }}>
-          <Text variant="display/section">{t('profile.personalDetails')}</Text>
-          <Text variant="ui/tiny" style={{ color: colors.sub }}>
-            {t('profile.personalDetailsSubtitle')}
-          </Text>
-        </View>
-
+      <ScrollView
+        contentContainerStyle={{ gap: 20, paddingVertical: 12 }}
+        contentInsetAdjustmentBehavior="automatic"
+      >
         {updateMe.isError && isApiError(updateMe.error) ? (
           <Banner tone="danger" message={updateMe.error.message} />
         ) : null}
 
-        <Controller
-          control={control}
-          name="name"
-          render={({ field, fieldState }) => (
-            <Input
-              label={t('auth.fullName')}
-              value={field.value}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              editable={!updateMe.isPending}
-              autoCapitalize="words"
-              error={fieldState.error ? t(fieldState.error.message ?? '') : undefined}
-            />
-          )}
-        />
+        <View style={{ gap: 16 }}>
+          <Controller
+            control={control}
+            name="name"
+            render={({ field, fieldState }) => (
+              <Input
+                label={t('auth.fullName')}
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                editable={!updateMe.isPending}
+                autoCapitalize="words"
+                error={fieldState.error ? t(fieldState.error.message ?? '') : undefined}
+              />
+            )}
+          />
 
-        <Input
-          label={t('auth.email')}
-          value={user.email}
-          editable={false}
-          hint={t('profile.emailImmutable')}
-        />
+          <Input
+            label={t('auth.email')}
+            value={user.email}
+            editable={false}
+            hint={t('profile.emailImmutable')}
+          />
+        </View>
 
         <Button
           label={t('common.save')}

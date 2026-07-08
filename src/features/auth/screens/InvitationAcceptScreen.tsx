@@ -1,15 +1,16 @@
+import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
 import { isApiError } from '@/api/errors';
 import { Banner, Button, Card, ErrorState, Input, Pill, Screen, Text } from '@/components/ui';
 import { registerPushToken } from '@/features/devices/api';
 import { t } from '@/lib/i18n';
 import type { UnauthedStackParamList } from '@/navigation/types';
-import { useTheme } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import { useAcceptInvitation, useInvitationByToken } from '../api';
 import { type AcceptInvitationInput, acceptInvitationSchema } from '../schemas';
@@ -67,110 +68,131 @@ export function InvitationAcceptScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <View style={{ flex: 1, justifyContent: 'center', gap: 20 }}>
-          <Text variant="display/screen-title">{t('auth.invitationTitle')}</Text>
-
-          {inv ? (
-            <Card>
-              <View style={{ gap: 6 }}>
-                {inviterName ? (
-                  <Text variant="body/default">
-                    {t('auth.invitationFrom', { name: inviterName })}
-                  </Text>
-                ) : null}
-                {buildingName ? (
-                  <Text variant="display/card-title">
-                    {t('auth.invitationToBuilding', { building: buildingName })}
-                  </Text>
-                ) : null}
-                {unitNumber ? (
-                  <Text variant="body/small">
-                    {t('auth.invitationToUnit', { unit: unitNumber })}
-                  </Text>
-                ) : null}
-                <View style={{ flexDirection: 'row', marginTop: 6 }}>
-                  <Pill
-                    tone="accent"
-                    label={t('auth.invitationRole', {
-                      role: t(`roles.${inv.role}`),
-                    })}
-                  />
-                </View>
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 24 }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={{ gap: 24 }}>
+            <View style={{ gap: 16 }}>
+              <View
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: radius.lg,
+                  backgroundColor: colors.accentSoft,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Ionicons name="mail-open-outline" size={24} color={colors.accent} />
               </View>
-            </Card>
-          ) : null}
+              <Text variant="display/section">{t('auth.invitationTitle')}</Text>
+            </View>
 
-          {accept.isError && isApiError(accept.error) ? (
-            <Banner tone="danger" message={accept.error.message} />
-          ) : null}
+            {inv ? (
+              <Card>
+                <View style={{ gap: 6 }}>
+                  {inviterName ? (
+                    <Text variant="body/default" style={{ color: colors.sub }}>
+                      {t('auth.invitationFrom', { name: inviterName })}
+                    </Text>
+                  ) : null}
+                  {buildingName ? (
+                    <Text variant="display/card-title">
+                      {t('auth.invitationToBuilding', { building: buildingName })}
+                    </Text>
+                  ) : null}
+                  {unitNumber ? (
+                    <Text variant="body/small">
+                      {t('auth.invitationToUnit', { unit: unitNumber })}
+                    </Text>
+                  ) : null}
+                  <View style={{ flexDirection: 'row', marginTop: 8 }}>
+                    <Pill
+                      tone="accent"
+                      label={t('auth.invitationRole', {
+                        role: t(`roles.${inv.role}`),
+                      })}
+                    />
+                  </View>
+                </View>
+              </Card>
+            ) : null}
 
-          <View style={{ gap: 16 }}>
-            <Controller
-              control={control}
-              name="name"
-              render={({ field, fieldState }) => (
-                <Input
-                  label={t('auth.fullName')}
-                  value={field.value}
-                  onChangeText={field.onChange}
-                  onBlur={field.onBlur}
-                  autoComplete="name"
-                  textContentType="name"
-                  editable={!accept.isPending}
-                  accessibilityLabel={t('auth.fullName')}
-                  error={fieldState.error ? t(fieldState.error.message ?? '') : undefined}
-                />
-              )}
-            />
-            <Controller
-              control={control}
-              name="password"
-              render={({ field, fieldState }) => (
-                <Input
-                  label={t('auth.newPassword')}
-                  value={field.value}
-                  onChangeText={field.onChange}
-                  onBlur={field.onBlur}
-                  secureTextEntry={!visible}
-                  autoCapitalize="none"
-                  autoComplete="password-new"
-                  textContentType="newPassword"
-                  editable={!accept.isPending}
-                  accessibilityLabel={t('auth.newPassword')}
-                  error={fieldState.error ? t(fieldState.error.message ?? '') : undefined}
-                  rightAction={{
-                    label: visible ? t('common.hide') : t('common.show'),
-                    onPress: () => setVisible((v) => !v),
-                  }}
-                />
-              )}
-            />
-            <Controller
-              control={control}
-              name="confirmPassword"
-              render={({ field, fieldState }) => (
-                <Input
-                  label={t('auth.confirmPassword')}
-                  value={field.value}
-                  onChangeText={field.onChange}
-                  onBlur={field.onBlur}
-                  secureTextEntry={!visible}
-                  autoCapitalize="none"
-                  editable={!accept.isPending}
-                  accessibilityLabel={t('auth.confirmPassword')}
-                  error={fieldState.error ? t(fieldState.error.message ?? '') : undefined}
-                />
-              )}
-            />
+            {accept.isError && isApiError(accept.error) ? (
+              <Banner tone="danger" message={accept.error.message} />
+            ) : null}
 
-            <Button
-              label={t('auth.createAccount')}
-              onPress={onSubmit}
-              loading={accept.isPending}
-              fullWidth
-            />
+            <View style={{ gap: 18 }}>
+              <Controller
+                control={control}
+                name="name"
+                render={({ field, fieldState }) => (
+                  <Input
+                    label={t('auth.fullName')}
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    autoComplete="name"
+                    textContentType="name"
+                    editable={!accept.isPending}
+                    accessibilityLabel={t('auth.fullName')}
+                    error={fieldState.error ? t(fieldState.error.message ?? '') : undefined}
+                  />
+                )}
+              />
+              <Controller
+                control={control}
+                name="password"
+                render={({ field, fieldState }) => (
+                  <Input
+                    label={t('auth.newPassword')}
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    secureTextEntry={!visible}
+                    autoCapitalize="none"
+                    autoComplete="password-new"
+                    textContentType="newPassword"
+                    editable={!accept.isPending}
+                    accessibilityLabel={t('auth.newPassword')}
+                    error={fieldState.error ? t(fieldState.error.message ?? '') : undefined}
+                    rightAction={{
+                      label: visible ? t('common.hide') : t('common.show'),
+                      onPress: () => setVisible((v) => !v),
+                    }}
+                  />
+                )}
+              />
+              <Controller
+                control={control}
+                name="confirmPassword"
+                render={({ field, fieldState }) => (
+                  <Input
+                    label={t('auth.confirmPassword')}
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    secureTextEntry={!visible}
+                    autoCapitalize="none"
+                    editable={!accept.isPending}
+                    accessibilityLabel={t('auth.confirmPassword')}
+                    error={fieldState.error ? t(fieldState.error.message ?? '') : undefined}
+                  />
+                )}
+              />
+
+              <Button
+                variant="accent"
+                label={t('auth.createAccount')}
+                onPress={onSubmit}
+                loading={accept.isPending}
+                fullWidth
+              />
+            </View>
           </View>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </Screen>
   );

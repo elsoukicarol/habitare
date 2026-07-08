@@ -1,5 +1,5 @@
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -11,14 +11,15 @@ import {
 
 import { isApiError } from '@/api/errors';
 import {
-  AccentItalic,
   Banner,
   Button,
   Card,
+  CategoryBadge,
   ErrorState,
   Input,
   Pill,
   Screen,
+  Stepper,
   Text,
 } from '@/components/ui';
 import { selectUser, useAuthStore } from '@/features/auth/store';
@@ -42,7 +43,7 @@ import { CommentComposer } from '../components/CommentComposer';
 import { CommentsList } from '../components/CommentsList';
 import { PhotoGallery } from '../components/PhotoGallery';
 import { PriorityPill } from '../components/PriorityPill';
-import { ProgressRail } from '../components/ProgressRail';
+import { statusSteps } from '../components/ProgressRail';
 import { ScheduleProposalCard } from '../components/ScheduleProposalCard';
 import { ScheduleProposalSheet } from '../components/ScheduleProposalSheet';
 import { SignOffSection } from '../components/SignOffSection';
@@ -64,6 +65,12 @@ export function RequestDetailScreen() {
 
   const detail = useRequest(id);
   const schedule = useRequestSchedule(id);
+
+  // The native nav bar owns the top of the screen; title = request reference.
+  useLayoutEffect(() => {
+    const ref = detail.data?.referenceId;
+    if (ref) navigation.setOptions({ title: ref });
+  }, [navigation, detail.data?.referenceId]);
 
   const acknowledge = useAcknowledgeRequest();
   const propose = useProposeSchedule();
@@ -135,11 +142,11 @@ export function RequestDetailScreen() {
   const proposalActions = (p: ScheduleProposal): React.ReactNode => {
     if (p.status !== 'PENDING') return null;
     const canRespond =
-      (role === 'tenant' && p.createdBy.role === 'maintainer') ||
-      (role === 'maintainer' && p.createdBy.role === 'tenant');
+      (role === 'tenant' && p.createdBy?.role === 'maintainer') ||
+      (role === 'maintainer' && p.createdBy?.role === 'tenant');
     if (!canRespond) return null;
     return (
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         <Button
           label={t('requests.acceptProposal')}
           size="md"
@@ -163,165 +170,184 @@ export function RequestDetailScreen() {
     );
   };
 
+  const metaLine = [
+    request.building?.name ?? '',
+    request.unit?.number ? t('buildings.unitNumber', { number: request.unit.number }) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
-    <Screen>
+    <Screen edges={[]} padding={0}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
         <ScrollView
-          contentContainerStyle={{ gap: 20, paddingBottom: 40 }}
+          contentContainerStyle={{ paddingBottom: 40 }}
           keyboardShouldPersistTaps="handled"
+          contentInsetAdjustmentBehavior="automatic"
         >
-          <View style={{ gap: 8 }}>
-            <Text variant="mono/data">{request.referenceId}</Text>
-            <Text variant="display/screen-title">
-              {request.title.split(' ').slice(0, -1).join(' ')}{' '}
-              <AccentItalic>{request.title.split(' ').slice(-1)[0]}</AccentItalic>
-            </Text>
-            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-              <StatusPill status={request.status} />
-              <PriorityPill priority={request.priority} />
-              <Pill label={t(`requests.category.${request.category}`)} />
+          <View style={{ paddingHorizontal: 20, paddingTop: 12, gap: 20 }}>
+            <View style={{ gap: 12 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <CategoryBadge category={request.category} size={44} />
+                <Text variant="display/section" style={{ flex: 1 }}>
+                  {request.title}
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+                <StatusPill status={request.status} />
+                <PriorityPill priority={request.priority} />
+                <Pill label={t(`requests.category.${request.category}`)} />
+              </View>
+              {metaLine ? <Text variant="body/small">{metaLine}</Text> : null}
+              {request.tenant && role !== 'tenant' ? (
+                <Text variant="body/small">{request.tenant.name}</Text>
+              ) : null}
+              {request.scheduledDate ? (
+                <Text variant="body/small">
+                  {t('requests.scheduledFor', {
+                    date: formatDate(request.scheduledDate, 'PPPp', locale),
+                  })}
+                </Text>
+              ) : null}
             </View>
-            {request.building || request.unit ? (
-              <Text variant="body/small">
-                {request.building?.name ?? ''}
-                {request.unit?.number
-                  ? ` · ${t('buildings.unitNumber', { number: request.unit.number })}`
-                  : ''}
-              </Text>
-            ) : null}
-            {request.tenant && role !== 'tenant' ? (
-              <Text variant="ui/caption">{request.tenant.name}</Text>
-            ) : null}
-            {request.scheduledDate ? (
-              <Text variant="ui/caption">
-                {t('requests.scheduledFor', {
-                  date: formatDate(request.scheduledDate, 'PPPp', locale),
-                })}
-              </Text>
-            ) : null}
+
+            <Card style={{ padding: 16 }}>
+              <Stepper steps={statusSteps(request.status)} />
+            </Card>
           </View>
 
-          <Card>
-            <ProgressRail status={request.status} />
-          </Card>
+          <View style={{ paddingHorizontal: 20, paddingTop: 22, gap: 24 }}>
+            <View style={{ gap: 8 }}>
+              <Text variant="eyebrow">{t('requests.description')}</Text>
+              <Text variant="body/default">{request.description}</Text>
+            </View>
 
-          {request.photos && request.photos.length > 0 ? (
-            <PhotoGallery photos={request.photos} />
-          ) : null}
-
-          <Card>
-            <Text variant="body/default">{request.description}</Text>
-          </Card>
-
-          <View style={{ gap: 8 }}>
-            {allowed.includes('ACKNOWLEDGE') ? (
-              <Button
-                label={t('requests.acknowledge')}
-                onPress={() => acknowledge.mutate(request.id)}
-                loading={acknowledge.isPending}
-                fullWidth
-              />
+            {request.photos && request.photos.length > 0 ? (
+              <PhotoGallery photos={request.photos} />
             ) : null}
-            {allowed.includes('RESOLVE') ? (
-              <Button label={t('requests.markResolved')} onPress={goResolve} fullWidth />
-            ) : null}
-            {allowed.includes('CLOSE_WITHOUT_RESOLVING') ? (
-              closingOpen ? (
-                <Card style={{ gap: 8 }}>
-                  <Text variant="ui/label-strong">{t('requests.closeWithoutResolvingTitle')}</Text>
-                  <Input
-                    label={t('requests.closeReason')}
-                    value={closingReason}
-                    onChangeText={setClosingReason}
-                    editable={!closeWithout.isPending}
-                    multiline
-                    numberOfLines={3}
-                    style={{ minHeight: 80, textAlignVertical: 'top' }}
+
+            {allowed.includes('ACKNOWLEDGE') ||
+            allowed.includes('RESOLVE') ||
+            allowed.includes('CLOSE_WITHOUT_RESOLVING') ? (
+              <View style={{ gap: 10 }}>
+                {allowed.includes('ACKNOWLEDGE') ? (
+                  <Button
+                    label={t('requests.acknowledge')}
+                    variant="accent"
+                    onPress={() => acknowledge.mutate(request.id)}
+                    loading={acknowledge.isPending}
+                    fullWidth
                   />
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                ) : null}
+                {allowed.includes('RESOLVE') ? (
+                  <Button
+                    label={t('requests.markResolved')}
+                    variant="accent"
+                    onPress={goResolve}
+                    fullWidth
+                  />
+                ) : null}
+                {allowed.includes('CLOSE_WITHOUT_RESOLVING') ? (
+                  closingOpen ? (
+                    <Card style={{ gap: 8 }}>
+                      <Text variant="ui/label-strong">
+                        {t('requests.closeWithoutResolvingTitle')}
+                      </Text>
+                      <Input
+                        label={t('requests.closeReason')}
+                        value={closingReason}
+                        onChangeText={setClosingReason}
+                        editable={!closeWithout.isPending}
+                        multiline
+                        numberOfLines={3}
+                        style={{ minHeight: 80, textAlignVertical: 'top' }}
+                      />
+                      <View style={{ flexDirection: 'row', gap: 8 }}>
+                        <Button
+                          label={t('common.cancel')}
+                          variant="secondary"
+                          onPress={() => {
+                            setClosingOpen(false);
+                            setClosingReason('');
+                          }}
+                          fullWidth
+                        />
+                        <View style={{ flex: 1 }}>
+                          <Button
+                            label={t('requests.closeWithoutResolvingConfirm')}
+                            variant="danger"
+                            onPress={confirmClose}
+                            loading={closeWithout.isPending}
+                            disabled={closingReason.trim().length < 5}
+                            fullWidth
+                          />
+                        </View>
+                      </View>
+                    </Card>
+                  ) : (
                     <Button
-                      label={t('common.cancel')}
-                      variant="secondary"
-                      onPress={() => {
-                        setClosingOpen(false);
-                        setClosingReason('');
-                      }}
+                      label={t('requests.closeWithoutResolving')}
+                      variant="ghost"
+                      onPress={() => setClosingOpen(true)}
                       fullWidth
                     />
-                    <View style={{ flex: 1 }}>
-                      <Button
-                        label={t('requests.closeWithoutResolvingConfirm')}
-                        variant="danger"
-                        onPress={confirmClose}
-                        loading={closeWithout.isPending}
-                        disabled={closingReason.trim().length < 5}
-                        fullWidth
-                      />
-                    </View>
-                  </View>
-                </Card>
+                  )
+                ) : null}
+              </View>
+            ) : null}
+
+            <View style={{ gap: 12 }}>
+              <Text variant="eyebrow">{t('requests.schedule')}</Text>
+              {proposals.length === 0 ? (
+                <Text variant="body/small">{t('requests.noProposals')}</Text>
               ) : (
+                proposals.map((p) => (
+                  <ScheduleProposalCard
+                    key={p.id}
+                    proposal={p}
+                    locale={locale}
+                    actions={proposalActions(p)}
+                  />
+                ))
+              )}
+              {allowed.includes('PROPOSE_SCHEDULE') && !latestPending ? (
                 <Button
-                  label={t('requests.closeWithoutResolving')}
-                  variant="ghost"
-                  onPress={() => setClosingOpen(true)}
+                  label={t('requests.proposeSchedule')}
+                  variant="secondary"
+                  onPress={() => setSheetMode('propose')}
                   fullWidth
                 />
-              )
-            ) : null}
-          </View>
+              ) : null}
+            </View>
 
-          <View style={{ gap: 12 }}>
-            <Text variant="eyebrow">{t('requests.schedule')}</Text>
-            {proposals.length === 0 ? (
-              <Text variant="body/small">{t('requests.noProposals')}</Text>
-            ) : (
-              proposals.map((p) => (
-                <ScheduleProposalCard
-                  key={p.id}
-                  proposal={p}
-                  locale={locale}
-                  actions={proposalActions(p)}
-                />
-              ))
-            )}
-            {allowed.includes('PROPOSE_SCHEDULE') && !latestPending ? (
-              <Button
-                label={t('requests.proposeSchedule')}
-                variant="secondary"
-                onPress={() => setSheetMode('propose')}
-                fullWidth
+            {request.status === 'RESOLVED' && role === 'tenant' ? (
+              <SignOffSection
+                request={request}
+                onSignOff={() => signOff.mutate({ id: request.id })}
+                onDispute={(reason, notes) => dispute.mutate({ id: request.id, reason, notes })}
+                signOffPending={signOff.isPending}
+                disputePending={dispute.isPending}
               />
             ) : null}
+
+            <Timeline events={request.timeline ?? []} locale={locale} />
+
+            <View style={{ gap: 12 }}>
+              <Text variant="eyebrow">{t('requests.commentsTitle')}</Text>
+              <CommentsList comments={request.comments ?? []} locale={locale} />
+              <CommentComposer
+                onSubmit={(message) => comment.mutate({ id: request.id, message })}
+                submitting={comment.isPending}
+              />
+            </View>
+
+            {isApiError(comment.error) ? (
+              <Banner tone="danger" message={comment.error.message} />
+            ) : null}
           </View>
-
-          {request.status === 'RESOLVED' && role === 'tenant' ? (
-            <SignOffSection
-              request={request}
-              onSignOff={() => signOff.mutate({ id: request.id })}
-              onDispute={(reason, notes) => dispute.mutate({ id: request.id, reason, notes })}
-              signOffPending={signOff.isPending}
-              disputePending={dispute.isPending}
-            />
-          ) : null}
-
-          <Timeline events={request.timeline ?? []} locale={locale} />
-
-          <View style={{ gap: 12 }}>
-            <Text variant="eyebrow">{t('requests.commentsTitle')}</Text>
-            <CommentsList comments={request.comments ?? []} locale={locale} />
-            <CommentComposer
-              onSubmit={(message) => comment.mutate({ id: request.id, message })}
-              submitting={comment.isPending}
-            />
-          </View>
-
-          {isApiError(comment.error) ? (
-            <Banner tone="danger" message={comment.error.message} />
-          ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
 

@@ -4,7 +4,7 @@ import { Fragment } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Text } from '@/components/ui';
+import { GlassSurface, Text } from '@/components/ui';
 import { radius, shadow, useTheme } from '@/theme';
 
 export type TabCenterAction = {
@@ -45,55 +45,59 @@ export function AppTabBar({
       }}
     >
       <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          height: PILL_HEIGHT,
-          paddingHorizontal: 8,
-          backgroundColor: colors.surface,
-          borderRadius: radius.pill,
-          // Elevation reads from a hairline border in dark, a shadow in light.
-          borderWidth: isDark ? 1 : 0,
-          borderColor: colors.hairline,
-          ...(isDark ? undefined : { ...shadow.card, shadowOpacity: 0.12, elevation: 12 }),
-        }}
+        style={
+          isDark
+            ? { borderRadius: radius.pill }
+            : { borderRadius: radius.pill, ...shadow.card, shadowOpacity: 0.14, elevation: 12 }
+        }
       >
-        {state.routes.map((route, index) => {
-          const options = descriptors[route.key]?.options ?? {};
-          const label = options.title ?? route.name;
-          const isFocused = state.index === index;
-          const tint = isFocused ? colors.accent : colors.sub;
+        <GlassSurface
+          interactive
+          radius={radius.pill}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            height: PILL_HEIGHT,
+            paddingHorizontal: 8,
+          }}
+        >
+          {state.routes.map((route, index) => {
+            const options = descriptors[route.key]?.options ?? {};
+            const label = options.title ?? route.name;
+            const isFocused = state.index === index;
+            const tint = isFocused ? colors.accent : colors.sub;
 
-          const onPress = () => {
-            const event = navigation.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
-            if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name, route.params);
-            }
-          };
+            const onPress = () => {
+              const event = navigation.emit({
+                type: 'tabPress',
+                target: route.key,
+                canPreventDefault: true,
+              });
+              if (!isFocused && !event.defaultPrevented) {
+                navigation.navigate(route.name, route.params);
+              }
+            };
 
-          return (
-            <Fragment key={route.key}>
-              {centerAction && index === mid ? <View style={{ width: CENTER_SLOT }} /> : null}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={isFocused ? { selected: true } : {}}
-                accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
-                onPress={onPress}
-                onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
-                style={{ flex: 1, alignItems: 'center', gap: 3, minHeight: 44 }}
-              >
-                {options.tabBarIcon?.({ focused: isFocused, color: tint, size: 22 })}
-                <Text variant="ui/tab" style={{ color: tint, fontSize: 10 }} numberOfLines={1}>
-                  {label}
-                </Text>
-              </Pressable>
-            </Fragment>
-          );
-        })}
+            return (
+              <Fragment key={route.key}>
+                {centerAction && index === mid ? <View style={{ width: CENTER_SLOT }} /> : null}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={isFocused ? { selected: true } : {}}
+                  accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
+                  onPress={onPress}
+                  onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
+                  style={{ flex: 1, alignItems: 'center', gap: 3, minHeight: 44 }}
+                >
+                  {options.tabBarIcon?.({ focused: isFocused, color: tint, size: 22 })}
+                  <Text variant="ui/tab" style={{ color: tint, fontSize: 10 }} numberOfLines={1}>
+                    {label}
+                  </Text>
+                </Pressable>
+              </Fragment>
+            );
+          })}
+        </GlassSurface>
       </View>
 
       {centerAction ? (

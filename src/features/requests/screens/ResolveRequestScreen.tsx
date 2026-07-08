@@ -140,9 +140,12 @@ export function ResolveRequestScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <ScrollView contentContainerStyle={{ gap: 20, paddingBottom: 40 }}>
-          <Text variant="display/screen-title">{t('requests.resolve')}</Text>
-
+        <ScrollView
+          contentContainerStyle={{ gap: 24, paddingBottom: 40 }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentInsetAdjustmentBehavior="automatic"
+        >
           {resolve.isError && isApiError(resolve.error) ? (
             <Banner tone="danger" message={resolve.error.message} />
           ) : null}
@@ -173,16 +176,18 @@ export function ResolveRequestScreen() {
                 <View
                   key={e.uri}
                   style={{
-                    padding: 8,
-                    borderRadius: radius.sm,
-                    borderWidth: 1,
-                    borderColor: colors.hairline,
+                    paddingVertical: 8,
+                    paddingHorizontal: 12,
+                    borderRadius: radius.pill,
+                    backgroundColor: colors.surfaceAlt,
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: 8,
                   }}
                 >
-                  <Text variant="ui/caption">{e.name}</Text>
+                  <Text variant="ui/caption" numberOfLines={1} style={{ maxWidth: 160 }}>
+                    {e.name}
+                  </Text>
                   <Pressable
                     onPress={() => setEvidence(evidence.filter((_, idx) => idx !== i))}
                     accessibilityRole="button"
@@ -201,10 +206,11 @@ export function ResolveRequestScreen() {
               accessibilityRole="button"
               accessibilityLabel={t('requests.addPhoto')}
               style={{
-                borderRadius: radius.lg,
-                borderWidth: 1,
+                borderRadius: radius.input,
+                borderWidth: 1.5,
                 borderStyle: 'dashed',
                 borderColor: colors.hairline,
+                backgroundColor: colors.surfaceAlt,
                 padding: 16,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -248,10 +254,11 @@ export function ResolveRequestScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('requests.uploadCustomPdf')}
                 style={{
-                  borderRadius: radius.lg,
-                  borderWidth: 1,
+                  borderRadius: radius.input,
+                  borderWidth: 1.5,
                   borderStyle: 'dashed',
                   borderColor: colors.hairline,
+                  backgroundColor: colors.surfaceAlt,
                   padding: 16,
                   alignItems: 'center',
                   minHeight: 56,
@@ -267,6 +274,7 @@ export function ResolveRequestScreen() {
 
           <Button
             label={t('requests.markResolved')}
+            variant="accent"
             onPress={onSubmit}
             loading={resolve.isPending}
             fullWidth

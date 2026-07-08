@@ -20,7 +20,7 @@ export type ProposalStatus = (typeof PROPOSAL_STATUS)[number];
 export type UserRef = {
   id: string;
   name: string;
-  role?: 'tenant' | 'maintainer' | 'landlord';
+  role?: 'tenant' | 'maintainer';
 };
 
 export type Photo = {

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Text } from '@/components/ui';
+import { Text, type StepperStep } from '@/components/ui';
 import { t } from '@/lib/i18n';
 import { radius, useTheme } from '@/theme';
 
@@ -8,6 +8,32 @@ import { statusColors } from '../statusColors';
 import type { RequestStatus } from '../types';
 
 const STEPS = ['OPEN', 'ACKNOWLEDGED', 'IN_PROGRESS', 'RESOLVED'] as const;
+
+/**
+ * Collapse the four-status lifecycle into a three-stop Stepper
+ * (Open → In progress → Resolved) with done/now/todo node states — the shape
+ * the shared `<Stepper>` expects. Off-happy-path statuses fall back sensibly
+ * (Disputed sits on the last stop; Closed marks every stop done).
+ */
+export function statusSteps(status: RequestStatus): StepperStep[] {
+  const current =
+    status === 'CLOSED'
+      ? 3
+      : status === 'RESOLVED' || status === 'DISPUTED'
+        ? 2
+        : status === 'IN_PROGRESS'
+          ? 1
+          : 0; // OPEN, ACKNOWLEDGED
+  const labels = [
+    t('requests.status.OPEN'),
+    t('requests.status.IN_PROGRESS'),
+    t('requests.status.RESOLVED'),
+  ];
+  return labels.map((label, i) => ({
+    label,
+    state: i < current ? 'done' : i === current ? 'now' : 'todo',
+  }));
+}
 
 function stepIndex(status: RequestStatus): number {
   switch (status) {

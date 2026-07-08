@@ -1,48 +1,32 @@
 import { View } from 'react-native';
 
 import { Skeleton } from '@/components/ui';
-import { useTheme } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 export function RequestCardSkeleton() {
   const { colors } = useTheme();
   return (
     <View
       style={{
-        paddingVertical: 16,
-        gap: 8,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingVertical: 14,
         borderBottomWidth: 1,
         borderBottomColor: colors.lineSoft,
       }}
     >
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
-      >
-        <Skeleton width="70%" height={18} />
-        <Skeleton width={70} height={18} borderRadius={10} />
+      <Skeleton width={40} height={40} borderRadius={radius.input} />
+      <View style={{ flex: 1, gap: 6 }}>
+        <Skeleton width="70%" height={14} />
+        <Skeleton width="45%" height={10} />
       </View>
-      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-        <Skeleton width={70} height={12} />
-        <Skeleton width={60} height={12} />
-      </View>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
-      >
-        <Skeleton width={180} height={10} />
-        <Skeleton width={60} height={10} />
-      </View>
+      <Skeleton width={64} height={18} borderRadius={radius.pill} />
     </View>
   );
 }
 
-export function RequestCardSkeletonList({ count = 4 }: { count?: number }) {
+export function RequestCardSkeletonList({ count = 6 }: { count?: number }) {
   return (
     <View>
       {Array.from({ length: count }).map((_, i) => (

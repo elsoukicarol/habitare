@@ -55,32 +55,32 @@ function HomeStack() {
       <Home.Screen
         name="MaintainerRequestDetail"
         component={RequestDetailScreen}
-        options={{ title: '' }}
+        options={{ title: t('requests.title') }}
       />
       <Home.Screen
         name="MaintainerResolveRequest"
         component={ResolveRequestScreen}
-        options={{ presentation: 'modal', title: '' }}
+        options={{ presentation: 'modal', title: t('requests.resolve') }}
       />
       <Home.Screen
         name="MaintainerAnnouncementsList"
         component={MaintainerAnnouncementsScreen}
-        options={{ title: '' }}
+        options={{ title: t('announcements.title') }}
       />
       <Home.Screen
         name="MaintainerAnnouncementDetail"
         component={AnnouncementDetailScreen}
-        options={{ title: '' }}
+        options={{ title: t('announcements.title') }}
       />
       <Home.Screen
         name="MaintainerCreateAnnouncement"
         component={CreateAnnouncementScreen}
-        options={{ presentation: 'modal', headerShown: false }}
+        options={{ presentation: 'modal', title: t('announcements.new') }}
       />
       <Home.Screen
         name="MaintainerNotificationsList"
         component={NotificationsScreen}
-        options={{ title: '' }}
+        options={{ title: t('nav.notifications') }}
       />
     </Home.Navigator>
   );
@@ -92,17 +92,17 @@ function RequestsStack() {
       <Requests.Screen
         name="MaintainerRequestsList"
         component={MaintainerRequestsScreen}
-        options={{ headerShown: false }}
+        options={{ title: t('nav.requests') }}
       />
       <Requests.Screen
         name="MaintainerRequestDetail"
         component={RequestDetailScreen}
-        options={{ title: '' }}
+        options={{ title: t('requests.title') }}
       />
       <Requests.Screen
         name="MaintainerResolveRequest"
         component={ResolveRequestScreen}
-        options={{ presentation: 'modal', title: '' }}
+        options={{ presentation: 'modal', title: t('requests.resolve') }}
       />
     </Requests.Navigator>
   );
@@ -114,12 +114,12 @@ function BuildingsStack() {
       <Buildings.Screen
         name="MaintainerBuildingsList"
         component={BuildingsListScreen}
-        options={{ headerShown: false }}
+        options={{ title: t('nav.buildings') }}
       />
       <Buildings.Screen
         name="MaintainerBuildingDetail"
         component={BuildingDetailScreen}
-        options={{ title: '' }}
+        options={{ title: t('buildings.title') }}
       />
     </Buildings.Navigator>
   );
@@ -128,6 +128,8 @@ function BuildingsStack() {
 function ExpensesStack() {
   return (
     <Expenses.Navigator screenOptions={useStackOptions()}>
+      {/* Header for the list is provided by the parent ProfileStack screen
+          (see MaintainerExpenses) so it carries a back button to Profile. */}
       <Expenses.Screen
         name="MaintainerExpensesList"
         component={ExpensesListScreen}
@@ -136,7 +138,7 @@ function ExpensesStack() {
       <Expenses.Screen
         name="MaintainerCreateExpense"
         component={CreateExpenseScreen}
-        options={{ presentation: 'modal', title: '' }}
+        options={{ presentation: 'modal', title: t('expenses.new') }}
       />
     </Expenses.Navigator>
   );
@@ -145,6 +147,8 @@ function ExpensesStack() {
 function InvitationsStack() {
   return (
     <Invitations.Navigator screenOptions={useStackOptions()}>
+      {/* Header for the list is provided by the parent ProfileStack screen
+          (see MaintainerInvitations) so it carries a back button to Profile. */}
       <Invitations.Screen
         name="MaintainerInvitationsList"
         component={InvitationsScreen}
@@ -153,7 +157,7 @@ function InvitationsStack() {
       <Invitations.Screen
         name="MaintainerNewInvitation"
         component={NewInvitationScreen}
-        options={{ presentation: 'modal', title: '' }}
+        options={{ presentation: 'modal', title: t('invitations.new') }}
       />
     </Invitations.Navigator>
   );
@@ -165,28 +169,30 @@ function ProfileStack() {
       <Profile.Screen
         name="MaintainerProfileIndex"
         component={ProfileScreen}
-        options={{ headerShown: false }}
+        options={{ title: t('nav.profile') }}
       />
       <Profile.Screen
         name="ProfilePersonalDetails"
         component={PersonalDetailsScreen}
-        options={{ title: '' }}
+        options={{ title: t('profile.personalDetails') }}
       />
       <Profile.Screen
         name="ProfileNotifications"
         component={NotificationsSettingsScreen}
-        options={{ title: '' }}
+        options={{ title: t('profile.notifications') }}
       />
-      {/* Relocated off the tab bar — reachable from the Profile menu. */}
+      {/* Relocated off the tab bar — reachable from the Profile menu. The parent
+          header (title + back to Profile) is shown here; the nested list roots
+          keep headerShown:false so there is exactly one nav bar. */}
       <Profile.Screen
         name="MaintainerExpenses"
         component={ExpensesStack}
-        options={{ headerShown: false }}
+        options={{ title: t('nav.expenses') }}
       />
       <Profile.Screen
         name="MaintainerInvitations"
         component={InvitationsStack}
-        options={{ headerShown: false }}
+        options={{ title: t('nav.invitations') }}
       />
     </Profile.Navigator>
   );

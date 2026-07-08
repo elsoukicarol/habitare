@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { ScrollView, Switch, View } from 'react-native';
+import { ScrollView, Switch } from 'react-native';
 
 import { isApiError } from '@/api/errors';
-import { Banner, Button, Screen, Text } from '@/components/ui';
+import { Banner, Button, ListGroup, ListRow, Screen } from '@/components/ui';
 import { useUpdateMe } from '@/features/auth/api';
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { t } from '@/lib/i18n';
-import { radius, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 const DEFAULT_PREFS = {
   pushEnabled: true,
@@ -26,51 +26,61 @@ export function NotificationsSettingsScreen() {
 
   const save = () => updateMe.mutate({ notificationPrefs: prefs });
 
+  const prefSwitch = (
+    value: boolean,
+    onValueChange: (v: boolean) => void,
+    label: string,
+    disabled?: boolean,
+  ) => (
+    <Switch
+      value={value}
+      onValueChange={onValueChange}
+      disabled={disabled}
+      accessibilityLabel={label}
+      trackColor={{ false: colors.hairline, true: colors.accent }}
+    />
+  );
+
   return (
     <Screen>
-      <ScrollView contentContainerStyle={{ gap: 18, paddingVertical: 12 }}>
-        <View style={{ gap: 6 }}>
-          <Text variant="display/section">{t('profile.notifications')}</Text>
-          <Text variant="ui/tiny" style={{ color: colors.sub }}>
-            {t('profile.notificationsSubtitle')}
-          </Text>
-        </View>
-
+      <ScrollView
+        contentContainerStyle={{ gap: 20, paddingVertical: 12 }}
+        contentInsetAdjustmentBehavior="automatic"
+      >
         {updateMe.isError && isApiError(updateMe.error) ? (
           <Banner tone="danger" message={updateMe.error.message} />
         ) : null}
 
-        <View
-          style={{
-            borderWidth: 1,
-            borderColor: colors.hairline,
-            borderRadius: radius.lg,
-            backgroundColor: colors.surfaceAlt,
-          }}
-        >
-          <PrefRow
-            label={t('profile.pushEnabled')}
-            description={t('profile.pushEnabledHint')}
-            value={prefs.pushEnabled}
-            onValueChange={(v) => setPrefs({ ...prefs, pushEnabled: v })}
+        <ListGroup>
+          <ListRow
+            title={t('profile.pushEnabled')}
+            subtitle={t('profile.pushEnabledHint')}
+            trailing={prefSwitch(
+              prefs.pushEnabled,
+              (v) => setPrefs({ ...prefs, pushEnabled: v }),
+              t('profile.pushEnabled'),
+            )}
           />
-          <Divider />
-          <PrefRow
-            label={t('profile.urgentOnly')}
-            description={t('profile.urgentOnlyHint')}
-            value={prefs.urgentOnly}
-            onValueChange={(v) => setPrefs({ ...prefs, urgentOnly: v })}
-            disabled={!prefs.pushEnabled}
+          <ListRow
+            title={t('profile.urgentOnly')}
+            subtitle={t('profile.urgentOnlyHint')}
+            trailing={prefSwitch(
+              prefs.urgentOnly,
+              (v) => setPrefs({ ...prefs, urgentOnly: v }),
+              t('profile.urgentOnly'),
+              !prefs.pushEnabled,
+            )}
           />
-          <Divider />
-          <PrefRow
-            label={t('profile.emailEnabled')}
-            description={t('profile.emailEnabledHint')}
-            value={prefs.emailEnabled}
-            onValueChange={(v) => setPrefs({ ...prefs, emailEnabled: v })}
-            isLast
+          <ListRow
+            title={t('profile.emailEnabled')}
+            subtitle={t('profile.emailEnabledHint')}
+            trailing={prefSwitch(
+              prefs.emailEnabled,
+              (v) => setPrefs({ ...prefs, emailEnabled: v }),
+              t('profile.emailEnabled'),
+            )}
           />
-        </View>
+        </ListGroup>
 
         <Button
           label={t('common.save')}
@@ -83,58 +93,4 @@ export function NotificationsSettingsScreen() {
       </ScrollView>
     </Screen>
   );
-}
-
-function PrefRow({
-  label,
-  description,
-  value,
-  onValueChange,
-  disabled,
-  isLast,
-}: {
-  label: string;
-  description?: string;
-  value: boolean;
-  onValueChange: (v: boolean) => void;
-  disabled?: boolean;
-  isLast?: boolean;
-}) {
-  const { colors } = useTheme();
-  return (
-    <View
-      style={{
-        paddingHorizontal: 14,
-        paddingVertical: 14,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        opacity: disabled ? 0.5 : 1,
-      }}
-    >
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="ui/label" style={{ color: colors.ink }}>
-          {label}
-        </Text>
-        {description ? (
-          <Text variant="ui/tiny" style={{ color: colors.sub }}>
-            {description}
-          </Text>
-        ) : null}
-      </View>
-      <Switch
-        value={value}
-        onValueChange={onValueChange}
-        disabled={disabled}
-        accessibilityLabel={label}
-        trackColor={{ false: colors.hairline, true: colors.accent }}
-      />
-      {isLast ? null : null}
-    </View>
-  );
-}
-
-function Divider() {
-  const { colors } = useTheme();
-  return <View style={{ height: 1, backgroundColor: colors.lineSoft }} />;
 }
