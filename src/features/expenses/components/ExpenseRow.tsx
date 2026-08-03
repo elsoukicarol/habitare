@@ -1,9 +1,10 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Pressable, View } from 'react-native';
 
-import { Card, Pill, Text } from '@/components/ui';
+import { CategoryBadge, Text } from '@/components/ui';
 import { formatDate } from '@/lib/date';
 import { formatCurrency } from '@/lib/format';
-import { t } from '@/lib/i18n';
+import { MIN_TAP_TARGET, useTheme } from '@/theme';
 
 import type { ExpenseListItem } from '../types';
 
@@ -16,24 +17,38 @@ export function ExpenseRow({
   onPress?: () => void;
   locale?: 'es' | 'en';
 }) {
+  const { colors } = useTheme();
+
   const body = (
-    <Card style={{ gap: 8 }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
-      >
-        <Text variant="mono/label">{formatDate(expense.date, 'PP', locale)}</Text>
-        <Text variant="display/stat-small">{formatCurrency(expense.amount, locale)}</Text>
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingHorizontal: 15,
+        paddingVertical: 12,
+        minHeight: MIN_TAP_TARGET,
+      }}
+    >
+      <CategoryBadge category={expense.category} size={38} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text variant="ui/label-strong" numberOfLines={1}>
+          {expense.description}
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 3 }}>
+          <Text variant="mono/label">{formatDate(expense.date, 'PP', locale)}</Text>
+          {expense.building ? (
+            <Text variant="ui/tiny" numberOfLines={1} style={{ flexShrink: 1 }}>
+              {expense.building.name}
+            </Text>
+          ) : null}
+        </View>
       </View>
-      <Text variant="body/default">{expense.description}</Text>
-      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-        <Pill label={t(`requests.category.${expense.category}`)} />
-        {expense.building ? <Text variant="ui/caption">{expense.building.name}</Text> : null}
-      </View>
-    </Card>
+      <Text variant="mono/data" style={{ color: colors.danger, fontSize: 14, lineHeight: 18 }}>
+        -{formatCurrency(expense.amount, locale)}
+      </Text>
+      {onPress ? <Ionicons name="chevron-forward" size={18} color={colors.faint} /> : null}
+    </View>
   );
 
   if (!onPress) return body;
@@ -42,7 +57,7 @@ export function ExpenseRow({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={expense.description}
-      style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+      style={({ pressed }) => (pressed ? { opacity: 0.6 } : null)}
     >
       {body}
     </Pressable>

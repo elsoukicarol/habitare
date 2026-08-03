@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
@@ -9,9 +10,9 @@ import { z } from 'zod';
 
 import { flattenPages } from '@/api/envelope';
 import { isApiError } from '@/api/errors';
-import { Banner, Button, Input, Screen, Text } from '@/components/ui';
+import { Banner, Button, DropdownField, Input, PickerSheet, Screen, Text } from '@/components/ui';
 import { useBuildingList } from '@/features/buildings/api';
-import { CATEGORIES } from '@/features/requests/types';
+import { CATEGORIES, type Category } from '@/features/requests/types';
 import { t } from '@/lib/i18n';
 import { radius, useTheme } from '@/theme';
 
@@ -43,8 +44,15 @@ export function CreateExpenseScreen() {
   const [pickerOpen, setPickerOpen] = useState(Platform.OS === 'ios');
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [receiptError, setReceiptError] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<null | 'building' | 'category'>(null);
 
-  const { control, handleSubmit, watch, setValue } = useForm<FormInput>({
+  const {
+    control,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<FormInput>({
     resolver: zodResolver(schema),
     defaultValues: { buildingId: '', description: '', amount: '', category: 'PLUMBING' },
     mode: 'onBlur',
@@ -53,6 +61,7 @@ export function CreateExpenseScreen() {
   const buildingList = flattenPages(buildings.data?.pages);
   const buildingId = watch('buildingId');
   const category = watch('category');
+  const selectedBuilding = buildingList.find((b) => b.id === buildingId);
 
   const pickReceipt = async () => {
     setReceiptError(null);
@@ -95,50 +104,29 @@ export function CreateExpenseScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <ScrollView contentContainerStyle={{ gap: 20, paddingBottom: 40 }}>
-          <Text variant="display/screen-title">{t('expenses.new')}</Text>
-
+        <ScrollView
+          contentContainerStyle={{ gap: 24, paddingBottom: 40 }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentInsetAdjustmentBehavior="automatic"
+        >
           {create.isError && isApiError(create.error) ? (
             <Banner tone="danger" message={create.error.message} />
           ) : null}
 
-          <View style={{ gap: 8 }}>
-            <Text variant="ui/label-strong">{t('expenses.buildingLabel')}</Text>
-            {buildings.isLoading ? (
-              <Text variant="body/small">{t('common.loading')}</Text>
-            ) : (
-              <View style={{ gap: 8 }}>
-                {buildingList.map((b) => (
-                  <Pressable
-                    key={b.id}
-                    onPress={() => setValue('buildingId', b.id, { shouldValidate: true })}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: buildingId === b.id }}
-                    style={{
-                      minHeight: 48,
-                      padding: 12,
-                      borderRadius: radius.lg,
-                      borderWidth: 1,
-                      borderColor: buildingId === b.id ? colors.ink : colors.hairline,
-                      backgroundColor: buildingId === b.id ? colors.ink : colors.surface,
-                    }}
-                  >
-                    <Text
-                      variant="ui/label-strong"
-                      style={{ color: buildingId === b.id ? colors.surface : colors.ink }}
-                    >
-                      {b.name}
-                    </Text>
-                    <Text
-                      variant="body/small"
-                      style={{ color: buildingId === b.id ? colors.surface : colors.sub }}
-                    >
-                      {b.address}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            )}
+          <View style={{ gap: 6 }}>
+            <DropdownField
+              label={t('expenses.buildingLabel')}
+              value={selectedBuilding?.name ?? ''}
+              placeholder={t('expenses.selectBuilding')}
+              disabled={buildings.isLoading || create.isPending}
+              onPress={() => setSheet('building')}
+            />
+            {errors.buildingId ? (
+              <Text variant="ui/caption" style={{ color: colors.danger }}>
+                {t(errors.buildingId.message ?? '')}
+              </Text>
+            ) : null}
           </View>
 
           <Controller
@@ -172,55 +160,23 @@ export function CreateExpenseScreen() {
             )}
           />
 
-          <View style={{ gap: 8 }}>
-            <Text variant="ui/label-strong">{t('requests.categoryLabel')}</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {CATEGORIES.map((c) => (
-                <Pressable
-                  key={c}
-                  onPress={() => setValue('category', c, { shouldValidate: true })}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: category === c }}
-                  style={{
-                    paddingVertical: 10,
-                    paddingHorizontal: 14,
-                    borderRadius: radius.lg,
-                    borderWidth: 1,
-                    borderColor: category === c ? colors.ink : colors.hairline,
-                    backgroundColor: category === c ? colors.ink : colors.surface,
-                    minHeight: 44,
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Text
-                    variant="ui/label-strong"
-                    style={{ color: category === c ? colors.surface : colors.ink }}
-                  >
-                    {t(`requests.category.${c}`)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
+          <DropdownField
+            label={t('requests.categoryLabel')}
+            value={t(`requests.category.${category}`)}
+            disabled={create.isPending}
+            onPress={() => setSheet('category')}
+          />
 
           <View style={{ gap: 8 }}>
-            <Text variant="ui/label-strong">{t('expenses.dateLabel')}</Text>
-            {Platform.OS === 'android' && !pickerOpen ? (
-              <Pressable
+            <Text variant="eyebrow" style={{ color: colors.sub }}>
+              {t('expenses.dateLabel')}
+            </Text>
+            {Platform.OS === 'android' ? (
+              <DropdownField
+                value={date.toLocaleDateString()}
+                disabled={create.isPending}
                 onPress={() => setPickerOpen(true)}
-                accessibilityRole="button"
-                accessibilityLabel={t('expenses.dateLabel')}
-                style={{
-                  minHeight: 48,
-                  borderWidth: 1,
-                  borderColor: colors.hairline,
-                  borderRadius: radius.lg,
-                  paddingHorizontal: 14,
-                  justifyContent: 'center',
-                }}
-              >
-                <Text variant="body/default">{date.toLocaleDateString()}</Text>
-              </Pressable>
+              />
             ) : null}
             {pickerOpen ? (
               <DateTimePicker
@@ -236,23 +192,36 @@ export function CreateExpenseScreen() {
           </View>
 
           <View style={{ gap: 8 }}>
-            <Text variant="ui/label-strong">{t('expenses.receiptOptional')}</Text>
+            <Text variant="eyebrow" style={{ color: colors.sub }}>
+              {t('expenses.receiptOptional')}
+            </Text>
             <Pressable
               onPress={pickReceipt}
               accessibilityRole="button"
               accessibilityLabel={t('expenses.attachReceipt')}
               style={{
-                borderRadius: radius.lg,
+                borderRadius: radius.input,
                 borderWidth: 1,
                 borderStyle: 'dashed',
                 borderColor: colors.hairline,
-                padding: 16,
+                backgroundColor: colors.surfaceAlt,
+                paddingVertical: 18,
+                paddingHorizontal: 16,
+                flexDirection: 'row',
                 alignItems: 'center',
-                minHeight: 56,
                 justifyContent: 'center',
+                gap: 8,
+                minHeight: 56,
               }}
             >
-              <Text variant="ui/label">{receipt ? receipt.name : t('expenses.attachReceipt')}</Text>
+              <Ionicons
+                name={receipt ? 'document-attach' : 'add-circle-outline'}
+                size={18}
+                color={receipt ? colors.accent : colors.sub}
+              />
+              <Text variant="ui/label" numberOfLines={1}>
+                {receipt ? receipt.name : t('expenses.attachReceipt')}
+              </Text>
             </Pressable>
             {receiptError ? (
               <Text variant="ui/caption" style={{ color: colors.danger }}>
@@ -269,6 +238,30 @@ export function CreateExpenseScreen() {
           />
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <PickerSheet
+        visible={sheet === 'building'}
+        title={t('expenses.buildingLabel')}
+        options={buildingList.map((b) => ({ value: b.id, label: b.name, sublabel: b.address }))}
+        selectedValue={buildingId || undefined}
+        onSelect={(value) => {
+          setValue('buildingId', value, { shouldValidate: true });
+          setSheet(null);
+        }}
+        onCancel={() => setSheet(null)}
+      />
+
+      <PickerSheet<Category>
+        visible={sheet === 'category'}
+        title={t('requests.categoryLabel')}
+        options={CATEGORIES.map((c) => ({ value: c, label: t(`requests.category.${c}`) }))}
+        selectedValue={category}
+        onSelect={(value) => {
+          setValue('category', value, { shouldValidate: true });
+          setSheet(null);
+        }}
+        onCancel={() => setSheet(null)}
+      />
     </Screen>
   );
 }

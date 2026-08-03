@@ -2,20 +2,30 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { flattenPages } from '@/api/envelope';
-import { AccentItalic, EmptyState, ErrorState, PickerSheet, Screen, Text } from '@/components/ui';
-import { useAuthStore } from '@/features/auth/store';
+import {
+  AccentItalic,
+  Card,
+  CategoryBadge,
+  Chip,
+  EmptyState,
+  ErrorState,
+  ListRow,
+  PickerSheet,
+  Screen,
+  Text,
+} from '@/components/ui';
 import { useBuildingList } from '@/features/buildings/api';
 import { t } from '@/lib/i18n';
 import type { MaintainerRequestsStackParamList } from '@/navigation/types';
 import { radius, useTheme } from '@/theme';
 
 import { useRequestList } from '../api';
-import { RequestCard } from '../components/RequestCard';
 import { RequestCardSkeletonList } from '../components/RequestCardSkeleton';
-import type { RequestStatus } from '../types';
+import { StatusPill } from '../components/StatusPill';
+import type { RequestListItem, RequestStatus } from '../types';
 
 type Nav = NativeStackNavigationProp<MaintainerRequestsStackParamList, 'MaintainerRequestsList'>;
 
@@ -25,8 +35,6 @@ const STATUS_FILTERS: StatusFilter[] = ['ALL', 'OPEN', 'IN_PROGRESS', 'RESOLVED'
 export function MaintainerRequestsScreen() {
   const navigation = useNavigation<Nav>();
   const { colors } = useTheme();
-  const user = useAuthStore((s) => s.user);
-  const locale = user?.language ?? 'en';
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
   const [buildingId, setBuildingId] = useState<string | null>(null);
@@ -56,86 +64,113 @@ export function MaintainerRequestsScreen() {
     [buildingList],
   );
 
+  const subtitleFor = (r: RequestListItem) =>
+    r.building?.name ? `${r.referenceId} · ${r.building.name}` : r.referenceId;
+
   return (
     <Screen edges={['top']} padding={0}>
-      <TopBar
-        title={t('requests.title')}
-        onFilter={() => setSheetOpen(true)}
-        filterActive={buildingId !== null}
-      />
-
-      <View style={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8, gap: 8 }}>
-        <Text variant="eyebrow">
-          {selectedBuilding
-            ? t('requests.heroEyebrowBuilding', { building: selectedBuilding.name.toUpperCase() })
-            : t('requests.heroEyebrow', { count: buildingCount })}
-        </Text>
-        <Text variant="display/section">
-          <AccentItalic>{pad(openCount)}</AccentItalic>
-          {t('requests.heroCounts', { inProgress: pad(inProgressCount) })}
-        </Text>
+      <View style={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12, gap: 8 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: 12,
+          }}
+        >
+          <View style={{ flex: 1, gap: 8 }}>
+            <Text variant="eyebrow">
+              {selectedBuilding
+                ? t('requests.heroEyebrowBuilding', {
+                    building: selectedBuilding.name.toUpperCase(),
+                  })
+                : t('requests.heroEyebrow', { count: buildingCount })}
+            </Text>
+            <Text variant="display/section">
+              <AccentItalic>{pad(openCount)}</AccentItalic>
+              {t('requests.heroCounts', { inProgress: pad(inProgressCount) })}
+            </Text>
+          </View>
+          <FilterButton onPress={() => setSheetOpen(true)} filterActive={buildingId !== null} />
+        </View>
       </View>
 
       <View
         style={{
           flexDirection: 'row',
-          gap: 6,
+          gap: 8,
           paddingHorizontal: 20,
-          paddingTop: 10,
-          paddingBottom: 14,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.hairline,
+          paddingTop: 8,
+          paddingBottom: 16,
         }}
       >
-        {STATUS_FILTERS.map((s) => {
-          const selected = statusFilter === s;
-          const label = s === 'ALL' ? t('requests.filterAll') : t(`requests.status.${s}`);
-          const countNumber = s === 'ALL' ? allCount : undefined;
-          return (
-            <FilterChip
-              key={s}
-              label={label}
-              count={countNumber}
-              selected={selected}
-              onPress={() => setStatusFilter(s)}
-            />
-          );
-        })}
+        {STATUS_FILTERS.map((s) => (
+          <Chip
+            key={s}
+            label={s === 'ALL' ? t('requests.filterAll') : t(`requests.status.${s}`)}
+            count={s === 'ALL' ? allCount : undefined}
+            selected={statusFilter === s}
+            onPress={() => setStatusFilter(s)}
+          />
+        ))}
       </View>
 
       {list.isLoading ? (
-        <View style={{ paddingHorizontal: 20 }}>
+        <Card padded={false} style={{ marginHorizontal: 20, paddingHorizontal: 15 }}>
           <RequestCardSkeletonList />
-        </View>
+        </Card>
       ) : list.isError ? (
         <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState title={t('requests.emptyMaintainer')} />
       ) : (
-        <FlatList
-          data={items}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}
-          onEndReached={() => list.hasNextPage && list.fetchNextPage()}
-          onEndReachedThreshold={0.3}
-          onRefresh={() => list.refetch()}
-          refreshing={list.isRefetching && !list.isFetchingNextPage}
-          renderItem={({ item, index }) => (
-            <RequestCard
-              request={item}
-              locale={locale}
-              showBottomBorder={index < items.length - 1}
-              onPress={() => navigation.navigate('MaintainerRequestDetail', { id: item.id })}
-            />
-          )}
-          ListFooterComponent={
-            list.isFetchingNextPage ? (
-              <View style={{ paddingVertical: 16, alignItems: 'center' }}>
-                <ActivityIndicator color={colors.sub} />
-              </View>
-            ) : null
-          }
-        />
+        <View
+          style={{
+            flex: 1,
+            marginHorizontal: 20,
+            marginBottom: 12,
+            backgroundColor: colors.surface,
+            borderRadius: radius.card,
+            borderWidth: StyleSheet.hairlineWidth,
+            borderColor: colors.hairline,
+            overflow: 'hidden',
+          }}
+        >
+          <FlatList
+            data={items}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={{ paddingBottom: 8 }}
+            onEndReached={() => list.hasNextPage && list.fetchNextPage()}
+            onEndReachedThreshold={0.3}
+            onRefresh={() => list.refetch()}
+            refreshing={list.isRefetching && !list.isFetchingNextPage}
+            ItemSeparatorComponent={() => (
+              <View
+                style={{
+                  height: StyleSheet.hairlineWidth,
+                  marginLeft: 15,
+                  backgroundColor: colors.hairline,
+                }}
+              />
+            )}
+            renderItem={({ item }) => (
+              <ListRow
+                leading={<CategoryBadge category={item.category} size={38} />}
+                title={item.title}
+                subtitle={subtitleFor(item)}
+                trailing={<StatusPill status={item.status} />}
+                onPress={() => navigation.navigate('MaintainerRequestDetail', { id: item.id })}
+              />
+            )}
+            ListFooterComponent={
+              list.isFetchingNextPage ? (
+                <View style={{ paddingVertical: 16, alignItems: 'center' }}>
+                  <ActivityIndicator color={colors.sub} />
+                </View>
+              ) : null
+            }
+          />
+        </View>
       )}
 
       <PickerSheet
@@ -157,91 +192,29 @@ function pad(n: number): string {
   return n.toString().padStart(2, '0');
 }
 
-function FilterChip({
-  label,
-  count,
-  selected,
-  onPress,
-}: {
-  label: string;
-  count?: number;
-  selected: boolean;
-  onPress: () => void;
-}) {
+function FilterButton({ onPress, filterActive }: { onPress: () => void; filterActive: boolean }) {
   const { colors } = useTheme();
-  const bg = selected ? colors.ink : colors.surface;
-  const border = selected ? colors.ink : colors.hairline;
-  const fg = selected ? colors.surface : colors.sub;
-
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityState={{ selected }}
-      hitSlop={4}
-      style={({ pressed }) => ({
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        backgroundColor: bg,
-        borderWidth: 1,
-        borderColor: border,
-        borderRadius: radius.pill,
-        opacity: pressed ? 0.85 : 1,
-      })}
-    >
-      <Text variant="ui/chip" style={{ color: fg, fontSize: 11 }}>
-        {label}
-        {count !== undefined ? ` · ${count}` : ''}
-      </Text>
-    </Pressable>
-  );
-}
-
-function TopBar({
-  title,
-  onFilter,
-  filterActive,
-}: {
-  title: string;
-  onFilter: () => void;
-  filterActive: boolean;
-}) {
-  const { colors } = useTheme();
-  return (
-    <View
+      accessibilityLabel={t('requests.filter')}
+      hitSlop={8}
       style={{
-        paddingHorizontal: 20,
-        paddingTop: 12,
-        paddingBottom: 16,
-        flexDirection: 'row',
+        width: 40,
+        height: 40,
         alignItems: 'center',
-        justifyContent: 'space-between',
-        borderBottomWidth: 1,
-        borderBottomColor: colors.hairline,
+        justifyContent: 'center',
+        backgroundColor: filterActive ? colors.accent : colors.surfaceAlt,
+        borderRadius: radius.pill,
       }}
     >
-      <Text variant="title/app">{title}</Text>
-      <Pressable
-        onPress={onFilter}
-        accessibilityRole="button"
-        accessibilityLabel={t('requests.filter')}
-        hitSlop={8}
-        style={{
-          width: 34,
-          height: 34,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: filterActive ? colors.ink : colors.surfaceAlt,
-          borderRadius: radius.pill,
-        }}
-      >
-        <Ionicons
-          name="options-outline"
-          size={16}
-          color={filterActive ? colors.surface : colors.ink}
-        />
-      </Pressable>
-    </View>
+      <Ionicons
+        name="options-outline"
+        size={18}
+        color={filterActive ? colors.surface : colors.ink}
+      />
+    </Pressable>
   );
 }
 

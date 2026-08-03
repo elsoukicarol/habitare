@@ -89,52 +89,10 @@ export type MaintainerTabParamList = {
   MaintainerProfile: NavigatorScreenParams<MaintainerProfileStackParamList>;
 };
 
-// ---- Landlord stacks ----
-
-export type LandlordDashboardStackParamList = {
-  LandlordDashboardIndex: undefined;
-  LandlordBuildingDetail: { id: string };
-};
-
-export type LandlordBuildingsStackParamList = {
-  LandlordBuildingsList: undefined;
-  LandlordBuildingDetail: { id: string };
-};
-
-export type LandlordExpensesStackParamList = {
-  LandlordExpensesList: undefined;
-  LandlordExpenseDetail: { id: string };
-};
-
-export type LandlordInvitationsStackParamList = {
-  LandlordInvitationsList: undefined;
-  LandlordNewInvitation: undefined;
-};
-
-export type LandlordNotificationsStackParamList = {
-  LandlordNotificationsList: undefined;
-};
-
-export type LandlordProfileStackParamList = {
-  LandlordProfileIndex: undefined;
-  ProfilePersonalDetails: undefined;
-  ProfileNotifications: undefined;
-};
-
-export type LandlordTabParamList = {
-  LandlordDashboard: NavigatorScreenParams<LandlordDashboardStackParamList>;
-  LandlordBuildings: NavigatorScreenParams<LandlordBuildingsStackParamList>;
-  LandlordExpenses: NavigatorScreenParams<LandlordExpensesStackParamList>;
-  LandlordInvitations: NavigatorScreenParams<LandlordInvitationsStackParamList>;
-  LandlordNotifications: NavigatorScreenParams<LandlordNotificationsStackParamList>;
-  LandlordProfile: NavigatorScreenParams<LandlordProfileStackParamList>;
-};
-
 export type RootStackParamList = {
   Unauthed: NavigatorScreenParams<UnauthedStackParamList>;
   TenantRoot: NavigatorScreenParams<TenantTabParamList>;
   MaintainerRoot: NavigatorScreenParams<MaintainerTabParamList>;
-  LandlordRoot: NavigatorScreenParams<LandlordTabParamList>;
 };
 
 declare global {

@@ -4,23 +4,15 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { isApiError } from '@/api/errors';
-import { Screen, Text } from '@/components/ui';
+import { Button, Input, Screen, Text } from '@/components/ui';
 import { LockoutBanner } from '@/features/auth/components/LockoutBanner';
 import { registerPushToken } from '@/features/devices/api';
 import { t } from '@/lib/i18n';
 import type { UnauthedStackParamList } from '@/navigation/types';
-import { radius, typography, useTheme, type ThemeColors } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import { useLogin } from '../api';
 import { type LoginInput, loginSchema } from '../schemas';
@@ -79,19 +71,19 @@ export function SignInScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Header: accent home tile + title + warm subtitle. */}
-          <View style={{ gap: 14, marginBottom: 28 }}>
+          {/* Header: accent brand tile + Clash title + warm subtitle. */}
+          <View style={{ gap: 14, marginBottom: 32 }}>
             <View
               style={{
-                width: 44,
-                height: 44,
-                borderRadius: radius.md,
+                width: 48,
+                height: 48,
+                borderRadius: radius.lg,
                 backgroundColor: colors.accent,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <Ionicons name="home" size={22} color={colors.surface} />
+              <Ionicons name="home" size={24} color={colors.surface} />
             </View>
             <Text variant="display/hero" style={{ color: colors.ink }}>
               {t('auth.signIn')}
@@ -107,14 +99,13 @@ export function SignInScreen() {
             </View>
           ) : null}
 
-          <View style={{ gap: 14 }}>
+          <View style={{ gap: 18 }}>
             <Controller
               control={control}
               name="email"
               render={({ field, fieldState }) => (
-                <FieldRow
-                  colors={colors}
-                  icon="mail-outline"
+                <Input
+                  label={t('auth.email')}
                   placeholder={t('auth.emailPlaceholder')}
                   value={field.value}
                   onChangeText={field.onChange}
@@ -136,9 +127,8 @@ export function SignInScreen() {
               control={control}
               name="password"
               render={({ field, fieldState }) => (
-                <FieldRow
-                  colors={colors}
-                  icon="lock-closed-outline"
+                <Input
+                  label={t('auth.password')}
                   placeholder={t('auth.passwordPlaceholder')}
                   value={field.value}
                   onChangeText={field.onChange}
@@ -153,6 +143,7 @@ export function SignInScreen() {
                   onSubmitEditing={onSubmit}
                   rightAction={{
                     icon: passwordVisible ? 'eye-outline' : 'eye-off-outline',
+                    label: passwordVisible ? t('common.hide') : t('common.show'),
                     onPress: () => setPasswordVisible((v) => !v),
                     accessibilityLabel: passwordVisible ? t('common.hide') : t('common.show'),
                   }}
@@ -215,34 +206,19 @@ export function SignInScreen() {
               </Text>
             ) : null}
 
-            <Pressable
+            <Button
+              variant="accent"
+              label={t('auth.signIn')}
               onPress={onSubmit}
+              loading={login.isPending}
               disabled={submitDisabled}
-              accessibilityRole="button"
+              fullWidth
+              style={{ marginTop: 4 }}
               accessibilityLabel={t('auth.signIn')}
-              accessibilityState={{ disabled: submitDisabled, busy: login.isPending }}
-              // Static style so the accent fill always paints under NativeWind.
-              style={{
-                marginTop: 6,
-                minHeight: 54,
-                borderRadius: radius.button,
-                backgroundColor: colors.accent,
-                alignItems: 'center',
-                justifyContent: 'center',
-                opacity: submitDisabled ? 0.5 : 1,
-              }}
-            >
-              {login.isPending ? (
-                <ActivityIndicator color={colors.surface} />
-              ) : (
-                <Text variant="ui/button" style={{ color: colors.surface }}>
-                  {t('auth.signIn')}
-                </Text>
-              )}
-            </Pressable>
+            />
           </View>
 
-          {/* Anchored footer: invitation link back to the welcome/invite flow. */}
+          {/* Anchored footer: back to the branded welcome / invite flow. */}
           <View style={{ flex: 1 }} />
           <View
             style={{
@@ -274,74 +250,5 @@ export function SignInScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>
-  );
-}
-
-type FieldRowProps = React.ComponentProps<typeof TextInput> & {
-  colors: ThemeColors;
-  icon: keyof typeof Ionicons.glyphMap;
-  error?: string;
-  rightAction?: {
-    icon: keyof typeof Ionicons.glyphMap;
-    onPress: () => void;
-    accessibilityLabel: string;
-  };
-};
-
-/**
- * A single form field rendered as a rounded surface card with a leading icon —
- * theme-aware via the `colors` passed down from the screen.
- */
-function FieldRow({ colors, icon, error, rightAction, ...input }: FieldRowProps) {
-  const [focused, setFocused] = useState(false);
-  const borderColor = error ? colors.danger : focused ? colors.accent : colors.hairline;
-
-  return (
-    <View style={{ gap: 6 }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-          backgroundColor: colors.surface,
-          borderWidth: 1,
-          borderColor,
-          borderRadius: radius.input,
-          paddingHorizontal: 14,
-          minHeight: 54,
-        }}
-      >
-        <Ionicons name={icon} size={18} color={colors.sub} />
-        <TextInput
-          {...input}
-          onFocus={(e) => {
-            setFocused(true);
-            input.onFocus?.(e);
-          }}
-          onBlur={(e) => {
-            setFocused(false);
-            input.onBlur?.(e);
-          }}
-          placeholderTextColor={colors.faint}
-          style={[typography['body/default'], { flex: 1, color: colors.ink, paddingVertical: 14 }]}
-        />
-        {rightAction ? (
-          <Pressable
-            onPress={rightAction.onPress}
-            accessibilityRole="button"
-            accessibilityLabel={rightAction.accessibilityLabel}
-            hitSlop={8}
-            style={{ minHeight: 44, justifyContent: 'center' }}
-          >
-            <Ionicons name={rightAction.icon} size={18} color={colors.sub} />
-          </Pressable>
-        ) : null}
-      </View>
-      {error ? (
-        <Text variant="ui/caption" style={{ color: colors.danger }}>
-          {error}
-        </Text>
-      ) : null}
-    </View>
   );
 }

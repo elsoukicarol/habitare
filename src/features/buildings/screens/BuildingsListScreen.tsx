@@ -1,36 +1,29 @@
-import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 
 import { flattenPages } from '@/api/envelope';
-import { EmptyState, ErrorState, Screen, Text } from '@/components/ui';
-import { selectRole, useAuthStore } from '@/features/auth/store';
+import { EmptyState, ErrorState, Screen } from '@/components/ui';
 import { t } from '@/lib/i18n';
+import type { MaintainerBuildingsStackParamList } from '@/navigation/types';
 import { useTheme } from '@/theme';
 
 import { useBuildingList } from '../api';
 import { BuildingCard } from '../components/BuildingCard';
 
+type Nav = NativeStackNavigationProp<MaintainerBuildingsStackParamList, 'MaintainerBuildingsList'>;
+
 export function BuildingsListScreen() {
-  const navigation = useNavigation<NavigationProp<ParamListBase>>();
+  const navigation = useNavigation<Nav>();
   const { colors } = useTheme();
-  const role = useAuthStore(selectRole);
   const list = useBuildingList();
   const items = flattenPages(list.data?.pages);
 
-  const navigateToDetail = (id: string) => {
-    const name = role === 'landlord' ? 'LandlordBuildingDetail' : 'MaintainerBuildingDetail';
-    navigation.navigate(name, { id });
-  };
-
   return (
     <Screen>
-      <Text variant="display/screen-title" style={{ marginBottom: 16 }}>
-        {t('buildings.title')}
-      </Text>
-
       {list.isLoading ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color={colors.ink} />
+          <ActivityIndicator color={colors.accent} />
         </View>
       ) : list.isError ? (
         <ErrorState error={list.error} onRetry={() => list.refetch()} />
@@ -46,7 +39,10 @@ export function BuildingsListScreen() {
           onEndReached={() => list.hasNextPage && list.fetchNextPage()}
           onEndReachedThreshold={0.3}
           renderItem={({ item }) => (
-            <BuildingCard building={item} onPress={() => navigateToDetail(item.id)} />
+            <BuildingCard
+              building={item}
+              onPress={() => navigation.navigate('MaintainerBuildingDetail', { id: item.id })}
+            />
           )}
         />
       )}

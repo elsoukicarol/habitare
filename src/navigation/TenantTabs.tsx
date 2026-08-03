@@ -41,7 +41,7 @@ function HomeStackScreen() {
       <HomeStack.Screen
         name="TenantRequestDetail"
         component={RequestDetailScreen}
-        options={{ title: '' }}
+        options={{ title: t('requests.title') }}
       />
       <HomeStack.Screen
         name="TenantNotificationsList"
@@ -58,17 +58,17 @@ function RequestsStackScreen() {
       <RequestsStack.Screen
         name="TenantRequestsList"
         component={MyRequestsScreen}
-        options={{ headerShown: false }}
+        options={{ title: t('nav.requests') }}
       />
       <RequestsStack.Screen
         name="TenantSubmitRequest"
         component={SubmitRequestScreen}
-        options={{ presentation: 'modal', title: '' }}
+        options={{ presentation: 'modal', title: t('requests.new') }}
       />
       <RequestsStack.Screen
         name="TenantRequestDetail"
         component={RequestDetailScreen}
-        options={{ title: '' }}
+        options={{ title: t('requests.title') }}
       />
     </RequestsStack.Navigator>
   );
@@ -80,12 +80,12 @@ function AnnouncementsStackScreen() {
       <AnnouncementsStack.Screen
         name="TenantAnnouncementsList"
         component={AnnouncementsListScreen}
-        options={{ headerShown: false }}
+        options={{ title: t('nav.updates') }}
       />
       <AnnouncementsStack.Screen
         name="TenantAnnouncementDetail"
         component={AnnouncementDetailScreen}
-        options={{ title: '' }}
+        options={{ title: t('announcements.title') }}
       />
     </AnnouncementsStack.Navigator>
   );
@@ -97,17 +97,17 @@ function ProfileStackScreen() {
       <ProfileStack.Screen
         name="TenantProfileIndex"
         component={ProfileScreen}
-        options={{ headerShown: false }}
+        options={{ title: t('nav.profile') }}
       />
       <ProfileStack.Screen
         name="ProfilePersonalDetails"
         component={PersonalDetailsScreen}
-        options={{ title: '' }}
+        options={{ title: t('profile.personalDetails') }}
       />
       <ProfileStack.Screen
         name="ProfileNotifications"
         component={NotificationsSettingsScreen}
-        options={{ title: '' }}
+        options={{ title: t('profile.notifications') }}
       />
     </ProfileStack.Navigator>
   );

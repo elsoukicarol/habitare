@@ -57,12 +57,6 @@ describe('deep link resolver', () => {
     });
   });
 
-  it('does not navigate for landlord (not yet configured)', () => {
-    const { nav, navigate } = makeNav();
-    resolveDeepLink({ requestId: 'req-1' }, nav, 'landlord');
-    expect(navigate).not.toHaveBeenCalled();
-  });
-
   it('extractDeepLink pulls the deepLink field or null', () => {
     const base = {
       id: 'n',

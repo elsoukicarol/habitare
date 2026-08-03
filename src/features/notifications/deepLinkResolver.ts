@@ -23,7 +23,7 @@ export type Navigator =
 export function resolveDeepLink(
   link: DeepLink | null | undefined,
   navigation: Navigator,
-  role: 'tenant' | 'maintainer' | 'landlord',
+  role: 'tenant' | 'maintainer',
 ): void {
   const nav = navigation as NavigationProp<RootStackParamList>;
   if (!link) return;

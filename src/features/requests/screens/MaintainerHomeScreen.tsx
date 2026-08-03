@@ -7,12 +7,15 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { flattenPages } from '@/api/envelope';
 import {
   AccentItalic,
-  Button,
   Card,
+  CategoryBadge,
   EmptyState,
   ErrorState,
   HeroHeader,
+  ListGroup,
+  ListRow,
   Screen,
+  StatTile,
   Text,
 } from '@/components/ui';
 import { useAuthStore } from '@/features/auth/store';
@@ -22,8 +25,8 @@ import type { MaintainerHomeStackParamList, MaintainerTabParamList } from '@/nav
 import { radius, useTheme } from '@/theme';
 
 import { useRequestList } from '../api';
-import { RequestCard } from '../components/RequestCard';
 import { RequestCardSkeleton } from '../components/RequestCardSkeleton';
+import { StatusPill } from '../components/StatusPill';
 
 type Nav = CompositeNavigationProp<
   NativeStackNavigationProp<MaintainerHomeStackParamList, 'MaintainerHomeIndex'>,
@@ -34,7 +37,6 @@ export function MaintainerHomeScreen() {
   const navigation = useNavigation<Nav>();
   const { colors } = useTheme();
   const user = useAuthStore((s) => s.user);
-  const locale = user?.language ?? 'en';
 
   const open = useRequestList({ status: 'OPEN', limit: 5 });
   const inProgress = useRequestList({ status: 'IN_PROGRESS', limit: 1 });
@@ -49,9 +51,20 @@ export function MaintainerHomeScreen() {
   const firstName = user?.name.split(' ')[0] ?? '';
   const openItems = flattenPages(open.data?.pages).slice(0, 5);
 
+  const goRequests = () =>
+    navigation.navigate('MaintainerRequests', { screen: 'MaintainerRequestsList' });
+  const openDetail = (id: string) =>
+    navigation.navigate('MaintainerHome', {
+      screen: 'MaintainerRequestDetail',
+      params: { id },
+    });
+
   return (
     <Screen edges={[]} padding={0}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 40 }}
+        showsVerticalScrollIndicator={false}
+      >
         <HeroHeader
           leading={
             <Text variant="eyebrow" style={{ color: colors.onDarkMuted }}>
@@ -84,7 +97,7 @@ export function MaintainerHomeScreen() {
           <View style={{ gap: 8 }}>
             <Text variant="display/hero" style={{ color: colors.onDark }}>
               {t('home.greetingPrefix')}
-              <AccentItalic>{firstName}</AccentItalic>.
+              <AccentItalic style={{ color: colors.onDark }}>{firstName}</AccentItalic>.
             </Text>
             <Text variant="body/lead" style={{ color: colors.onDarkMuted }}>
               {t('home.maintainerSubtitle', { count: buildingCount })}
@@ -92,11 +105,47 @@ export function MaintainerHomeScreen() {
           </View>
         </HeroHeader>
 
-        <View style={{ paddingHorizontal: 20, gap: 20, marginTop: -12 }}>
-          <View style={{ flexDirection: 'row', gap: 12 }}>
-            <StatCard label={t('home.needsAck')} value={needsAckCount} accent />
-            <StatCard label={t('home.inProgress')} value={inProgressCount} />
-            <StatCard label={t('home.pendingSignOff')} value={pendingSignOffCount} />
+        <View style={{ paddingHorizontal: 20, gap: 24, marginTop: 20 }}>
+          <View style={{ gap: 12 }}>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <View style={{ flex: 1 }}>
+                <StatTile
+                  value={String(needsAckCount)}
+                  label={t('home.needsAck')}
+                  tone="amber"
+                  icon="alert-circle-outline"
+                  onPress={goRequests}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <StatTile
+                  value={String(inProgressCount)}
+                  label={t('home.inProgress')}
+                  tone="blue"
+                  icon="construct-outline"
+                  onPress={goRequests}
+                />
+              </View>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <View style={{ flex: 1 }}>
+                <StatTile
+                  value={String(pendingSignOffCount)}
+                  label={t('home.pendingSignOff')}
+                  tone="green"
+                  icon="checkmark-done"
+                  onPress={goRequests}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <StatTile
+                  value={String(buildingCount)}
+                  label={t('buildings.title')}
+                  tone="teal"
+                  icon="business-outline"
+                />
+              </View>
+            </View>
           </View>
 
           <View style={{ gap: 12 }}>
@@ -108,41 +157,41 @@ export function MaintainerHomeScreen() {
               }}
             >
               <Text variant="eyebrow">{t('home.recentOpen')}</Text>
-              <Button
-                label={t('common.viewAll')}
-                variant="ghost"
-                size="md"
-                onPress={() =>
-                  navigation.navigate('MaintainerRequests', {
-                    screen: 'MaintainerRequestsList',
-                  })
-                }
-              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('common.viewAll')}
+                onPress={goRequests}
+                hitSlop={8}
+              >
+                <Text variant="eyebrow/accent">{t('common.viewAll')}</Text>
+              </Pressable>
             </View>
 
             {open.isLoading ? (
-              <View style={{ gap: 12 }}>
+              <Card padded={false} style={{ paddingHorizontal: 15 }}>
                 <RequestCardSkeleton />
                 <RequestCardSkeleton />
-              </View>
+                <RequestCardSkeleton />
+              </Card>
             ) : open.isError ? (
               <ErrorState compact error={open.error} onRetry={() => open.refetch()} />
             ) : openItems.length === 0 ? (
               <EmptyState title={t('home.allClear')} />
             ) : (
-              openItems.map((r) => (
-                <RequestCard
-                  key={r.id}
-                  request={r}
-                  locale={locale}
-                  onPress={() =>
-                    navigation.navigate('MaintainerHome', {
-                      screen: 'MaintainerRequestDetail',
-                      params: { id: r.id },
-                    })
-                  }
-                />
-              ))
+              <ListGroup>
+                {openItems.map((r) => (
+                  <ListRow
+                    key={r.id}
+                    leading={<CategoryBadge category={r.category} size={38} />}
+                    title={r.title}
+                    subtitle={
+                      r.building?.name ? `${r.referenceId} · ${r.building.name}` : r.referenceId
+                    }
+                    trailing={<StatusPill status={r.status} />}
+                    onPress={() => openDetail(r.id)}
+                  />
+                ))}
+              </ListGroup>
             )}
           </View>
         </View>
@@ -171,7 +220,7 @@ function HeaderIconButton({
         width: 38,
         height: 38,
         borderRadius: radius.pill,
-        backgroundColor: 'rgba(255, 255, 255, 0.12)',
+        backgroundColor: 'rgba(255, 255, 255, 0.16)',
         alignItems: 'center',
         justifyContent: 'center',
         opacity: pressed ? 0.7 : 1,
@@ -179,35 +228,5 @@ function HeaderIconButton({
     >
       <Ionicons name={icon} size={18} color={colors.onDark} />
     </Pressable>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  accent = false,
-}: {
-  label: string;
-  value: number;
-  accent?: boolean;
-}) {
-  const { colors } = useTheme();
-  return (
-    <Card
-      padded
-      style={{
-        flex: 1,
-        gap: 6,
-        backgroundColor: accent ? colors.accentSoft : colors.surface,
-        borderColor: accent ? colors.accentSoft : colors.hairline,
-      }}
-    >
-      <Text variant="mono/label" style={{ color: accent ? colors.accent : colors.sub }}>
-        {label}
-      </Text>
-      <Text variant="display/stat-medium" style={{ color: accent ? colors.accent : colors.ink }}>
-        {value}
-      </Text>
-    </Card>
   );
 }

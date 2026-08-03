@@ -1,24 +1,26 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useMemo } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 
 import { flattenPages } from '@/api/envelope';
-import { Button, Card, EmptyState, ErrorState, Screen, Text } from '@/components/ui';
+import { Button, EmptyState, ErrorState, Screen, Text } from '@/components/ui';
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { formatCurrency } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import type { MaintainerExpensesStackParamList } from '@/navigation/types';
-import { useTheme } from '@/theme';
+import { radius, shadow, useTheme } from '@/theme';
 
 import { useExpenseList, useExpenseSummary } from '../api';
+import { CategoryBreakdown } from '../components/CategoryBreakdown';
 import { ExpenseRow } from '../components/ExpenseRow';
 
 type Nav = NativeStackNavigationProp<MaintainerExpensesStackParamList, 'MaintainerExpensesList'>;
 
 export function ExpensesListScreen() {
   const navigation = useNavigation<Nav>();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const user = useAuthStore(selectUser);
   const locale = user?.language ?? 'en';
 
@@ -31,37 +33,41 @@ export function ExpensesListScreen() {
 
   return (
     <Screen>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 12,
-        }}
-      >
-        <Text variant="display/screen-title">{t('expenses.title')}</Text>
+      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 20 }}>
         <Button
           label={t('expenses.new')}
           size="md"
+          leftIcon={<Ionicons name="add" size={18} color={colors.surface} />}
           onPress={() => navigation.navigate('MaintainerCreateExpense')}
         />
       </View>
 
-      <Card elevated style={{ gap: 6, marginBottom: 16 }}>
-        <Text variant="mono/label">{t('expenses.thisMonth')}</Text>
-        <Text variant="display/stat-medium">
-          {summary.isLoading ? '…' : formatCurrency(summary.data?.totalAmount ?? 0, locale)}
-        </Text>
-        {summary.data?.entryCount !== undefined ? (
-          <Text variant="ui/caption">
-            {t('expenses.entriesCount', { count: summary.data.entryCount })}
+      <View style={{ gap: 8, marginBottom: 20 }}>
+        <Text variant="eyebrow">{t('expenses.thisMonth')}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
+          <Text variant="display/stat-large">
+            {summary.isLoading ? '…' : formatCurrency(summary.data?.totalAmount ?? 0, locale)}
           </Text>
+          {summary.data?.entryCount !== undefined ? (
+            <Text variant="ui/caption">
+              {t('expenses.entriesCount', { count: summary.data.entryCount })}
+            </Text>
+          ) : null}
+        </View>
+        {summary.data ? (
+          <View style={{ marginTop: 6 }}>
+            <CategoryBreakdown summary={summary.data} locale={locale} />
+          </View>
         ) : null}
-      </Card>
+      </View>
+
+      <Text variant="eyebrow" style={{ marginBottom: 10 }}>
+        {t('expenses.title')}
+      </Text>
 
       {list.isLoading ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color={colors.ink} />
+          <ActivityIndicator color={colors.accent} />
         </View>
       ) : list.isError ? (
         <ErrorState error={list.error} onRetry={() => list.refetch()} />
@@ -76,16 +82,39 @@ export function ExpensesListScreen() {
           }
         />
       ) : (
-        <FlatList
-          data={items}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={{ gap: 12, paddingBottom: 40 }}
-          onEndReached={() => list.hasNextPage && list.fetchNextPage()}
-          onEndReachedThreshold={0.3}
-          onRefresh={() => list.refetch()}
-          refreshing={list.isRefetching && !list.isFetchingNextPage}
-          renderItem={({ item }) => <ExpenseRow expense={item} locale={locale} />}
-        />
+        <View
+          style={[
+            {
+              flex: 1,
+              backgroundColor: colors.surface,
+              borderRadius: radius.card,
+              borderWidth: StyleSheet.hairlineWidth,
+              borderColor: colors.hairline,
+              overflow: 'hidden',
+            },
+            !isDark && shadow.card,
+          ]}
+        >
+          <FlatList
+            data={items}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={{ paddingBottom: 8 }}
+            onEndReached={() => list.hasNextPage && list.fetchNextPage()}
+            onEndReachedThreshold={0.3}
+            onRefresh={() => list.refetch()}
+            refreshing={list.isRefetching && !list.isFetchingNextPage}
+            ItemSeparatorComponent={() => (
+              <View
+                style={{
+                  height: StyleSheet.hairlineWidth,
+                  marginLeft: 15,
+                  backgroundColor: colors.hairline,
+                }}
+              />
+            )}
+            renderItem={({ item }) => <ExpenseRow expense={item} locale={locale} />}
+          />
+        </View>
       )}
     </Screen>
   );

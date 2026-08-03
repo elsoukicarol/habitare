@@ -1,18 +1,27 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 
 import { flattenPages } from '@/api/envelope';
-import { Button, Chip, EmptyState, ErrorState, Screen, Text } from '@/components/ui';
+import {
+  Button,
+  Card,
+  CategoryBadge,
+  Chip,
+  EmptyState,
+  ErrorState,
+  ListRow,
+  Screen,
+} from '@/components/ui';
 import { t } from '@/lib/i18n';
 import type { TenantRequestsStackParamList } from '@/navigation/types';
-import { useTheme } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import { useRequestList } from '../api';
-import { RequestCard } from '../components/RequestCard';
 import { RequestCardSkeletonList } from '../components/RequestCardSkeleton';
-import { REQUEST_STATUS, type RequestStatus } from '../types';
+import { StatusPill } from '../components/StatusPill';
+import { REQUEST_STATUS, type RequestListItem, type RequestStatus } from '../types';
 
 type Nav = NativeStackNavigationProp<TenantRequestsStackParamList, 'TenantRequestsList'>;
 
@@ -24,22 +33,21 @@ export function MyRequestsScreen() {
   const list = useRequestList(statusFilter ? { status: statusFilter } : {});
   const items = flattenPages(list.data?.pages);
 
+  const subtitleFor = (r: RequestListItem) =>
+    r.building?.name ? `${r.referenceId} · ${r.building.name}` : r.referenceId;
+
   return (
     <Screen>
-      {/* Single title only — the primary "New request" entry point lives in the
-          floating nav "+". The empty state below keeps a contextual CTA for
-          first-time users. */}
-      <View style={{ marginBottom: 16 }}>
-        <Text variant="display/screen-title">{t('requests.title')}</Text>
-      </View>
-
+      {/* Title comes from the native nav bar. The primary "New request" entry
+          point lives in the floating nav "+"; the empty state keeps a
+          contextual CTA for first-time users. */}
       <FlatList
         data={REQUEST_STATUS}
         horizontal
         showsHorizontalScrollIndicator={false}
         keyExtractor={(s) => s}
         contentContainerStyle={{ gap: 8, paddingVertical: 4, paddingRight: 20 }}
-        style={{ marginHorizontal: -20, paddingHorizontal: 20, marginBottom: 12, flexGrow: 0 }}
+        style={{ marginHorizontal: -20, paddingHorizontal: 20, marginBottom: 16, flexGrow: 0 }}
         ListHeaderComponent={
           <Chip
             label={t('requests.filterAll')}
@@ -57,7 +65,9 @@ export function MyRequestsScreen() {
       />
 
       {list.isLoading ? (
-        <RequestCardSkeletonList />
+        <Card padded={false} style={{ paddingHorizontal: 15 }}>
+          <RequestCardSkeletonList />
+        </Card>
       ) : list.isError ? (
         <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : items.length === 0 ? (
@@ -66,33 +76,57 @@ export function MyRequestsScreen() {
           action={
             <Button
               label={t('requests.new')}
+              variant="accent"
               onPress={() => navigation.navigate('TenantSubmitRequest')}
             />
           }
         />
       ) : (
-        <FlatList
-          data={items}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={{ gap: 12, paddingBottom: 40 }}
-          onEndReached={() => list.hasNextPage && list.fetchNextPage()}
-          onEndReachedThreshold={0.3}
-          onRefresh={() => list.refetch()}
-          refreshing={list.isRefetching && !list.isFetchingNextPage}
-          renderItem={({ item }) => (
-            <RequestCard
-              request={item}
-              onPress={() => navigation.navigate('TenantRequestDetail', { id: item.id })}
-            />
-          )}
-          ListFooterComponent={
-            list.isFetchingNextPage ? (
-              <View style={{ paddingVertical: 16, alignItems: 'center' }}>
-                <ActivityIndicator color={colors.sub} />
-              </View>
-            ) : null
-          }
-        />
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: colors.surface,
+            borderRadius: radius.card,
+            borderWidth: StyleSheet.hairlineWidth,
+            borderColor: colors.hairline,
+            overflow: 'hidden',
+          }}
+        >
+          <FlatList
+            data={items}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={{ paddingBottom: 8 }}
+            onEndReached={() => list.hasNextPage && list.fetchNextPage()}
+            onEndReachedThreshold={0.3}
+            onRefresh={() => list.refetch()}
+            refreshing={list.isRefetching && !list.isFetchingNextPage}
+            ItemSeparatorComponent={() => (
+              <View
+                style={{
+                  height: StyleSheet.hairlineWidth,
+                  marginLeft: 15,
+                  backgroundColor: colors.hairline,
+                }}
+              />
+            )}
+            renderItem={({ item }) => (
+              <ListRow
+                leading={<CategoryBadge category={item.category} size={38} />}
+                title={item.title}
+                subtitle={subtitleFor(item)}
+                trailing={<StatusPill status={item.status} />}
+                onPress={() => navigation.navigate('TenantRequestDetail', { id: item.id })}
+              />
+            )}
+            ListFooterComponent={
+              list.isFetchingNextPage ? (
+                <View style={{ paddingVertical: 16, alignItems: 'center' }}>
+                  <ActivityIndicator color={colors.sub} />
+                </View>
+              ) : null
+            }
+          />
+        </View>
       )}
     </Screen>
   );

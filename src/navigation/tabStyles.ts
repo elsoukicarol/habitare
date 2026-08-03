@@ -20,10 +20,12 @@ export const modernTabOptions: BottomTabNavigationOptions = {
 export function useStackOptions(): NativeStackNavigationOptions {
   const { colors } = useTheme();
   return {
-    headerStyle: { backgroundColor: colors.canvas },
+    // No opaque header background → iOS 26 renders the native Liquid Glass nav
+    // bar. Consistent minimal back arrow + accent tint everywhere.
     headerShadowVisible: false,
-    headerTitleStyle: { color: colors.ink },
-    headerTintColor: colors.ink,
+    headerTitleStyle: { color: colors.ink, fontFamily: 'ClashDisplay' },
+    headerTintColor: colors.accent,
+    headerBackButtonDisplayMode: 'minimal',
     contentStyle: { backgroundColor: colors.canvas },
   };
 }

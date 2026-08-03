@@ -12,6 +12,7 @@ import { isApiError } from '@/api/errors';
 import {
   AccentItalic,
   Banner,
+  Button,
   DropdownField,
   Input,
   PickerSheet,
@@ -22,7 +23,7 @@ import { useAuthStore } from '@/features/auth/store';
 import { useBuildingList, useBuildingUnits } from '@/features/buildings/api';
 import { formatDate } from '@/lib/date';
 import { t } from '@/lib/i18n';
-import { radius, shadow, useTheme, type ThemeColors } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import { useCreateAnnouncement } from '../api';
 import { ANNOUNCEMENT_TYPES, type AnnouncementType } from '../types';
@@ -37,22 +38,6 @@ type FormInput = z.infer<typeof schema>;
 
 type Audience = 'all' | 'units';
 
-const TYPE_LABEL_KEYS: Record<AnnouncementType, string> = {
-  GENERAL: 'announcements.typeShort.GENERAL',
-  MAINTENANCE: 'announcements.typeShort.MAINTENANCE',
-  EMERGENCY: 'announcements.typeShort.EMERGENCY',
-  RULE_UPDATE: 'announcements.typeShort.RULE_UPDATE',
-};
-
-function typeSelectedBg(colors: ThemeColors): Record<AnnouncementType, string> {
-  return {
-    GENERAL: colors.ink,
-    MAINTENANCE: colors.info,
-    EMERGENCY: colors.danger,
-    RULE_UPDATE: colors.ink,
-  };
-}
-
 export function CreateAnnouncementScreen() {
   const navigation = useNavigation();
   const { colors } = useTheme();
@@ -63,6 +48,7 @@ export function CreateAnnouncementScreen() {
   const [audience, setAudience] = useState<Audience>('all');
   const [selectedUnits, setSelectedUnits] = useState<string[]>([]);
   const [buildingSheetOpen, setBuildingSheetOpen] = useState(false);
+  const [typeSheetOpen, setTypeSheetOpen] = useState(false);
   const [scheduledDate, setScheduledDate] = useState<Date | null>(null);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
 
@@ -78,7 +64,6 @@ export function CreateAnnouncementScreen() {
   const unitsQuery = useBuildingUnits(buildingId || undefined);
   const selectedBuilding = buildingList.find((b) => b.id === buildingId);
   const unitCount = unitsQuery.data?.length ?? selectedBuilding?.unitCount ?? 0;
-  const typeBg = typeSelectedBg(colors);
 
   const buildingOptions = useMemo(
     () =>
@@ -88,6 +73,15 @@ export function CreateAnnouncementScreen() {
         sublabel: b.address,
       })),
     [buildingList],
+  );
+
+  const typeOptions = useMemo(
+    () =>
+      ANNOUNCEMENT_TYPES.map((ty) => ({
+        value: ty,
+        label: t(`announcements.type.${ty}`, { defaultValue: ty }),
+      })),
+    [],
   );
 
   const toggleUnit = (id: string) =>
@@ -104,43 +98,26 @@ export function CreateAnnouncementScreen() {
     );
   });
 
-  const heroSubtitle = t('announcements.heroSubtitle');
-
   return (
-    <Screen edges={['top', 'bottom']} padding={0}>
-      <CloseBar title={t('announcements.new')} onClose={() => navigation.goBack()} />
-
+    <Screen edges={['bottom']} padding={0}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-          <View
-            style={{
-              paddingHorizontal: 20,
-              paddingVertical: 20,
-              gap: 6,
-              backgroundColor: colors.surfaceAlt,
-              borderBottomWidth: 1,
-              borderBottomColor: colors.hairline,
-            }}
-          >
+        <ScrollView
+          contentContainerStyle={{ paddingBottom: 40 }}
+          keyboardShouldPersistTaps="handled"
+          contentInsetAdjustmentBehavior="automatic"
+        >
+          <View style={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 8, gap: 8 }}>
             <Text variant="display/section">
               {t('announcements.heroPrefix')}
               <AccentItalic>{t('announcements.heroItalic')}</AccentItalic>
             </Text>
-            <Text variant="ui/tiny" style={{ color: colors.sub }}>
-              {heroSubtitle}
-            </Text>
+            <Text variant="body/small">{t('announcements.heroSubtitle')}</Text>
           </View>
 
-          <View
-            style={{
-              paddingHorizontal: 20,
-              paddingVertical: 18,
-              gap: 14,
-            }}
-          >
+          <View style={{ paddingHorizontal: 20, paddingVertical: 16, gap: 18 }}>
             {create.isError && isApiError(create.error) ? (
               <Banner tone="danger" message={create.error.message} />
             ) : null}
@@ -181,92 +158,54 @@ export function CreateAnnouncementScreen() {
                   onBlur={field.onBlur}
                   multiline
                   numberOfLines={4}
-                  style={{ minHeight: 90, textAlignVertical: 'top' }}
+                  style={{ minHeight: 110, textAlignVertical: 'top' }}
                   editable={!create.isPending}
                   error={fieldState.error ? t(fieldState.error.message ?? '') : undefined}
                 />
               )}
             />
 
-            <View style={{ gap: 6 }}>
-              <Text variant="eyebrow" style={{ color: colors.sub }}>
-                {t('announcements.typeLabel')}
-              </Text>
-              <View style={{ flexDirection: 'row', gap: 5 }}>
-                {ANNOUNCEMENT_TYPES.map((ty) => {
-                  const selected = currentType === ty;
-                  const bg = selected ? typeBg[ty] : colors.surface;
-                  const border = selected ? typeBg[ty] : colors.hairline;
-                  const fg = selected ? colors.surface : colors.sub;
-                  return (
-                    <Pressable
-                      key={ty}
-                      onPress={() => setValue('type', ty, { shouldValidate: true })}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                      hitSlop={4}
-                      style={({ pressed }) => ({
-                        flex: 1,
-                        paddingVertical: 10,
-                        paddingHorizontal: 4,
-                        borderRadius: radius.md,
-                        borderWidth: 1,
-                        borderColor: border,
-                        backgroundColor: bg,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        opacity: pressed ? 0.85 : 1,
-                      })}
-                    >
-                      <Text
-                        variant="ui/pill"
-                        style={{
-                          color: fg,
-                          fontSize: 9,
-                          letterSpacing: 0.18,
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        {t(TYPE_LABEL_KEYS[ty])}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-
             <DropdownField
-              label={t('announcements.scheduledFor')}
-              value={scheduledDate ? formatDate(scheduledDate, 'EEE, MMM d · HH:mm', locale) : ''}
-              placeholder={t('announcements.scheduledPlaceholder')}
-              onPress={() => setDatePickerOpen(true)}
+              label={t('announcements.typeLabel')}
+              value={t(`announcements.type.${currentType}`, { defaultValue: currentType })}
+              onPress={() => setTypeSheetOpen(true)}
             />
-            {datePickerOpen ? (
-              <DateTimePicker
-                value={scheduledDate ?? new Date()}
-                mode="datetime"
-                onChange={(event, selected) => {
-                  if (Platform.OS === 'android') setDatePickerOpen(false);
-                  if (event.type === 'set' && selected) {
-                    setScheduledDate(selected);
-                  }
-                  if (event.type === 'dismissed') setDatePickerOpen(false);
-                }}
-                minimumDate={new Date()}
+
+            <View style={{ gap: 6 }}>
+              <DropdownField
+                label={t('announcements.scheduledFor')}
+                value={scheduledDate ? formatDate(scheduledDate, 'EEE, MMM d · HH:mm', locale) : ''}
+                placeholder={t('announcements.scheduledPlaceholder')}
+                onPress={() => setDatePickerOpen(true)}
               />
-            ) : null}
-            {scheduledDate ? (
-              <Pressable
-                onPress={() => setScheduledDate(null)}
-                accessibilityRole="button"
-                hitSlop={6}
-                style={{ alignSelf: 'flex-start' }}
-              >
-                <Text variant="ui/caption" style={{ color: colors.sub }}>
-                  {t('common.clear')}
-                </Text>
-              </Pressable>
-            ) : null}
+              {datePickerOpen ? (
+                <DateTimePicker
+                  value={scheduledDate ?? new Date()}
+                  mode="datetime"
+                  onChange={(event, selected) => {
+                    if (Platform.OS === 'android') setDatePickerOpen(false);
+                    if (event.type === 'set' && selected) {
+                      setScheduledDate(selected);
+                    }
+                    if (event.type === 'dismissed') setDatePickerOpen(false);
+                  }}
+                  minimumDate={new Date()}
+                />
+              ) : null}
+              {scheduledDate ? (
+                <Pressable
+                  onPress={() => setScheduledDate(null)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.clear')}
+                  hitSlop={6}
+                  style={{ alignSelf: 'flex-start' }}
+                >
+                  <Text variant="ui/caption" style={{ color: colors.accent }}>
+                    {t('common.clear')}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
 
             <View style={{ gap: 6 }}>
               <Text variant="eyebrow" style={{ color: colors.sub }}>
@@ -303,6 +242,7 @@ export function CreateAnnouncementScreen() {
                     key={u.id}
                     onPress={() => toggleUnit(u.id)}
                     accessibilityRole="checkbox"
+                    accessibilityLabel={t('buildings.unitNumber', { number: u.label })}
                     accessibilityState={{ checked: selectedUnits.includes(u.id) }}
                     style={{
                       minHeight: 46,
@@ -310,7 +250,7 @@ export function CreateAnnouncementScreen() {
                       paddingVertical: 10,
                       borderRadius: radius.lg,
                       borderWidth: 1,
-                      borderColor: selectedUnits.includes(u.id) ? colors.ink : colors.hairline,
+                      borderColor: selectedUnits.includes(u.id) ? colors.accent : colors.hairline,
                       backgroundColor: selectedUnits.includes(u.id)
                         ? colors.accentSoft
                         : colors.surfaceAlt,
@@ -325,11 +265,16 @@ export function CreateAnnouncementScreen() {
               </View>
             ) : null}
 
-            <SendButton
+            <Button
               label={t('announcements.send')}
-              onPress={onSubmit}
+              variant="accent"
+              size="lg"
+              fullWidth
               loading={create.isPending}
               disabled={audience === 'units' && selectedUnits.length === 0}
+              rightIcon={<Ionicons name="checkmark" size={16} color={colors.surface} />}
+              onPress={onSubmit}
+              style={{ marginTop: 8 }}
             />
           </View>
         </ScrollView>
@@ -347,41 +292,24 @@ export function CreateAnnouncementScreen() {
         }}
         onCancel={() => setBuildingSheetOpen(false)}
       />
+
+      <PickerSheet<AnnouncementType>
+        visible={typeSheetOpen}
+        title={t('announcements.typeLabel')}
+        options={typeOptions}
+        selectedValue={currentType}
+        onSelect={(v) => {
+          setValue('type', v, { shouldValidate: true });
+          setTypeSheetOpen(false);
+        }}
+        onCancel={() => setTypeSheetOpen(false)}
+      />
     </Screen>
   );
 }
 
 function pad(n: number): string {
   return n.toString().padStart(2, '0');
-}
-
-function CloseBar({ title, onClose }: { title: string; onClose: () => void }) {
-  const { colors } = useTheme();
-  return (
-    <View
-      style={{
-        paddingHorizontal: 20,
-        paddingVertical: 12,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.hairline,
-      }}
-    >
-      <Pressable
-        onPress={onClose}
-        accessibilityRole="button"
-        accessibilityLabel={t('common.close')}
-        hitSlop={8}
-      >
-        <Ionicons name="close" size={20} color={colors.ink} />
-      </Pressable>
-      <Text variant="ui/label" style={{ flex: 1, color: colors.ink }}>
-        {title}
-      </Text>
-    </View>
-  );
 }
 
 function SegmentOption({
@@ -398,14 +326,15 @@ function SegmentOption({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ selected }}
       style={({ pressed }) => ({
         flex: 1,
-        paddingVertical: 9,
+        paddingVertical: 10,
         borderRadius: 7,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: selected ? colors.ink : 'transparent',
+        backgroundColor: selected ? colors.accent : 'transparent',
         opacity: pressed ? 0.85 : 1,
       })}
     >
@@ -419,57 +348,6 @@ function SegmentOption({
       >
         {label}
       </Text>
-    </Pressable>
-  );
-}
-
-function SendButton({
-  label,
-  onPress,
-  loading,
-  disabled,
-}: {
-  label: string;
-  onPress: () => void;
-  loading: boolean;
-  disabled: boolean;
-}) {
-  const { colors } = useTheme();
-  const isDisabled = disabled || loading;
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={isDisabled}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled: isDisabled, busy: loading }}
-      style={({ pressed }) => [
-        {
-          marginTop: 8,
-          paddingVertical: 14,
-          paddingHorizontal: 20,
-          borderRadius: radius.xl,
-          backgroundColor: colors.accent,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-          opacity: isDisabled ? 0.5 : pressed ? 0.9 : 1,
-        },
-        shadow.fab,
-      ]}
-    >
-      <Text
-        variant="ui/button"
-        style={{
-          color: colors.surface,
-          fontSize: 13,
-          letterSpacing: 0.26,
-        }}
-      >
-        {label}
-      </Text>
-      <Ionicons name="checkmark" size={14} color={colors.surface} />
     </Pressable>
   );
 }

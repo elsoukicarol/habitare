@@ -1,13 +1,13 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 
 import { flattenPages } from '@/api/envelope';
-import { EmptyState, ErrorState, Screen, Text } from '@/components/ui';
+import { EmptyState, ErrorState, Screen } from '@/components/ui';
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { t } from '@/lib/i18n';
 import type { TenantAnnouncementsStackParamList } from '@/navigation/types';
-import { useTheme } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 import { useAnnouncementList } from '../api';
 import { AnnouncementCard } from '../components/AnnouncementCard';
@@ -24,10 +24,6 @@ export function AnnouncementsListScreen() {
 
   return (
     <Screen>
-      <Text variant="display/screen-title" style={{ marginBottom: 16 }}>
-        {t('announcements.title')}
-      </Text>
-
       {list.isLoading ? (
         <AnnouncementCardSkeletonList />
       ) : list.isError ? (
@@ -38,7 +34,24 @@ export function AnnouncementsListScreen() {
         <FlatList
           data={items}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={{ gap: 12, paddingBottom: 40 }}
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            backgroundColor: colors.surface,
+            borderRadius: radius.card,
+            borderWidth: StyleSheet.hairlineWidth,
+            borderColor: colors.hairline,
+            overflow: 'hidden',
+          }}
+          showsVerticalScrollIndicator={false}
+          ItemSeparatorComponent={() => (
+            <View
+              style={{
+                height: StyleSheet.hairlineWidth,
+                marginLeft: 15,
+                backgroundColor: colors.hairline,
+              }}
+            />
+          )}
           onEndReached={() => list.hasNextPage && list.fetchNextPage()}
           onEndReachedThreshold={0.3}
           onRefresh={() => list.refetch()}

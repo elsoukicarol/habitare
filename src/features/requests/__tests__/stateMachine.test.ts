@@ -73,7 +73,7 @@ describe('request state machine', () => {
   });
 
   it('everyone can comment regardless of status', () => {
-    for (const role of ['tenant', 'maintainer', 'landlord'] as const) {
+    for (const role of ['tenant', 'maintainer'] as const) {
       expect(availableActions(buildActionContext('CLOSED', role, []))).toContain('COMMENT');
     }
   });

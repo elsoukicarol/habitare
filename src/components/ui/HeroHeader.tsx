@@ -14,10 +14,9 @@ export type HeroHeaderProps = ViewProps & {
 };
 
 /**
- * Dark gradient screen header with rounded bottom corners. It stays dark in
- * both themes: in light mode the ink/near-black gradient pops against the
- * canvas; in dark mode an elevated surface gradient reads as a raised header.
- * Children render on the dark header, so use `surface`/light-colored text.
+ * Immersive Aqua-teal gradient screen header with rounded bottom corners — the
+ * signature Habitare hero. Children render on the teal gradient, so use
+ * `onDark` / light-colored text. The gradient deepens slightly in dark mode.
  */
 export function HeroHeader({
   actions,
@@ -28,10 +27,10 @@ export function HeroHeader({
   ...rest
 }: HeroHeaderProps) {
   const insets = useSafeAreaInsets();
-  const { colors, isDark } = useTheme();
-  const gradient: [string, string] = isDark
-    ? [colors.surfaceAlt, colors.surface]
-    : [colors.ink, colors.dark];
+  const { isDark } = useTheme();
+  const gradient: readonly [string, string, string] = isDark
+    ? ['#0D5C84', '#0F97A6', '#12BEB6']
+    : ['#0A7A8B', '#0FB5AC', '#3FD6C0'];
 
   return (
     <LinearGradient

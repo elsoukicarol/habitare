@@ -7,14 +7,14 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'rea
 import { z } from 'zod';
 
 import { isApiError } from '@/api/errors';
-import { Banner, Button, Input, Screen, Text } from '@/components/ui';
+import { Banner, Button, CategoryBadge, Chip, Input, Screen, Text } from '@/components/ui';
 import { t } from '@/lib/i18n';
 import type { TenantRequestsStackParamList } from '@/navigation/types';
 import { radius, useTheme } from '@/theme';
 
 import { useCreateRequest } from '../api';
 import { MAX_PHOTOS, PhotoPickerField, type PickedPhoto } from '../components/PhotoPickerField';
-import { CATEGORIES, PRIORITIES } from '../types';
+import { CATEGORIES, PRIORITIES, type Category } from '../types';
 
 const submitSchema = z.object({
   title: z.string().trim().min(3, 'requests.titleTooShort').max(140),
@@ -66,11 +66,11 @@ export function SubmitRequestScreen() {
         style={{ flex: 1 }}
       >
         <ScrollView
-          contentContainerStyle={{ gap: 20, paddingBottom: 40 }}
+          contentContainerStyle={{ gap: 26, paddingBottom: 40 }}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentInsetAdjustmentBehavior="automatic"
         >
-          <Text variant="display/screen-title">{t('requests.new')}</Text>
-
           {create.isError && isApiError(create.error) ? (
             <Banner tone="danger" message={create.error.message} />
           ) : null}
@@ -91,6 +91,21 @@ export function SubmitRequestScreen() {
             )}
           />
 
+          <View style={{ gap: 10 }}>
+            <Text variant="eyebrow">{t('requests.categoryLabel')}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
+              {CATEGORIES.map((c) => (
+                <CategoryOption
+                  key={c}
+                  category={c}
+                  label={t(`requests.category.${c}`)}
+                  selected={category === c}
+                  onPress={() => setValue('category', c, { shouldValidate: true })}
+                />
+              ))}
+            </View>
+          </View>
+
           <Controller
             control={control}
             name="description"
@@ -103,32 +118,18 @@ export function SubmitRequestScreen() {
                 onBlur={field.onBlur}
                 multiline
                 numberOfLines={4}
-                style={{ minHeight: 100, textAlignVertical: 'top' }}
+                style={{ minHeight: 110, textAlignVertical: 'top' }}
                 editable={!create.isPending}
                 error={fieldState.error ? t(fieldState.error.message ?? '') : undefined}
               />
             )}
           />
 
-          <View style={{ gap: 8 }}>
-            <Text variant="ui/label-strong">{t('requests.categoryLabel')}</Text>
+          <View style={{ gap: 10 }}>
+            <Text variant="eyebrow">{t('requests.priorityLabel')}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {CATEGORIES.map((c) => (
-                <SegmentButton
-                  key={c}
-                  label={t(`requests.category.${c}`)}
-                  selected={category === c}
-                  onPress={() => setValue('category', c, { shouldValidate: true })}
-                />
-              ))}
-            </View>
-          </View>
-
-          <View style={{ gap: 8 }}>
-            <Text variant="ui/label-strong">{t('requests.priorityLabel')}</Text>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
               {PRIORITIES.map((p) => (
-                <SegmentButton
+                <Chip
                   key={p}
                   label={t(`requests.priority.${p}`)}
                   selected={priority === p}
@@ -146,6 +147,7 @@ export function SubmitRequestScreen() {
 
           <Button
             label={t('requests.submit')}
+            variant="accent"
             onPress={onSubmit}
             loading={create.isPending}
             disabled={photos.length > MAX_PHOTOS}
@@ -157,11 +159,13 @@ export function SubmitRequestScreen() {
   );
 }
 
-function SegmentButton({
+function CategoryOption({
+  category,
   label,
   selected,
   onPress,
 }: {
+  category: Category;
   label: string;
   selected: boolean;
   onPress: () => void;
@@ -172,18 +176,24 @@ function SegmentButton({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      style={{
-        paddingVertical: 10,
-        paddingHorizontal: 14,
-        borderRadius: radius.lg,
-        borderWidth: 1,
-        borderColor: selected ? colors.ink : colors.hairline,
-        backgroundColor: selected ? colors.ink : colors.surface,
-        minHeight: 44,
-        justifyContent: 'center',
-      }}
+      accessibilityLabel={label}
+      style={{ width: 72, alignItems: 'center', gap: 6, minHeight: 44 }}
     >
-      <Text variant="ui/label-strong" style={{ color: selected ? colors.surface : colors.ink }}>
+      <View
+        style={{
+          padding: 3,
+          borderRadius: radius.input + 3,
+          borderWidth: 2,
+          borderColor: selected ? colors.accent : 'transparent',
+        }}
+      >
+        <CategoryBadge category={category} size={48} />
+      </View>
+      <Text
+        variant="ui/caption"
+        numberOfLines={1}
+        style={{ color: selected ? colors.ink : colors.sub }}
+      >
         {label}
       </Text>
     </Pressable>
