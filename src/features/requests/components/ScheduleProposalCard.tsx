@@ -25,6 +25,18 @@ export function ScheduleProposalCard({
   actions?: React.ReactNode;
 }) {
   const { colors } = useTheme();
+  // The author relation is not always expanded on the payload, so fall back
+  // through name-with-role → name → an author-less label.
+  const proposedBy = proposal.proposedBy;
+  const proposedByLabel = !proposedBy?.name
+    ? t('requests.proposalByUnknown')
+    : proposedBy.role
+      ? t('requests.proposalByRole', {
+          name: proposedBy.name,
+          role: t(`roles.${proposedBy.role}`, { defaultValue: proposedBy.role }),
+        })
+      : t('requests.proposalBy', { name: proposedBy.name });
+
   return (
     <GlassSurface glassStyle="regular" style={{ padding: 16, gap: 12 }}>
       <View
@@ -35,7 +47,7 @@ export function ScheduleProposalCard({
         }}
       >
         <Text variant="ui/label" style={{ color: colors.sub }}>
-          {t('requests.proposalBy', { name: proposal.createdBy.name })}
+          {proposedByLabel}
         </Text>
         <Pill
           tone={toneByStatus[proposal.status]}

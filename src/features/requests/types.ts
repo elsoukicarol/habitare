@@ -40,7 +40,11 @@ export type ScheduleProposal = {
   id: string;
   proposedDate: string;
   status: ProposalStatus;
-  createdBy: UserRef;
+  // The API names the author `proposedBy` (with `proposedById` alongside it),
+  // and omits the expanded relation on some payloads — always guard before
+  // reading through it.
+  proposedById?: string;
+  proposedBy?: UserRef;
   notes?: string;
   createdAt: string;
 };
