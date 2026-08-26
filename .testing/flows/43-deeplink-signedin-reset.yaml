@@ -1,0 +1,34 @@
+# KAN — habitare:// links are dead whenever a session exists.
+# Signed in as maintainer, habitare://reset/:token must open ResetPassword
+# instead of dropping the link on Maintainer Home.
+appId: app.tenantlandlord.mobile
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Get started'
+    timeout: 40000
+- tapOn: 'Sign in'
+- tapOn:
+    below: 'EMAIL'
+- inputText: 'maintainer@habitare.local'
+- hideKeyboard
+- tapOn:
+    below: 'PASSWORD'
+- inputText: 'Testing123!'
+- hideKeyboard
+- tapOn:
+    text: 'Sign in'
+    index: 1
+- waitForAnimationToEnd:
+    timeout: 12000
+- takeScreenshot: .testing/screenshots/deeplinks/signedin-maintainer-home
+
+- openLink: habitare://reset/18d0c656cada32a4b66b614515643d819c0968b12345a998f37e49f1d72e3aa3
+- extendedWaitUntil:
+    visible: 'New password'
+    timeout: 30000
+- assertVisible: 'New password'
+# The session is dropped on the way in, so the flow can't finish as somebody else.
+- assertVisible: "You've been signed out so this link can update the right account."
+- takeScreenshot: .testing/screenshots/deeplinks/signedin-reset-password
