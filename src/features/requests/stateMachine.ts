@@ -30,14 +30,19 @@ export function buildActionContext(
     .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
     .find((p) => p.status === 'PENDING');
 
+  // `proposedBy` is the API's name for the author, and the relation is not
+  // always expanded — an unknown proposer degrades to `null`, which leaves
+  // both roles without accept/decline rather than crashing the screen.
+  const proposedByRole = latestPending?.proposedBy?.role;
+
   return {
     status,
     role,
     hasPendingProposal: Boolean(latestPending),
     lastProposalByRole:
-      latestPending?.createdBy.role === 'tenant'
+      proposedByRole === 'tenant'
         ? 'tenant'
-        : latestPending?.createdBy.role === 'maintainer'
+        : proposedByRole === 'maintainer'
           ? 'maintainer'
           : null,
   };

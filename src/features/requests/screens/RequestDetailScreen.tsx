@@ -142,8 +142,8 @@ export function RequestDetailScreen() {
   const proposalActions = (p: ScheduleProposal): React.ReactNode => {
     if (p.status !== 'PENDING') return null;
     const canRespond =
-      (role === 'tenant' && p.createdBy?.role === 'maintainer') ||
-      (role === 'maintainer' && p.createdBy?.role === 'tenant');
+      (role === 'tenant' && p.proposedBy?.role === 'maintainer') ||
+      (role === 'maintainer' && p.proposedBy?.role === 'tenant');
     if (!canRespond) return null;
     return (
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>

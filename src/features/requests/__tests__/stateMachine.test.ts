@@ -1,11 +1,14 @@
 import { availableActions, buildActionContext } from '../stateMachine';
 import type { ScheduleProposal } from '../types';
 
+// Fixtures mirror the live payload of GET /maintenance-requests/:id/schedule,
+// which names the author `proposedBy` alongside a flat `proposedById`.
 const maintainerProposal = (status: ScheduleProposal['status']): ScheduleProposal => ({
   id: 'p-1',
   proposedDate: '2026-04-20T10:00:00Z',
   status,
-  createdBy: { id: 'm-1', name: 'Maintainer', role: 'maintainer' },
+  proposedById: 'm-1',
+  proposedBy: { id: 'm-1', name: 'Maintainer', role: 'maintainer' },
   createdAt: '2026-04-19T09:00:00Z',
 });
 
@@ -13,8 +16,18 @@ const tenantProposal = (status: ScheduleProposal['status']): ScheduleProposal =>
   id: 'p-2',
   proposedDate: '2026-04-21T10:00:00Z',
   status,
-  createdBy: { id: 't-1', name: 'Tenant', role: 'tenant' },
+  proposedById: 't-1',
+  proposedBy: { id: 't-1', name: 'Tenant', role: 'tenant' },
   createdAt: '2026-04-19T10:00:00Z',
+});
+
+// The relation is not always expanded — only `proposedById` comes back.
+const authorlessProposal = (status: ScheduleProposal['status']): ScheduleProposal => ({
+  id: 'p-3',
+  proposedDate: '2026-04-22T10:00:00Z',
+  status,
+  proposedById: 'm-1',
+  createdAt: '2026-04-19T11:00:00Z',
 });
 
 describe('request state machine', () => {
@@ -75,6 +88,42 @@ describe('request state machine', () => {
   it('everyone can comment regardless of status', () => {
     for (const role of ['tenant', 'maintainer'] as const) {
       expect(availableActions(buildActionContext('CLOSED', role, []))).toContain('COMMENT');
+    }
+  });
+
+  it('reads the proposer role from the API field name, not a legacy alias', () => {
+    // Guards KAN-13: the client used to read `createdBy`, which the API never
+    // sends. A rename back would leave the proposer unknown and silently strip
+    // accept/decline from both roles.
+    const legacyShaped = {
+      ...maintainerProposal('PENDING'),
+      proposedBy: undefined,
+      createdBy: { id: 'm-1', name: 'Maintainer', role: 'maintainer' },
+    } as unknown as ScheduleProposal;
+
+    expect(buildActionContext('ACKNOWLEDGED', 'tenant', [legacyShaped]).lastProposalByRole).toBe(
+      null,
+    );
+    expect(
+      buildActionContext('ACKNOWLEDGED', 'tenant', [maintainerProposal('PENDING')])
+        .lastProposalByRole,
+    ).toBe('maintainer');
+  });
+
+  it('treats a proposal with no expanded author as pending but unattributed', () => {
+    const ctx = buildActionContext('ACKNOWLEDGED', 'tenant', [authorlessProposal('PENDING')]);
+    expect(ctx.hasPendingProposal).toBe(true);
+    expect(ctx.lastProposalByRole).toBe(null);
+  });
+
+  it('offers no accept/decline for an unattributed proposal, for either role', () => {
+    for (const role of ['tenant', 'maintainer'] as const) {
+      const actions = availableActions(
+        buildActionContext('ACKNOWLEDGED', role, [authorlessProposal('PENDING')]),
+      );
+      expect(actions).not.toContain('ACCEPT_PROPOSAL');
+      expect(actions).not.toContain('DECLINE_PROPOSAL');
+      expect(actions).toContain('COMMENT');
     }
   });
 });

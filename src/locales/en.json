@@ -189,6 +189,8 @@
     "noProposals": "No schedule proposals yet.",
     "proposeSchedule": "Propose schedule",
     "proposalBy": "Proposed by {{name}}",
+    "proposalByRole": "Proposed by {{name}} · {{role}}",
+    "proposalByUnknown": "Schedule proposal",
     "acceptProposal": "Accept",
     "declineProposal": "Decline",
     "counterPropose": "Counter",
