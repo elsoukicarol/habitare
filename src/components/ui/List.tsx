@@ -94,13 +94,12 @@ export function ListRow({ title, subtitle, leading, trailing, chevron, onPress }
 
   if (!onPress) return body;
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      style={({ pressed }) => (pressed ? { opacity: 0.6 } : null)}
-    >
-      {body}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title}>
+      {({ pressed }) => (
+        // Press opacity on an inner View — NativeWind's interop drops a
+        // style-as-function on a Pressable. See components/ui/Button.tsx.
+        <View style={{ opacity: pressed ? 0.6 : 1 }}>{body}</View>
+      )}
     </Pressable>
   );
 }

@@ -216,17 +216,24 @@ function HeaderIconButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       hitSlop={8}
-      style={({ pressed }) => ({
-        width: 38,
-        height: 38,
-        borderRadius: radius.pill,
-        backgroundColor: 'rgba(255, 255, 255, 0.16)',
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: pressed ? 0.7 : 1,
-      })}
     >
-      <Ionicons name={icon} size={18} color={colors.onDark} />
+      {({ pressed }) => (
+        // Layout on an inner View — NativeWind's interop drops a
+        // style-as-function on a Pressable. See components/ui/Button.tsx.
+        <View
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: radius.pill,
+            backgroundColor: 'rgba(255, 255, 255, 0.16)',
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: pressed ? 0.7 : 1,
+          }}
+        >
+          <Ionicons name={icon} size={18} color={colors.onDark} />
+        </View>
+      )}
     </Pressable>
   );
 }

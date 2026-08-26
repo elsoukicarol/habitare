@@ -73,30 +73,39 @@ export function CreateMenu({
                 onClose();
                 item.onPress();
               }}
-              style={({ pressed }) => ({
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 14,
-                paddingVertical: 14,
-                opacity: pressed ? 0.7 : 1,
-              })}
             >
-              <View
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: radius.pill,
-                  backgroundColor: colors.accentSoft,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Ionicons name={item.icon} size={18} color={colors.accent} />
-              </View>
-              <Text variant="ui/label-strong" style={{ flex: 1 }}>
-                {item.label}
-              </Text>
-              <Ionicons name="chevron-forward" size={16} color={colors.sub} />
+              {({ pressed }) => (
+                // Row layout lives on this inner View: NativeWind's interop
+                // spreads a style-as-function into `{}`, which dropped
+                // flexDirection and collapsed the flex:1 label to zero height.
+                // See components/ui/Button.tsx for the same pattern.
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 14,
+                    paddingVertical: 14,
+                    opacity: pressed ? 0.7 : 1,
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: radius.pill,
+                      backgroundColor: colors.accentSoft,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Ionicons name={item.icon} size={18} color={colors.accent} />
+                  </View>
+                  <Text variant="ui/label-strong" style={{ flex: 1 }}>
+                    {item.label}
+                  </Text>
+                  <Ionicons name="chevron-forward" size={16} color={colors.sub} />
+                </View>
+              )}
             </Pressable>
           ))}
         </Pressable>

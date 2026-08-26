@@ -36,34 +36,41 @@ export function RequestCard({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${request.referenceId} — ${request.title}`}
-      style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        paddingVertical: 14,
-        minHeight: 44,
-        borderBottomWidth: showBottomBorder ? 1 : 0,
-        borderBottomColor: colors.hairline,
-        opacity: pressed ? 0.6 : 1,
-      })}
     >
-      <CategoryBadge category={request.category} size={40} />
+      {({ pressed }) => (
+        // Layout on an inner View — NativeWind's interop drops a
+        // style-as-function on a Pressable. See components/ui/Button.tsx.
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            paddingVertical: 14,
+            minHeight: 44,
+            borderBottomWidth: showBottomBorder ? 1 : 0,
+            borderBottomColor: colors.hairline,
+            opacity: pressed ? 0.6 : 1,
+          }}
+        >
+          <CategoryBadge category={request.category} size={40} />
 
-      <View style={{ flex: 1, gap: 3 }}>
-        <Text variant="ui/label-strong" numberOfLines={1}>
-          {request.title}
-        </Text>
-        <Text variant="mono/data" numberOfLines={1}>
-          {buildReference(request)}
-        </Text>
-      </View>
+          <View style={{ flex: 1, gap: 3 }}>
+            <Text variant="ui/label-strong" numberOfLines={1}>
+              {request.title}
+            </Text>
+            <Text variant="mono/data" numberOfLines={1}>
+              {buildReference(request)}
+            </Text>
+          </View>
 
-      <View style={{ alignItems: 'flex-end', gap: 6 }}>
-        <StatusPill status={request.status} />
-        <Text variant="ui/tiny" style={{ color: colors.faint }} numberOfLines={1}>
-          {footerRight}
-        </Text>
-      </View>
+          <View style={{ alignItems: 'flex-end', gap: 6 }}>
+            <StatusPill status={request.status} />
+            <Text variant="ui/tiny" style={{ color: colors.faint }} numberOfLines={1}>
+              {footerRight}
+            </Text>
+          </View>
+        </View>
+      )}
     </Pressable>
   );
 }
