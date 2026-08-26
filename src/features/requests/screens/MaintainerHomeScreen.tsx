@@ -46,7 +46,10 @@ export function MaintainerHomeScreen() {
   const needsAckCount = open.data?.pages[0]?.pagination?.total ?? 0;
   const inProgressCount = inProgress.data?.pages[0]?.pagination?.total ?? 0;
   const pendingSignOffCount = resolved.data?.pages[0]?.pagination?.total ?? 0;
-  const buildingCount = buildings.data?.pages[0]?.pagination?.total ?? 0;
+  // GET /buildings answers with a bare array (no pagination envelope), so `total` is
+  // undefined and the fetched items are the only reliable count.
+  const buildingList = flattenPages(buildings.data?.pages);
+  const buildingCount = buildings.data?.pages[0]?.pagination?.total ?? buildingList.length;
 
   const firstName = user?.name.split(' ')[0] ?? '';
   const openItems = flattenPages(open.data?.pages).slice(0, 5);
