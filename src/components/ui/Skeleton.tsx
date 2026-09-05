@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, View, type ViewStyle } from 'react-native';
 
 import { radius, useTheme } from '@/theme';
@@ -17,7 +17,7 @@ export function Skeleton({
   style,
 }: SkeletonProps) {
   const { colors } = useTheme();
-  const pulse = useRef(new Animated.Value(0.6)).current;
+  const [pulse] = useState(() => new Animated.Value(0.6));
 
   useEffect(() => {
     const anim = Animated.loop(

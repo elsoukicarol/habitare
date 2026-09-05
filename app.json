@@ -7,12 +7,6 @@
     "icon": "./assets/icon.png",
     "scheme": "habitare",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F4F1EC"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.tenantlandlord.mobile",
@@ -27,9 +21,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#F4F1EC"
       },
-      "package": "app.tenantlandlord.mobile",
-      "googleServicesFile": "./google-services.json",
-      "edgeToEdgeEnabled": true,
+      "package": "app.habitare.mobile",
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.CAMERA",
@@ -58,16 +50,15 @@
         }
       ],
       "@react-native-community/datetimepicker",
-      "@react-native-firebase/app",
-      "@react-native-firebase/messaging",
       [
-        "expo-build-properties",
+        "expo-splash-screen",
         {
-          "ios": {
-            "useFrameworks": "static"
-          }
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#F4F1EC"
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "extra": {
       "eas": {
