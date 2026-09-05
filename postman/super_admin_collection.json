@@ -11,7 +11,8 @@
     { "key": "buildingId", "value": "" },
     { "key": "unitId", "value": "" },
     { "key": "tenantId", "value": "" },
-    { "key": "invitationId", "value": "" }
+    { "key": "invitationId", "value": "" },
+    { "key": "invitationToken", "value": "" }
   ],
   "item": [
     {
@@ -347,6 +348,10 @@
                   "const res = pm.response.json();",
                   "if (res.data && res.data.id) {",
                   "  pm.collectionVariables.set('invitationId', res.data.id);",
+                  "}",
+                  "if (res.data && res.data.token) {",
+                  "  // Raw link token \u2014 only ever returned by create/resend.",
+                  "  pm.collectionVariables.set('invitationToken', res.data.token);",
                   "}"
                 ]
               }
@@ -389,6 +394,20 @@
         },
         {
           "name": "Resend Invitation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  // A resend retires the previous token; capture the new one.",
+                  "  pm.collectionVariables.set('invitationToken', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],

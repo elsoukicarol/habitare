@@ -13,8 +13,10 @@ import { Invitation } from './entities/invitation.entity';
 import { CreateInvitationDto } from './dto/create-invitation.dto';
 import { AcceptInvitationDto } from './dto/accept-invitation.dto';
 import {
+  InvitationCreatedView,
   InvitationPublicView,
   deriveStatus,
+  toInvitationCreatedView,
   toInvitationView,
 } from './dto/invitation-view.dto';
 import { BuildingsService } from '../buildings/buildings.service';
@@ -51,7 +53,10 @@ export class InvitationsService {
 
   // ─── Resend ────────────────────────────────────────────────────────────────
 
-  async resend(id: string, requesterId: string): Promise<void> {
+  async resend(
+    id: string,
+    requesterId: string,
+  ): Promise<InvitationCreatedView> {
     const invitation = await this.invitationsRepository.findOne({
       where: { id },
       relations: ['invitedBy'],
@@ -69,10 +74,14 @@ export class InvitationsService {
       throw new BadRequestException('Invitation has already been used');
     }
 
+    if (invitation.revokedAt) {
+      throw new BadRequestException('Invitation has been revoked');
+    }
+
     const rawToken = randomBytes(32).toString('hex');
     invitation.token = hashToken(rawToken);
     invitation.expiresAt = this.expiresAt();
-    await this.invitationsRepository.save(invitation);
+    const saved = await this.invitationsRepository.save(invitation);
 
     await this.emailService.sendInviteEmail(
       invitation.email,
@@ -80,6 +89,8 @@ export class InvitationsService {
       invitation.role,
       invitation.invitedBy.name,
     );
+
+    return toInvitationCreatedView(saved, rawToken);
   }
 
   // ─── Validate token (called by auth) ──────────────────────────────────────
@@ -290,7 +301,10 @@ export class InvitationsService {
    *  - SUPER_ADMIN: no restriction (invites maintainers directly, plus tenants)
    *  - MAINTAINER: invite TENANT for buildings they're assigned to
    */
-  async createUnified(inviter: User, dto: CreateInvitationDto): Promise<Invitation> {
+  async createUnified(
+    inviter: User,
+    dto: CreateInvitationDto,
+  ): Promise<InvitationCreatedView> {
     await this.assertAllowedToInvite(inviter, dto);
     await this.assertNoExistingAccount(dto.email);
 
@@ -312,7 +326,7 @@ export class InvitationsService {
     } catch {
       // Swallow — invitation is still in the DB and can be resent.
     }
-    return invitation;
+    return toInvitationCreatedView(invitation, rawToken);
   }
 
   async revoke(id: string, user: User): Promise<void> {

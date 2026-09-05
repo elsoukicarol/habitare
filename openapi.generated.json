@@ -101,7 +101,7 @@
     },
     "/api/v1/auth/me": {
       "get": {
-        "description": "Returns the authenticated user with role-specific context (tenantContext | maintainerContext | landlordContext).",
+        "description": "Returns the authenticated user with role-specific context (tenantContext | maintainerContext).",
         "operationId": "AuthController_me",
         "parameters": [],
         "responses": {
@@ -236,7 +236,7 @@
     },
     "/api/v1/users/{id}": {
       "get": {
-        "description": "Returns id, name, role, and email — email is only included when the caller is a landlord viewing one of their maintainers.",
+        "description": "Returns id, name, role, and email — email is only included when the caller is a SUPER_ADMIN.",
         "operationId": "UsersController_findOne",
         "parameters": [
           {
@@ -474,7 +474,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "List requests in user scope",
+        "summary": "List requests in user scope (optional status filter)",
         "tags": [
           "MaintenanceRequests"
         ]
@@ -1713,7 +1713,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Create a building and assign owner/maintainer",
+        "summary": "Create a building and assign a maintainer",
         "tags": [
           "Admin"
         ]
@@ -2191,96 +2191,6 @@
         ]
       }
     },
-    "/api/v1/expenses/{id}/flag": {
-      "post": {
-        "description": "Write-only. No read endpoint exists until Release C (admin module).",
-        "operationId": "ExpensesController_flag",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FlagExpenseDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "Flag recorded"
-          },
-          "400": {
-            "description": "Validation failed"
-          },
-          "401": {
-            "description": "Missing or invalid credentials"
-          },
-          "403": {
-            "description": "Forbidden"
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "409": {
-            "description": "Conflict with current resource state"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "Landlord flags an expense for admin review",
-        "tags": [
-          "Expenses"
-        ]
-      }
-    },
-    "/api/v1/portfolio/dashboard": {
-      "get": {
-        "operationId": "OwnerController_getDashboard",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Dashboard"
-          },
-          "400": {
-            "description": "Validation failed"
-          },
-          "401": {
-            "description": "Missing or invalid credentials"
-          },
-          "403": {
-            "description": "Forbidden"
-          },
-          "404": {
-            "description": "Not found"
-          },
-          "409": {
-            "description": "Conflict with current resource state"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "Aggregated landlord dashboard",
-        "tags": [
-          "Portfolio"
-        ]
-      }
-    },
     "/api/v1/invitations": {
       "get": {
         "operationId": "InvitationsController_list",
@@ -2316,7 +2226,7 @@
         ]
       },
       "post": {
-        "description": "Landlords may invite maintainers/tenants for buildings they own; maintainers may invite tenants for units in their assigned buildings.",
+        "description": "Admins may invite maintainers/tenants for any building; maintainers may invite tenants for units in their assigned buildings.",
         "operationId": "InvitationsController_create",
         "parameters": [],
         "requestBody": {
@@ -2331,7 +2241,7 @@
         },
         "responses": {
           "201": {
-            "description": "Invitation sent"
+            "description": "Invitation sent. `token` is the raw link token — only ever returned here."
           },
           "400": {
             "description": "Validation failed"
@@ -2418,8 +2328,23 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": ""
+          "200": {
+            "description": "Invitation re-sent. `token` is the new raw link token; the previous one stops working."
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict with current resource state"
           }
         },
         "security": [
@@ -2427,6 +2352,7 @@
             "bearerAuth": []
           }
         ],
+        "summary": "Re-issue a pending invitation with a fresh token and expiry",
         "tags": [
           "Invitations"
         ]
@@ -2599,10 +2525,6 @@
         "properties": {}
       },
       "UpdateExpenseDto": {
-        "type": "object",
-        "properties": {}
-      },
-      "FlagExpenseDto": {
         "type": "object",
         "properties": {}
       },
