@@ -448,7 +448,45 @@
       },
       "get": {
         "operationId": "RequestsController_findAll",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "ACKNOWLEDGED",
+                "IN_PROGRESS",
+                "RESOLVED",
+                "CLOSED",
+                "DISPUTED"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Paginated requests"
@@ -961,7 +999,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScheduleProposal"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1043,7 +1091,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1107,7 +1165,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolutionSignoff"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1228,7 +1293,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Announcement"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1237,7 +1309,29 @@
       },
       "get": {
         "operationId": "AnnouncementsController_findAll",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -1263,7 +1357,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Announcement"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1286,7 +1387,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementRecipient"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1546,7 +1654,59 @@
       },
       "get": {
         "operationId": "AdminController_listUsers",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "role",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SUPER_ADMIN",
+                "MAINTAINER",
+                "TENANT"
+              ]
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 120,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Paginated users"
@@ -1720,7 +1880,29 @@
       },
       "get": {
         "operationId": "AdminController_listBuildings",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Paginated buildings"
@@ -1969,7 +2151,81 @@
     "/api/v1/expenses": {
       "get": {
         "operationId": "ExpensesController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "buildingId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PLUMBING",
+                "ELECTRICAL",
+                "HVAC",
+                "APPLIANCE",
+                "STRUCTURAL",
+                "CLEANING",
+                "LANDSCAPING",
+                "GENERAL",
+                "OTHER"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Paginated expenses"
@@ -2047,7 +2303,33 @@
     "/api/v1/expenses/summary": {
       "get": {
         "operationId": "ExpensesController_summary",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "buildingId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Summary"
@@ -2146,7 +2428,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expense"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2194,7 +2483,29 @@
     "/api/v1/invitations": {
       "get": {
         "operationId": "InvitationsController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Paginated invitations + counts"
@@ -2442,99 +2753,1289 @@
     "schemas": {
       "LoginDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "NotificationPrefsDto": {
+        "type": "object",
+        "properties": {
+          "pushEnabled": {
+            "type": "boolean"
+          },
+          "urgentOnly": {
+            "type": "boolean"
+          },
+          "emailEnabled": {
+            "type": "boolean"
+          }
+        }
       },
       "UpdateMeDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          },
+          "notificationPrefs": {
+            "$ref": "#/components/schemas/NotificationPrefsDto"
+          }
+        }
       },
       "ForgotPasswordDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 255,
+            "format": "email"
+          }
+        },
+        "required": [
+          "email"
+        ]
       },
       "ResetPasswordDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 512
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "token",
+          "newPassword"
+        ]
       },
       "CreateRequestDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "PLUMBING",
+              "ELECTRICAL",
+              "HVAC",
+              "APPLIANCE",
+              "STRUCTURAL",
+              "OTHER"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "URGENT"
+            ]
+          },
+          "photos": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "category"
+        ]
       },
       "ResolveRequestDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "notes": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 2000
+          },
+          "autoGeneratePdf": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "notes"
+        ]
       },
       "DisputeRequestDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "CloseRequestDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "ProposeScheduleDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "proposedDate": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposedDate"
+        ]
       },
       "DeclineScheduleDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "SUPER_ADMIN",
+              "MAINTAINER",
+              "TENANT"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "language": {
+            "type": "string"
+          },
+          "notificationPrefs": {
+            "type": "object",
+            "properties": {
+              "pushEnabled": {
+                "type": "boolean"
+              },
+              "urgentOnly": {
+                "type": "boolean"
+              },
+              "emailEnabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "pushEnabled",
+              "urgentOnly",
+              "emailEnabled"
+            ]
+          },
+          "failedLoginAttempts": {
+            "type": "number"
+          },
+          "lockedUntil": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "invitedById": {
+            "type": "string",
+            "nullable": true
+          },
+          "invitedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/User"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "password",
+          "name",
+          "phone",
+          "role",
+          "isActive",
+          "language",
+          "notificationPrefs",
+          "failedLoginAttempts",
+          "lockedUntil",
+          "invitedById",
+          "invitedBy",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "Building": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "maintainerId": {
+            "type": "string",
+            "nullable": true
+          },
+          "maintainer": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/User"
+              }
+            ]
+          },
+          "createdById": {
+            "type": "string"
+          },
+          "createdBy": {
+            "$ref": "#/components/schemas/User"
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Unit"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "country",
+          "city",
+          "address",
+          "maintainerId",
+          "maintainer",
+          "createdById",
+          "createdBy",
+          "units",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UnitTenant": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/Unit"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/User"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "unitId",
+          "unit",
+          "tenantId",
+          "tenant",
+          "isPrimary",
+          "createdAt"
+        ]
+      },
+      "Unit": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "buildingId": {
+            "type": "string"
+          },
+          "building": {
+            "$ref": "#/components/schemas/Building"
+          },
+          "unitNumber": {
+            "type": "string"
+          },
+          "floor": {
+            "type": "number"
+          },
+          "unitTenants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnitTenant"
+            }
+          },
+          "monthlyRent": {
+            "type": "number",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "buildingId",
+          "building",
+          "unitNumber",
+          "floor",
+          "unitTenants",
+          "monthlyRent",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "RequestComment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/MaintenanceRequest"
+          },
+          "authorId": {
+            "type": "string"
+          },
+          "author": {
+            "$ref": "#/components/schemas/User"
+          },
+          "message": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "requestId",
+          "request",
+          "authorId",
+          "author",
+          "message",
+          "createdAt"
+        ]
+      },
+      "ResolutionSignoff": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/MaintenanceRequest"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/User"
+          },
+          "maintainerId": {
+            "type": "string"
+          },
+          "maintainer": {
+            "$ref": "#/components/schemas/User"
+          },
+          "resolutionNotes": {
+            "type": "string"
+          },
+          "signed": {
+            "type": "boolean"
+          },
+          "signedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "requestId",
+          "request",
+          "tenantId",
+          "tenant",
+          "maintainerId",
+          "maintainer",
+          "resolutionNotes",
+          "signed",
+          "signedAt",
+          "createdAt"
+        ]
+      },
+      "ScheduleProposal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/MaintenanceRequest"
+          },
+          "proposedById": {
+            "type": "string"
+          },
+          "proposedBy": {
+            "$ref": "#/components/schemas/User"
+          },
+          "proposedDate": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "ACCEPTED",
+              "COUNTER_PROPOSED",
+              "DECLINED"
+            ],
+            "type": "string"
+          },
+          "declineReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "respondedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "supersededByProposalId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "requestId",
+          "request",
+          "proposedById",
+          "proposedBy",
+          "proposedDate",
+          "notes",
+          "status",
+          "declineReason",
+          "respondedAt",
+          "supersededByProposalId",
+          "createdAt"
+        ]
+      },
+      "MaintenanceRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "referenceId": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/Unit"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/User"
+          },
+          "assignedToId": {
+            "type": "string",
+            "nullable": true
+          },
+          "assignedTo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/User"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "PLUMBING",
+              "ELECTRICAL",
+              "HVAC",
+              "APPLIANCE",
+              "STRUCTURAL",
+              "OTHER"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "URGENT"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "ACKNOWLEDGED",
+              "IN_PROGRESS",
+              "RESOLVED",
+              "CLOSED",
+              "DISPUTED"
+            ]
+          },
+          "scheduledDate": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestComment"
+            }
+          },
+          "signoffs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResolutionSignoff"
+            }
+          },
+          "scheduleProposals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleProposal"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "referenceId",
+          "unitId",
+          "unit",
+          "tenantId",
+          "tenant",
+          "assignedToId",
+          "assignedTo",
+          "title",
+          "description",
+          "category",
+          "priority",
+          "status",
+          "scheduledDate",
+          "comments",
+          "signoffs",
+          "scheduleProposals",
+          "createdAt",
+          "updatedAt"
+        ]
       },
       "CreateCommentDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
       },
       "CreateAnnouncementDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "buildingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "MAINTENANCE",
+              "GENERAL",
+              "EMERGENCY",
+              "RULE_UPDATE"
+            ]
+          },
+          "scheduledDate": {
+            "type": "string"
+          },
+          "unitIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "tenantIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "buildingId",
+          "title",
+          "message",
+          "type"
+        ]
+      },
+      "Announcement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "buildingId": {
+            "type": "string"
+          },
+          "building": {
+            "$ref": "#/components/schemas/Building"
+          },
+          "createdById": {
+            "type": "string"
+          },
+          "createdBy": {
+            "$ref": "#/components/schemas/User"
+          },
+          "title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "MAINTENANCE",
+              "GENERAL",
+              "EMERGENCY",
+              "RULE_UPDATE"
+            ],
+            "type": "string"
+          },
+          "scheduledDate": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnnouncementRecipient"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "buildingId",
+          "building",
+          "createdById",
+          "createdBy",
+          "title",
+          "message",
+          "type",
+          "scheduledDate",
+          "recipients",
+          "createdAt"
+        ]
+      },
+      "AnnouncementRecipient": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "announcementId": {
+            "type": "string"
+          },
+          "announcement": {
+            "$ref": "#/components/schemas/Announcement"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/User"
+          },
+          "readAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "announcementId",
+          "announcement",
+          "tenantId",
+          "tenant",
+          "readAt",
+          "createdAt"
+        ]
       },
       "RegisterDeviceDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "IOS",
+              "ANDROID"
+            ]
+          }
+        },
+        "required": [
+          "token",
+          "platform"
+        ]
       },
       "RegisterDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "SUPER_ADMIN",
+              "MAINTAINER",
+              "TENANT"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "name",
+          "role"
+        ]
       },
       "CreateUserDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "SUPER_ADMIN",
+              "MAINTAINER",
+              "TENANT"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "name",
+          "role"
+        ]
       },
       "AdminUpdateUserDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "SUPER_ADMIN",
+              "MAINTAINER",
+              "TENANT"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8
+          }
+        }
       },
       "AdminCreateBuildingDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "maintainerId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "name",
+          "country",
+          "city",
+          "address"
+        ]
       },
       "AdminUpdateBuildingDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "maintainerId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
       },
       "CreateUnitDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "unitNumber": {
+            "type": "string"
+          },
+          "floor": {
+            "type": "number"
+          },
+          "monthlyRent": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "unitNumber"
+        ]
       },
       "AssignTenantToUnitDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tenantId"
+        ]
       },
       "CreateExpenseDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "buildingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "PLUMBING",
+              "ELECTRICAL",
+              "HVAC",
+              "APPLIANCE",
+              "STRUCTURAL",
+              "CLEANING",
+              "LANDSCAPING",
+              "GENERAL",
+              "OTHER"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "date": {
+            "type": "string"
+          },
+          "receipt": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "buildingId",
+          "category",
+          "description",
+          "amount",
+          "date"
+        ]
       },
       "UpdateExpenseDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "PLUMBING",
+              "ELECTRICAL",
+              "HVAC",
+              "APPLIANCE",
+              "STRUCTURAL",
+              "CLEANING",
+              "LANDSCAPING",
+              "GENERAL",
+              "OTHER"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "date": {
+            "type": "string"
+          }
+        }
+      },
+      "Expense": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "buildingId": {
+            "type": "string"
+          },
+          "building": {
+            "$ref": "#/components/schemas/Building"
+          },
+          "requestId": {
+            "type": "string",
+            "nullable": true
+          },
+          "request": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MaintenanceRequest"
+              }
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "PLUMBING",
+              "ELECTRICAL",
+              "HVAC",
+              "APPLIANCE",
+              "STRUCTURAL",
+              "CLEANING",
+              "LANDSCAPING",
+              "GENERAL",
+              "OTHER"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "date": {
+            "type": "string"
+          },
+          "recordedById": {
+            "type": "string"
+          },
+          "recordedBy": {
+            "$ref": "#/components/schemas/User"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "buildingId",
+          "building",
+          "requestId",
+          "request",
+          "category",
+          "description",
+          "amount",
+          "date",
+          "recordedById",
+          "recordedBy",
+          "createdAt",
+          "updatedAt"
+        ]
       },
       "CreateInvitationDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 255,
+            "format": "email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "SUPER_ADMIN",
+              "MAINTAINER",
+              "TENANT"
+            ]
+          },
+          "buildingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "email",
+          "role"
+        ]
       },
       "AcceptInvitationDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "name",
+          "password"
+        ]
       }
     }
   }
