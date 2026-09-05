@@ -23,7 +23,7 @@
     "migration:create": "npm run typeorm -- migration:create",
     "migration:run": "npm run typeorm -- migration:run -d src/data-source.ts",
     "migration:revert": "npm run typeorm -- migration:revert -d src/data-source.ts",
-    "openapi:dump": "ts-node -r tsconfig-paths/register scripts/dump-openapi.ts",
+    "openapi:dump": "nest build && node dist/scripts/dump-openapi.js",
     "typecheck": "tsc --noEmit -p tsconfig.build.json"
   },
   "dependencies": {
