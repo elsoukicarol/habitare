@@ -18,12 +18,12 @@ function devicePlatform(): DevicePlatform {
 // @react-native-firebase/messaging isn't available there. A static import
 // would crash on load in Expo Go, so it's required lazily and only outside
 // Expo Go — push registration becomes a no-op there instead of crashing.
-type FirebaseMessaging = typeof import('@react-native-firebase/messaging').default;
+type MessagingModule = typeof import('@react-native-firebase/messaging');
 const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
-const messaging: FirebaseMessaging | null = isExpoGo
+const fcm: MessagingModule | null = isExpoGo
   ? null
   : // eslint-disable-next-line @typescript-eslint/no-require-imports -- must stay a conditional require so Expo Go never evaluates this module
-    (require('@react-native-firebase/messaging').default as FirebaseMessaging);
+    (require('@react-native-firebase/messaging') as MessagingModule);
 
 /**
  * Returns the raw FCM registration token for this device, or null if we can't
@@ -35,7 +35,7 @@ const messaging: FirebaseMessaging | null = isExpoGo
  * yields a unified FCM token on both platforms.
  */
 async function getFcmToken(): Promise<string | null> {
-  if (!messaging || !Device.isDevice) return null;
+  if (!fcm || !Device.isDevice) return null;
 
   const existing = await Notifications.getPermissionsAsync();
   let status = existing.status;
@@ -45,12 +45,14 @@ async function getFcmToken(): Promise<string | null> {
   }
   if (status !== 'granted') return null;
 
+  const messaging = fcm.getMessaging();
+
   // iOS must be registered with APNs before Firebase can mint an FCM token.
-  if (RNPlatform.OS === 'ios' && !messaging().isDeviceRegisteredForRemoteMessages) {
-    await messaging().registerDeviceForRemoteMessages();
+  if (RNPlatform.OS === 'ios' && !fcm.isDeviceRegisteredForRemoteMessages(messaging)) {
+    await fcm.registerDeviceForRemoteMessages(messaging);
   }
 
-  return messaging().getToken();
+  return fcm.getToken(messaging);
 }
 
 export async function registerPushToken(): Promise<void> {
@@ -92,9 +94,9 @@ export function useRegisterPushToken() {
  * Call once at app start; returns an unsubscribe fn.
  */
 export function attachPushTokenRefresh(): () => void {
-  if (!messaging) return () => {};
+  if (!fcm) return () => {};
 
-  return messaging().onTokenRefresh((token: string) => {
+  return fcm.onTokenRefresh(fcm.getMessaging(), (token: string) => {
     void (async () => {
       try {
         if (!selectToken(useAuthStore.getState())) return;
