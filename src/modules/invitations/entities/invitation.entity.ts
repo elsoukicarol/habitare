@@ -6,6 +6,7 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
+import { Exclude } from 'class-transformer';
 import { Role } from '../../../common/enums';
 import { User } from '../../users/entities/user.entity';
 
@@ -14,6 +15,8 @@ export class Invitation {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
+  /** sha256 of the raw token handed to the invitee. Never serialise it. */
+  @Exclude()
   @Column({ unique: true })
   token: string;
 

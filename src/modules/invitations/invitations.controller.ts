@@ -49,7 +49,11 @@ export class InvitationsController {
     description:
       'Admins may invite maintainers/tenants for any building; maintainers may invite tenants for units in their assigned buildings.',
   })
-  @ApiResponse({ status: 201, description: 'Invitation sent' })
+  @ApiResponse({
+    status: 201,
+    description:
+      'Invitation sent. `token` is the raw link token — only ever returned here.',
+  })
   @ApiStandardErrors()
   create(@CurrentUser() user: User, @Body() dto: CreateInvitationDto) {
     return this.invitationsService.createUnified(user, dto);
@@ -70,7 +74,16 @@ export class InvitationsController {
 
   @Post(':id/resend')
   @Roles(Role.SUPER_ADMIN, Role.MAINTAINER)
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Re-issue a pending invitation with a fresh token and expiry',
+  })
+  @ApiResponse({
+    status: 200,
+    description:
+      'Invitation re-sent. `token` is the new raw link token; the previous one stops working.',
+  })
+  @ApiStandardErrors()
   resend(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: User,

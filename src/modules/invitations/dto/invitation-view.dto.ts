@@ -49,3 +49,19 @@ export function toInvitationView(inv: Invitation): InvitationView {
     revokedAt: inv.revokedAt ? inv.revokedAt.toISOString() : null,
   };
 }
+
+/**
+ * The create/resend response. Identical to {@link InvitationView} plus the
+ * *raw* token that belongs in the emailed link — the DB only ever stores
+ * sha256(token), and this is the one moment the raw value is available.
+ */
+export interface InvitationCreatedView extends InvitationView {
+  token: string;
+}
+
+export function toInvitationCreatedView(
+  inv: Invitation,
+  rawToken: string,
+): InvitationCreatedView {
+  return { ...toInvitationView(inv), token: rawToken };
+}
