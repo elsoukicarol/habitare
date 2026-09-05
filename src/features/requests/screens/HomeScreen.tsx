@@ -160,59 +160,60 @@ function ActiveRequestCard({
 
   return (
     <Card padded={false} style={{ overflow: 'hidden' }}>
-      <Pressable
-        onPress={onOpen}
-        accessibilityRole="button"
-        accessibilityLabel={request.title}
-        style={({ pressed }) => ({ padding: 18, gap: 16, opacity: pressed ? 0.7 : 1 })}
-      >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <CategoryBadge category={request.category} size={44} />
-          <View style={{ flex: 1 }}>
-            <Text variant="ui/label-strong" numberOfLines={1}>
-              {request.title}
-            </Text>
-            <Text variant="mono/data" style={{ marginTop: 2 }} numberOfLines={1}>
-              {request.referenceId}
-            </Text>
-          </View>
-          <StatusPill status={request.status} />
-        </View>
-
-        <Stepper steps={statusSteps(request.status)} />
-
-        {nextVisit ? (
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 12,
-              paddingTop: 14,
-              borderTopWidth: 1,
-              borderTopColor: colors.hairline,
-            }}
-          >
-            <View
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: radius.input,
-                backgroundColor: colors.accentSoft,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Ionicons name="calendar-outline" size={19} color={colors.accent} />
+      <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={request.title}>
+        {({ pressed }) => (
+          // Layout on an inner View — NativeWind's interop drops a
+          // style-as-function on a Pressable. See components/ui/Button.tsx.
+          <View style={{ padding: 18, gap: 16, opacity: pressed ? 0.7 : 1 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <CategoryBadge category={request.category} size={44} />
+              <View style={{ flex: 1 }}>
+                <Text variant="ui/label-strong" numberOfLines={1}>
+                  {request.title}
+                </Text>
+                <Text variant="mono/data" style={{ marginTop: 2 }} numberOfLines={1}>
+                  {request.referenceId}
+                </Text>
+              </View>
+              <StatusPill status={request.status} />
             </View>
-            <View style={{ flex: 1 }}>
-              <Text variant="eyebrow">{t('requests.schedule')}</Text>
-              <Text variant="ui/label-strong" style={{ marginTop: 3 }} numberOfLines={1}>
-                {nextVisit}
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+
+            <Stepper steps={statusSteps(request.status)} />
+
+            {nextVisit ? (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 12,
+                  paddingTop: 14,
+                  borderTopWidth: 1,
+                  borderTopColor: colors.hairline,
+                }}
+              >
+                <View
+                  style={{
+                    width: 38,
+                    height: 38,
+                    borderRadius: radius.input,
+                    backgroundColor: colors.accentSoft,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Ionicons name="calendar-outline" size={19} color={colors.accent} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text variant="eyebrow">{t('requests.schedule')}</Text>
+                  <Text variant="ui/label-strong" style={{ marginTop: 3 }} numberOfLines={1}>
+                    {nextVisit}
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+              </View>
+            ) : null}
           </View>
-        ) : null}
+        )}
       </Pressable>
     </Card>
   );
@@ -256,17 +257,24 @@ function HeaderIconButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       hitSlop={8}
-      style={({ pressed }) => ({
-        width: 38,
-        height: 38,
-        borderRadius: radius.pill,
-        backgroundColor: 'rgba(255, 255, 255, 0.16)',
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: pressed ? 0.7 : 1,
-      })}
     >
-      <Ionicons name={icon} size={18} color={colors.onDark} />
+      {({ pressed }) => (
+        // Layout on an inner View — NativeWind's interop drops a
+        // style-as-function on a Pressable. See components/ui/Button.tsx.
+        <View
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: radius.pill,
+            backgroundColor: 'rgba(255, 255, 255, 0.16)',
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: pressed ? 0.7 : 1,
+          }}
+        >
+          <Ionicons name={icon} size={18} color={colors.onDark} />
+        </View>
+      )}
     </Pressable>
   );
 }

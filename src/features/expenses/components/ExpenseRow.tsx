@@ -57,9 +57,12 @@ export function ExpenseRow({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={expense.description}
-      style={({ pressed }) => (pressed ? { opacity: 0.6 } : null)}
     >
-      {body}
+      {({ pressed }) => (
+        // Press opacity on an inner View — NativeWind's interop drops a
+        // style-as-function on a Pressable. See components/ui/Button.tsx.
+        <View style={{ opacity: pressed ? 0.6 : 1 }}>{body}</View>
+      )}
     </Pressable>
   );
 }

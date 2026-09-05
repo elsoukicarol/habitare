@@ -40,54 +40,57 @@ export function AnnouncementCard({
   const unread = announcement.readAt === null;
 
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={announcement.title}
-      style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        paddingHorizontal: 15,
-        paddingVertical: 12,
-        minHeight: MIN_TAP_TARGET,
-        opacity: pressed ? 0.6 : 1,
-      })}
-    >
-      <View
-        style={{
-          width: 38,
-          height: 38,
-          borderRadius: radius.input,
-          backgroundColor: vis.bg,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Ionicons name={vis.icon} size={19} color={vis.fg} />
-      </View>
-
-      <View style={{ flex: 1 }}>
-        <Text variant="ui/label-strong" numberOfLines={1}>
-          {announcement.title}
-        </Text>
-        <Text variant="mono/label" numberOfLines={1} style={{ marginTop: 3 }}>
-          {timeAgo(announcement.createdAt, locale)}
-        </Text>
-      </View>
-
-      {unread ? (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={announcement.title}>
+      {({ pressed }) => (
+        // Layout on an inner View — NativeWind's interop drops a
+        // style-as-function on a Pressable. See components/ui/Button.tsx.
         <View
-          accessibilityLabel="Unread"
           style={{
-            width: 8,
-            height: 8,
-            borderRadius: radius.pill,
-            backgroundColor: colors.accent,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            paddingHorizontal: 15,
+            paddingVertical: 12,
+            minHeight: MIN_TAP_TARGET,
+            opacity: pressed ? 0.6 : 1,
           }}
-        />
-      ) : null}
-      <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+        >
+          <View
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: radius.input,
+              backgroundColor: vis.bg,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Ionicons name={vis.icon} size={19} color={vis.fg} />
+          </View>
+
+          <View style={{ flex: 1 }}>
+            <Text variant="ui/label-strong" numberOfLines={1}>
+              {announcement.title}
+            </Text>
+            <Text variant="mono/label" numberOfLines={1} style={{ marginTop: 3 }}>
+              {timeAgo(announcement.createdAt, locale)}
+            </Text>
+          </View>
+
+          {unread ? (
+            <View
+              accessibilityLabel="Unread"
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: radius.pill,
+                backgroundColor: colors.accent,
+              }}
+            />
+          ) : null}
+          <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+        </View>
+      )}
     </Pressable>
   );
 }

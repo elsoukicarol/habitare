@@ -96,9 +96,12 @@ export function StatTile({ value, label, tone = 'teal', icon, data, onPress }: S
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${label}: ${value}`}
-      style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
     >
-      {body}
+      {({ pressed }) => (
+        // Press opacity on an inner View — NativeWind's interop drops a
+        // style-as-function on a Pressable. See components/ui/Button.tsx.
+        <View style={{ opacity: pressed ? 0.7 : 1 }}>{body}</View>
+      )}
     </Pressable>
   );
 }

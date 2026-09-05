@@ -328,26 +328,33 @@ function SegmentOption({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
-      style={({ pressed }) => ({
-        flex: 1,
-        paddingVertical: 10,
-        borderRadius: 7,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: selected ? colors.accent : 'transparent',
-        opacity: pressed ? 0.85 : 1,
-      })}
+      style={{ flex: 1 }}
     >
-      <Text
-        variant="ui/pill"
-        style={{
-          color: selected ? colors.surface : colors.sub,
-          fontSize: 10,
-          letterSpacing: 0.2,
-        }}
-      >
-        {label}
-      </Text>
+      {({ pressed }) => (
+        // Fill/padding on an inner View — NativeWind's interop drops a
+        // style-as-function on a Pressable. See components/ui/Button.tsx.
+        <View
+          style={{
+            paddingVertical: 10,
+            borderRadius: 7,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: selected ? colors.accent : 'transparent',
+            opacity: pressed ? 0.85 : 1,
+          }}
+        >
+          <Text
+            variant="ui/pill"
+            style={{
+              color: selected ? colors.surface : colors.sub,
+              fontSize: 10,
+              letterSpacing: 0.2,
+            }}
+          >
+            {label}
+          </Text>
+        </View>
+      )}
     </Pressable>
   );
 }

@@ -36,7 +36,6 @@ jest.mock(
   },
   { virtual: true },
 );
-
 // expo-linking resolves the URI scheme through the expo-constants manifest,
 // which isn't available under jest. `habitare` is the scheme from app.json.
 jest.mock('expo-linking', () => ({

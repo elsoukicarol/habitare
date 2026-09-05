@@ -82,22 +82,31 @@ export function PickerSheet<T extends string>({
                 onPress={() => onSelect(item.value)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected }}
-                style={({ pressed }) => ({
-                  paddingVertical: 14,
-                  paddingHorizontal: 20,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 12,
-                  backgroundColor: pressed ? colors.surfaceAlt : 'transparent',
-                })}
               >
-                <View style={{ flex: 1 }}>
-                  <Text variant="body/default" style={{ color: colors.ink }}>
-                    {item.label}
-                  </Text>
-                  {item.sublabel ? <Text variant="ui/tiny">{item.sublabel}</Text> : null}
-                </View>
-                {isSelected ? <Ionicons name="checkmark" size={20} color={colors.accent} /> : null}
+                {({ pressed }) => (
+                  // Layout on an inner View — NativeWind's interop drops a
+                  // style-as-function on a Pressable. See components/ui/Button.tsx.
+                  <View
+                    style={{
+                      paddingVertical: 14,
+                      paddingHorizontal: 20,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 12,
+                      backgroundColor: pressed ? colors.surfaceAlt : 'transparent',
+                    }}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text variant="body/default" style={{ color: colors.ink }}>
+                        {item.label}
+                      </Text>
+                      {item.sublabel ? <Text variant="ui/tiny">{item.sublabel}</Text> : null}
+                    </View>
+                    {isSelected ? (
+                      <Ionicons name="checkmark" size={20} color={colors.accent} />
+                    ) : null}
+                  </View>
+                )}
               </Pressable>
             );
           }}
