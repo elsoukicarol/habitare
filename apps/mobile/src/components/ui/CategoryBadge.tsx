@@ -1,17 +1,24 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 
+import type { Category } from '@/features/requests/types';
 import { radius } from '@/theme';
 
-export type RequestCategory = 'PLUMBING' | 'ELECTRICAL' | 'STRUCTURAL' | 'APPLIANCES' | 'OTHER';
+/**
+ * The single declaration lives in features/requests/types.ts. A second
+ * hand-written copy here is exactly what let the client drift to APPLIANCES
+ * while the server accepted APPLIANCE (KAN-82); re-export instead of restating.
+ */
+export type RequestCategory = Category;
 
 type CategoryConfig = { colors: readonly [string, string]; icon: keyof typeof Ionicons.glyphMap };
 
 const CATEGORY: Record<RequestCategory, CategoryConfig> = {
   PLUMBING: { colors: ['#4C8DF6', '#2563EB'], icon: 'water' },
   ELECTRICAL: { colors: ['#F7B733', '#F0960E'], icon: 'flash' },
+  HVAC: { colors: ['#6EE7A8', '#22A567'], icon: 'thermometer' },
+  APPLIANCE: { colors: ['#38BDF8', '#0E9BC4'], icon: 'cube' },
   STRUCTURAL: { colors: ['#8E86FF', '#6A5CFF'], icon: 'home' },
-  APPLIANCES: { colors: ['#38BDF8', '#0E9BC4'], icon: 'cube' },
   OTHER: { colors: ['#98A6B8', '#6E7A8C'], icon: 'ellipsis-horizontal' },
 };
 

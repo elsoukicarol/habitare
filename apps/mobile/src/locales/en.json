@@ -154,8 +154,9 @@
     "category": {
       "PLUMBING": "Plumbing",
       "ELECTRICAL": "Electrical",
+      "HVAC": "HVAC",
+      "APPLIANCE": "Appliance",
       "STRUCTURAL": "Structural",
-      "APPLIANCES": "Appliances",
       "OTHER": "Other"
     },
     "empty": "No requests yet. Tap + to submit one.",
