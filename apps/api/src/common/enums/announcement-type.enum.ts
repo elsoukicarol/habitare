@@ -1,0 +1,6 @@
+export enum AnnouncementType {
+  MAINTENANCE = 'MAINTENANCE',
+  GENERAL = 'GENERAL',
+  EMERGENCY = 'EMERGENCY',
+  RULE_UPDATE = 'RULE_UPDATE',
+}
