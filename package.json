@@ -10,7 +10,7 @@
     "api:openapi": "npm --prefix apps/api run openapi:dump",
     "api:types": "npm --prefix apps/mobile run api:types",
     "contract": "npm run api:openapi && npm run api:types",
-    "typecheck": "npm --prefix apps/api exec tsc -- --noEmit -p tsconfig.build.json && npm --prefix apps/mobile exec tsc -- --noEmit",
+    "typecheck": "npm --prefix apps/api run typecheck && npm --prefix apps/mobile run typecheck",
     "test": "npm --prefix apps/api test && npm --prefix apps/mobile test"
   }
 }

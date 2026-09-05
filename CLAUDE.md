@@ -22,6 +22,9 @@ Regenerate the contract after any DTO or controller change:
 
     npm run contract     # dumps OpenAPI from the API, then regenerates client types
 
+`types.generated.ts` is gitignored, so a fresh checkout must run this before the
+generated types exist.
+
 ## No npm workspaces — deliberate
 
 Each app installs its own `node_modules` and keeps its own lockfile. Metro's
@@ -53,6 +56,20 @@ its counterpart:
 `apps/api` additionally has `admin` and `users`.
 
 ## Gotchas
+
+**`.env` is required and not in git.** Both apps need one; `.env.example` shows
+the shape. The API fails config validation *silently* without it - `openapi:dump`
+exits 1 with no output at all, which looks like a hang or a broken script.
+
+**The generated contract is currently shallow.** `npm run contract` runs, but
+every DTO schema in `openapi.generated.json` comes out with no properties, so
+`types.generated.ts` has all 54 paths and no request or response bodies.
+`nest-cli.json` configures the `@nestjs/swagger` plugin to derive schemas from
+TypeScript types and class-validator decorators, and no DTO declares
+`@ApiProperty` by hand - but `openapi:dump` runs under `ts-node`, which does not
+apply Nest CLI compiler plugins. Dumping from `nest build` output instead would
+populate the schemas. Until then the generated types cannot catch DTO drift.
+
 
 **Enum drift is the standing hazard.** The client re-declares server enums as
 string-literal unions in `features/*/types.ts` instead of importing generated
