@@ -7,12 +7,6 @@
     "icon": "./assets/icon.png",
     "scheme": "habitare",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F4F1EC"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.habitare.mobile",
@@ -27,7 +21,6 @@
         "backgroundColor": "#F4F1EC"
       },
       "package": "app.habitare.mobile",
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.CAMERA",
@@ -54,7 +47,16 @@
           "color": "#E8502A"
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#F4F1EC"
+        }
+      ],
+      "expo-status-bar"
     ],
     "extra": {
       "eas": {
