@@ -7,8 +7,9 @@ type IoniconName = keyof typeof Ionicons.glyphMap;
 export const categoryIcon: Record<Category, IoniconName> = {
   PLUMBING: 'water-outline',
   ELECTRICAL: 'flash-outline',
+  HVAC: 'thermometer-outline',
+  APPLIANCE: 'cube-outline',
   STRUCTURAL: 'hammer-outline',
-  APPLIANCES: 'cube-outline',
   OTHER: 'ellipsis-horizontal',
 };
 

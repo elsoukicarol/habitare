@@ -11,7 +11,17 @@ export type RequestStatus = (typeof REQUEST_STATUS)[number];
 export const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] as const;
 export type Priority = (typeof PRIORITIES)[number];
 
-export const CATEGORIES = ['PLUMBING', 'ELECTRICAL', 'STRUCTURAL', 'APPLIANCES', 'OTHER'] as const;
+// Mirrors RequestCategory in apps/api/src/common/enums/request-category.enum.ts.
+// Order and spelling must match the server exactly - a mismatch is a runtime 400,
+// not a compile error, until KAN-83 makes the generated contract carry schemas.
+export const CATEGORIES = [
+  'PLUMBING',
+  'ELECTRICAL',
+  'HVAC',
+  'APPLIANCE',
+  'STRUCTURAL',
+  'OTHER',
+] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const PROPOSAL_STATUS = ['PENDING', 'ACCEPTED', 'DECLINED', 'COUNTER_PROPOSED'] as const;
