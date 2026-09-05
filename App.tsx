@@ -6,7 +6,7 @@ import {
   NavigationContainer,
   type NavigationContainerRef,
 } from '@react-navigation/native';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -14,7 +14,7 @@ import { useEffect, useRef } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { isApiError } from '@/api/errors';
+import { queryClient } from '@/api/queryClient';
 import { OfflineBanner } from '@/components/ui';
 import { SessionBootstrapper } from '@/features/auth/SessionBootstrapper';
 import { useAuthStore } from '@/features/auth/store';
@@ -27,22 +27,6 @@ import { FONT_ASSETS, ThemeProvider, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {
   /* ignore — splash already hidden */
-});
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 30_000,
-      // 4xx responses are deterministic — retrying only delays the error UI.
-      // Network drops and 5xx are transient, so give them two more attempts.
-      retry: (failureCount, error) => {
-        if (isApiError(error) && !error.isNetwork && !error.isServer) return false;
-        return failureCount < 2;
-      },
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: true,
-    },
-  },
 });
 
 export default function App() {

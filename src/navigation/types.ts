@@ -4,8 +4,6 @@ export type UnauthedStackParamList = {
   Welcome: undefined;
   SignIn: undefined;
   ForgotPassword: undefined;
-  ResetPassword: { token: string };
-  InvitationAccept: { token: string };
 };
 
 export type TenantHomeStackParamList = {
@@ -93,6 +91,11 @@ export type RootStackParamList = {
   Unauthed: NavigatorScreenParams<UnauthedStackParamList>;
   TenantRoot: NavigatorScreenParams<TenantTabParamList>;
   MaintainerRoot: NavigatorScreenParams<MaintainerTabParamList>;
+  // Deep-link entry points. They live at the root rather than inside the
+  // Unauthed stack so `habitare://reset/:token` and `habitare://invite/:token`
+  // resolve in every auth state — see linking.ts.
+  ResetPassword: { token: string };
+  InvitationAccept: { token: string };
 };
 
 declare global {
