@@ -51,3 +51,9 @@ coverage/
 # generated native folders
 /ios
 /android
+
+# Firebase client config — pulled from the Firebase console (or EAS secrets)
+# per environment. Kept out of the repo because it is public; app.json points
+# at these paths, so a build needs them present locally.
+google-services.json
+GoogleService-Info.plist
