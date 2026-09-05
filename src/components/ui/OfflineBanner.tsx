@@ -21,7 +21,7 @@ export function OfflineBanner() {
   const isOnline = useIsOnline();
   const [visible, setVisible] = useState(!isOnline);
   const [showingRecovery, setShowingRecovery] = useState(false);
-  const slide = useRef(new Animated.Value(isOnline ? 0 : 1)).current;
+  const [slide] = useState(() => new Animated.Value(isOnline ? 0 : 1));
   const insets = useSafeAreaInsets();
   const wasOffline = useRef(!isOnline);
 
@@ -30,6 +30,10 @@ export function OfflineBanner() {
 
     if (!isOnline) {
       wasOffline.current = true;
+      // Visibility is a timed sequence (slide in, hold, flash "back online",
+      // slide out), not a pure function of `isOnline`. Deriving it during
+      // render would change the banner's timing, so it stays in the effect.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setShowingRecovery(false);
       setVisible(true);
       Animated.timing(slide, { toValue: 1, duration: 220, useNativeDriver: true }).start();
