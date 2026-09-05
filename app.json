@@ -15,7 +15,8 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.habitare.mobile",
+      "bundleIdentifier": "app.tenantlandlord.mobile",
+      "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Habitare needs access to your photos so you can attach them to maintenance requests.",
         "NSCameraUsageDescription": "Habitare needs camera access so you can photograph maintenance issues."
@@ -26,13 +27,15 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#F4F1EC"
       },
-      "package": "app.habitare.mobile",
+      "package": "app.tenantlandlord.mobile",
+      "googleServicesFile": "./google-services.json",
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.POST_NOTIFICATIONS"
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
@@ -54,12 +57,23 @@
           "color": "#E8502A"
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "@react-native-firebase/app",
+      "@react-native-firebase/messaging",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static"
+          }
+        }
+      ]
     ],
     "extra": {
       "eas": {
-        "projectId": ""
+        "projectId": "8e4eb8df-6840-4728-b81b-0220a98942d1"
       }
-    }
+    },
+    "owner": "elsoukicarol"
   }
 }

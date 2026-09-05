@@ -18,6 +18,7 @@ import { queryClient } from '@/api/queryClient';
 import { OfflineBanner } from '@/components/ui';
 import { SessionBootstrapper } from '@/features/auth/SessionBootstrapper';
 import { useAuthStore } from '@/features/auth/store';
+import { attachPushTokenRefresh } from '@/features/devices/api';
 import { attachPushHandlers } from '@/features/notifications/pushHandler';
 import { initNetworkMonitoring } from '@/lib/network';
 import { linking } from '@/navigation/linking';
@@ -40,6 +41,8 @@ export default function App() {
   }, [hydrate]);
 
   useEffect(() => initNetworkMonitoring(), []);
+
+  useEffect(() => attachPushTokenRefresh(), []);
 
   const isReady = isHydrated && (fontsLoaded || fontError !== null);
 
