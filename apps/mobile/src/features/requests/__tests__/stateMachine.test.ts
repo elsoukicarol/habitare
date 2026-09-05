@@ -1,33 +1,31 @@
+import {
+  pendingProposalByMaintainer,
+  pendingProposalByTenant,
+  pendingProposalUnexpandedAuthor,
+} from '@/api/__fixtures__';
+
 import { availableActions, buildActionContext } from '../stateMachine';
 import type { ScheduleProposal } from '../types';
 
-// Fixtures mirror the live payload of GET /maintenance-requests/:id/schedule,
-// which names the author `proposedBy` alongside a flat `proposedById`.
+// Shapes come from src/api/__fixtures__, captured from the live
+// GET /maintenance-requests/:id/schedule. Only `status` varies per case, so
+// these spread the canonical fixture rather than restating its shape — a
+// second hand-written copy is exactly how the createdBy/proposedBy drift in
+// KAN-13 stayed invisible.
 const maintainerProposal = (status: ScheduleProposal['status']): ScheduleProposal => ({
-  id: 'p-1',
-  proposedDate: '2026-04-20T10:00:00Z',
+  ...pendingProposalByMaintainer,
   status,
-  proposedById: 'm-1',
-  proposedBy: { id: 'm-1', name: 'Maintainer', role: 'maintainer' },
-  createdAt: '2026-04-19T09:00:00Z',
 });
 
 const tenantProposal = (status: ScheduleProposal['status']): ScheduleProposal => ({
-  id: 'p-2',
-  proposedDate: '2026-04-21T10:00:00Z',
+  ...pendingProposalByTenant,
   status,
-  proposedById: 't-1',
-  proposedBy: { id: 't-1', name: 'Tenant', role: 'tenant' },
-  createdAt: '2026-04-19T10:00:00Z',
 });
 
 // The relation is not always expanded — only `proposedById` comes back.
 const authorlessProposal = (status: ScheduleProposal['status']): ScheduleProposal => ({
-  id: 'p-3',
-  proposedDate: '2026-04-22T10:00:00Z',
+  ...pendingProposalUnexpandedAuthor,
   status,
-  proposedById: 'm-1',
-  createdAt: '2026-04-19T11:00:00Z',
 });
 
 describe('request state machine', () => {
