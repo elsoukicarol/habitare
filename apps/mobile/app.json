@@ -1,0 +1,80 @@
+{
+  "expo": {
+    "name": "Habitare",
+    "slug": "habitare",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "habitare",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.habitare.mobile",
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Habitare needs access to your photos so you can attach them to maintenance requests.",
+        "NSCameraUsageDescription": "Habitare needs camera access so you can photograph maintenance issues."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F4F1EC"
+      },
+      "package": "app.habitare.mobile",
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "googleServicesFile": "./google-services.json"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Habitare needs access to your photos so you can attach them to maintenance requests.",
+          "cameraPermission": "Habitare needs camera access so you can photograph maintenance issues."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#E8502A"
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#F4F1EC"
+        }
+      ],
+      "expo-status-bar",
+      "@react-native-firebase/app",
+      "@react-native-firebase/messaging",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static"
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "8e4eb8df-6840-4728-b81b-0220a98942d1"
+      }
+    },
+    "owner": "elsoukicarol"
+  }
+}
