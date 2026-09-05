@@ -22,11 +22,17 @@ type AuthState = {
   user: AuthUser | null;
   isHydrated: boolean;
   isAuthenticating: boolean;
+  /**
+   * True when the session was ended by an incoming password-reset or
+   * invitation deep link rather than by the user, so the screen that link
+   * opened can explain why they are suddenly signed out.
+   */
+  linkEndedSession: boolean;
   hydrate: () => Promise<void>;
   /** `persist: false` keeps the session in memory only ("remember me" off). */
   setSession: (token: string, user: AuthUser, options?: { persist?: boolean }) => Promise<void>;
   setUser: (user: AuthUser | null) => void;
-  signOut: () => Promise<void>;
+  signOut: (options?: { endedByLink?: boolean }) => Promise<void>;
 };
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -34,6 +40,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   isHydrated: false,
   isAuthenticating: false,
+  linkEndedSession: false,
 
   async hydrate() {
     const token = await secureStore.getToken();
@@ -46,19 +53,25 @@ export const useAuthStore = create<AuthState>((set) => ({
     } else {
       await secureStore.setToken(token);
     }
-    set({ token, user });
+    set({ token, user, linkEndedSession: false });
   },
 
   setUser(user) {
     set({ user });
   },
 
-  async signOut() {
-    await secureStore.clearToken();
-    set({ token: null, user: null });
+  async signOut(options) {
+    try {
+      await secureStore.clearToken();
+    } catch {
+      // A keychain failure must not leave a dead token in memory — the app
+      // would keep rendering as signed in with credentials it can't use.
+    }
+    set({ token: null, user: null, linkEndedSession: options?.endedByLink === true });
   },
 }));
 
 export const selectToken = (s: AuthState): string | null => s.token;
 export const selectUser = (s: AuthState): AuthUser | null => s.user;
 export const selectRole = (s: AuthState): Role | null => s.user?.role ?? null;
+export const selectLinkEndedSession = (s: AuthState): boolean => s.linkEndedSession;

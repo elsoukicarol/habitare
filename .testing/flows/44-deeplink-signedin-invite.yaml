@@ -1,0 +1,37 @@
+# KAN — habitare:// links are dead whenever a session exists.
+# Signed in as tenant, habitare://invite/:token must open InvitationAccept.
+appId: app.tenantlandlord.mobile
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Get started'
+    timeout: 40000
+- tapOn: 'Sign in'
+- tapOn:
+    below: 'EMAIL'
+- inputText: 'tenant@habitare.local'
+- hideKeyboard
+- tapOn:
+    below: 'PASSWORD'
+- inputText: 'Testing123!'
+- hideKeyboard
+- tapOn:
+    text: 'Sign in'
+    index: 1
+- waitForAnimationToEnd:
+    timeout: 12000
+
+- openLink: habitare://invite/61aed546f69018d4c425e7c07a025575ed9492872fb6ea91fddcdef3c63847cd
+- extendedWaitUntil:
+    visible: 'Accept your invitation'
+    timeout: 30000
+- assertVisible: 'Accept your invitation'
+- takeScreenshot: .testing/screenshots/deeplinks/signedin-invitation-accept
+
+# And the same link still works with no session at all.
+- openLink: habitare://reset/18d0c656cada32a4b66b614515643d819c0968b12345a998f37e49f1d72e3aa3
+- extendedWaitUntil:
+    visible: 'New password'
+    timeout: 30000
+- takeScreenshot: .testing/screenshots/deeplinks/signedout-reset-password

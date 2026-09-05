@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRoute, type RouteProp } from '@react-navigation/native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
@@ -9,13 +9,15 @@ import { isApiError } from '@/api/errors';
 import { Banner, Button, Card, ErrorState, Input, Pill, Screen, Text } from '@/components/ui';
 import { registerPushToken } from '@/features/devices/api';
 import { t } from '@/lib/i18n';
-import type { UnauthedStackParamList } from '@/navigation/types';
+import type { RootStackParamList } from '@/navigation/types';
 import { radius, useTheme } from '@/theme';
 
 import { useAcceptInvitation, useInvitationByToken } from '../api';
 import { type AcceptInvitationInput, acceptInvitationSchema } from '../schemas';
+import { selectRole, useAuthStore } from '../store';
+import { useAuthLinkScreen } from '../useAuthLinkScreen';
 
-type RouteT = RouteProp<UnauthedStackParamList, 'InvitationAccept'>;
+type RouteT = RouteProp<RootStackParamList, 'InvitationAccept'>;
 
 export function InvitationAcceptScreen() {
   const route = useRoute<RouteT>();
@@ -24,6 +26,17 @@ export function InvitationAcceptScreen() {
   const accept = useAcceptInvitation(token);
   const { colors } = useTheme();
   const [visible, setVisible] = useState(false);
+  // Reached by deep link from any auth state; the hook drops whichever session
+  // was live (this flow creates a different account) and knows where to go next.
+  const { signedOutByLink, exit } = useAuthLinkScreen();
+  const role = useAuthStore(selectRole);
+
+  // Accepting signs the new account in, which swaps the root screen underneath
+  // us and drops the route we came from — so this screen has to hand over to
+  // the new role's root itself instead of waiting to be unmounted.
+  useEffect(() => {
+    if (accept.isSuccess && role !== null) exit();
+  }, [accept.isSuccess, role, exit]);
 
   const { control, handleSubmit } = useForm<AcceptInvitationInput>({
     resolver: zodResolver(acceptInvitationSchema),
@@ -118,6 +131,10 @@ export function InvitationAcceptScreen() {
                   </View>
                 </View>
               </Card>
+            ) : null}
+
+            {signedOutByLink ? (
+              <Banner tone="info" message={t('auth.signedOutForInvitation')} />
             ) : null}
 
             {accept.isError && isApiError(accept.error) ? (
