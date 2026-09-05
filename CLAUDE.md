@@ -37,6 +37,7 @@ Install both: `npm run setup`. Never add a root `dependencies` block.
 ## Commands
 
     npm run setup        # install both apps
+    npm run dev          # API + Expo together (Ctrl-C stops both)
     npm run api          # NestJS watch mode
     npm run mobile       # Expo dev server
     npm run contract     # regenerate OpenAPI + client types
@@ -44,6 +45,12 @@ Install both: `npm run setup`. Never add a root `dependencies` block.
     npm test             # both apps
 
 Per-app work is normal npm inside `apps/api` or `apps/mobile`.
+
+`npm run dev` is `scripts/dev.sh`: the API runs in the background with its output
+prefixed `[api]`, Expo runs in the foreground so it keeps the TTY, its QR code and
+its keypress menu (`a`, `i`, `r`, `j`). `set -m` puts the API in its own process
+group, so the script's trap can tear down the whole tree. Deliberately no runner
+dependency - a root `concurrently` would mean a root `node_modules`.
 
 ## Module symmetry
 
