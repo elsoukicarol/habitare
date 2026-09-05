@@ -59,7 +59,14 @@
         }
       ],
       "expo-status-bar",
-      "@react-native-firebase/app",
+      [
+        "@react-native-firebase/app",
+        {
+          "ios": {
+            "disableSPM": true
+          }
+        }
+      ],
       "@react-native-firebase/messaging",
       [
         "expo-build-properties",
