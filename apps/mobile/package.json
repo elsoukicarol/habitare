@@ -16,7 +16,7 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:ci": "jest --ci --coverage",
-    "api:types": "openapi-typescript ../server/openapi.generated.json -o src/api/types.generated.ts",
+    "api:types": "openapi-typescript ../api/openapi.generated.json -o src/api/types.generated.ts",
     "prepare": "husky"
   },
   "lint-staged": {

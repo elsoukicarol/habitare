@@ -1,0 +1,16 @@
+{
+  "name": "habitare",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Habitare monorepo - Expo mobile client and NestJS API.",
+  "scripts": {
+    "setup": "npm --prefix apps/api install && npm --prefix apps/mobile install",
+    "api": "npm --prefix apps/api run start:dev",
+    "mobile": "npm --prefix apps/mobile run start",
+    "api:openapi": "npm --prefix apps/api run openapi:dump",
+    "api:types": "npm --prefix apps/mobile run api:types",
+    "contract": "npm run api:openapi && npm run api:types",
+    "typecheck": "npm --prefix apps/api exec tsc -- --noEmit -p tsconfig.build.json && npm --prefix apps/mobile exec tsc -- --noEmit",
+    "test": "npm --prefix apps/api test && npm --prefix apps/mobile test"
+  }
+}
