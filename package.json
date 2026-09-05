@@ -5,6 +5,7 @@
   "description": "Habitare monorepo - Expo mobile client and NestJS API.",
   "scripts": {
     "setup": "npm --prefix apps/api install && npm --prefix apps/mobile install",
+    "dev": "bash scripts/dev.sh",
     "api": "npm --prefix apps/api run start:dev",
     "mobile": "npm --prefix apps/mobile run start",
     "api:openapi": "npm --prefix apps/api run openapi:dump",
