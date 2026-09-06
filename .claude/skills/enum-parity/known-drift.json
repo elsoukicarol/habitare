@@ -1,0 +1,13 @@
+{
+  "_comment": "Drift that pre-dates the check. Each entry is tolerated (reported, not fatal) so a red run always means NEW breakage. Delete an entry the moment it is fixed - the check fails if a listed pair is clean, so this file cannot rot silently. Run with --strict to fail on these too.",
+  "known": [
+    {
+      "pair": "InvitationRole:CreateInvitationDto.role",
+      "why": "Client posts lowercase; @IsEnum(Role) accepts uppercase only. Invites 400 from the app. Fixed by KAN-85, which removes this entry."
+    },
+    {
+      "pair": "EXPENSE_CATEGORIES:CreateExpenseDto.category",
+      "why": "Re-exports the 6 request categories; the expense enum has 9. Filed separately in PR #4."
+    }
+  ]
+}

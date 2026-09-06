@@ -52,6 +52,19 @@ its keypress menu (`a`, `i`, `r`, `j`). `set -m` puts the API in its own process
 group, so the script's trap can tear down the whole tree. Deliberately no runner
 dependency - a root `concurrently` would mean a root `node_modules`.
 
+## Skills
+
+Repeatable workflows live in `.claude/skills/` and are committed, so they apply
+to everyone working the repo.
+
+| skill | use it for |
+|---|---|
+| `enum-parity` | check client enum mirrors against the generated contract |
+| `vertical-slice` | add or change an endpoint across both apps |
+| `migration` | create, review, run or revert a TypeORM migration |
+| `preflight` | every PR gate, with this repo's known failures separated out |
+| `open-pr` | PR body written from the diff, plus replicable QA steps |
+
 ## Module symmetry
 
 Feature folders line up almost one-to-one, and a change on one side usually needs
@@ -68,22 +81,41 @@ its counterpart:
 the shape. The API fails config validation *silently* without it - `openapi:dump`
 exits 1 with no output at all, which looks like a hang or a broken script.
 
-**The generated contract is currently shallow.** `npm run contract` runs, but
-every DTO schema in `openapi.generated.json` comes out with no properties, so
-`types.generated.ts` has all 54 paths and no request or response bodies.
-`nest-cli.json` configures the `@nestjs/swagger` plugin to derive schemas from
-TypeScript types and class-validator decorators, and no DTO declares
-`@ApiProperty` by hand - but `openapi:dump` runs under `ts-node`, which does not
-apply Nest CLI compiler plugins. Dumping from `nest build` output instead would
-populate the schemas. Until then the generated types cannot catch DTO drift.
+**The contract types requests, not responses.** KAN-83 moved `openapi:dump` to
+`nest build && node dist/scripts/dump-openapi.js`, so the `@nestjs/swagger`
+plugin configured in `nest-cli.json` now runs and all 36 DTO schemas carry
+properties derived from their class-validator decorators. Keep declaring DTOs
+with decorators alone - no DTO uses `@ApiProperty` by hand, and mixing the two
+styles makes the derived schema unpredictable.
 
+The plugin derives DTO *properties*, not return types: 55 of 63 operations still
+have no response schema. So the generated types can type what the client
+**sends** but not what it **receives**, and response shapes in
+`features/*/types.ts` are still hand-written.
 
 **Enum drift is the standing hazard.** The client re-declares server enums as
 string-literal unions in `features/*/types.ts` instead of importing generated
-types. These are known to disagree today — `apps/mobile` sends `APPLIANCES` for a
-request category while `apps/api` accepts only `APPLIANCE`, and the client omits
-`HVAC` entirely. When touching an enum, change both sides, or better, switch the
-call site to the generated types.
+types. A mismatch is a runtime 400, never a compile error, so neither typecheck
+nor the test suite catches one. When touching an enum, change both sides - or
+better, switch the call site to the generated types - then run:
+
+    node .claude/skills/enum-parity/check.mjs
+
+**Case is directional.** Requests are validated uppercase by `@IsEnum`, but
+responses are lowercased on the way out - `toInvitationView`, `toUserPublic` and
+the `@Transform(..., { toPlainOnly: true })` on `User.role`, which covers
+`user.role`, `invitation.role` and `notification.type`. Request status, category
+and priority are uppercase both ways. A client union spanning both directions
+looks correct against whichever half you test; declare two types instead, as
+`features/invitations/types.ts` does.
+
+Two disagreements are outstanding as of 2026-09-06. The client posts a lowercase
+`role` when creating an invitation while `CreateInvitationDto` accepts uppercase
+only, so invites 400 from the app (KAN-85). And `features/expenses/types.ts`
+re-exports the six request categories as `EXPENSE_CATEGORIES`, leaving the
+server's `CLEANING`, `LANDSCAPING` and `GENERAL` unreachable. Both are baselined
+in `.claude/skills/enum-parity/known-drift.json`, so the check reports them
+without failing. Request categories were aligned by KAN-82.
 
 **NativeWind drops `style` as a function.** css-interop spreads the `style` prop
 into a plain object, so `style={({ pressed }) => ...}` silently becomes `{}` at
