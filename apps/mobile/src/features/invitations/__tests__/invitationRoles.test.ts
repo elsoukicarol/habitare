@@ -3,7 +3,7 @@ import en from '@/locales/en.json';
 import { INVITATION_ROLES, type InvitationRole, type InvitationViewRole } from '../types';
 
 /**
- * KAN-85: the API is asymmetric about role case: `CreateInvitationDto` validates with
+ * KAN-88: the API is asymmetric about role case: `CreateInvitationDto` validates with
  * `@IsEnum(Role)` (uppercase), while every response lowercases role on the way
  * out. The client used to carry one lowercase union for both directions, so
  * `POST /invitations` 400'd on every attempt while the list screen looked fine.

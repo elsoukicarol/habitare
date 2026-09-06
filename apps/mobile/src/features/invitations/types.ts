@@ -13,7 +13,7 @@ export type InvitationStatus = (typeof INVITATION_STATUSES)[number];
  * **In:** `CreateInvitationDto` validates with `@IsEnum(Role)`, the raw
  * uppercase TypeScript enum. A lowercase role in a request body is a 400.
  *
- * One type spanning both directions is what broke invitations (KAN-85): the lowercase
+ * One type spanning both directions is what broke invitations (KAN-88): the lowercase
  * response shape was correct, so the union looked right, and the request half
  * was silently wrong.
  */
