@@ -22,10 +22,11 @@ import { t } from '@/lib/i18n';
 import { space } from '@/theme';
 
 import { useCreateInvitation } from '../api';
+import { INVITATION_ROLES } from '../types';
 
 const schema = z.object({
   email: z.string().trim().email('auth.invalidEmail'),
-  role: z.enum(['tenant', 'maintainer']),
+  role: z.enum(INVITATION_ROLES),
   buildingId: z.string().uuid('invitations.selectBuilding'),
   unitId: z.string().uuid().optional(),
 });
@@ -43,7 +44,7 @@ export function NewInvitationScreen() {
 
   const { control, handleSubmit, watch, setValue } = useForm<FormInput>({
     resolver: zodResolver(schema),
-    defaultValues: { email: '', role: 'tenant', buildingId: '', unitId: undefined },
+    defaultValues: { email: '', role: 'TENANT', buildingId: '', unitId: undefined },
     mode: 'onBlur',
   });
 
@@ -61,11 +62,11 @@ export function NewInvitationScreen() {
   // A maintainer may only invite tenants; anyone else may invite tenants or
   // maintainers. Landlord is no longer a role in this app.
   const rolesAllowed: InviteRole[] =
-    callerRole === 'maintainer' ? ['tenant'] : ['tenant', 'maintainer'];
+    callerRole === 'maintainer' ? ['TENANT'] : ['TENANT', 'MAINTAINER'];
 
   const roleOptions: PickerOption<InviteRole>[] = rolesAllowed.map((r) => ({
     value: r,
-    label: capitalize(t(`roles.${r}`, { defaultValue: r })),
+    label: roleLabel(r),
   }));
   const buildingOptions: PickerOption<string>[] = buildingList.map((b) => ({
     value: b.id,
@@ -120,7 +121,7 @@ export function NewInvitationScreen() {
           {rolesAllowed.length > 1 ? (
             <DropdownField
               label={t('invitations.roleLabel')}
-              value={capitalize(t(`roles.${role}`, { defaultValue: role }))}
+              value={roleLabel(role)}
               disabled={create.isPending}
               onPress={() => setSheet('role')}
             />
@@ -134,7 +135,7 @@ export function NewInvitationScreen() {
             onPress={() => setSheet('building')}
           />
 
-          {role === 'tenant' && buildingId ? (
+          {role === 'TENANT' && buildingId ? (
             <DropdownField
               label={t('invitations.unitLabel')}
               value={selectedUnitLabel}
@@ -193,6 +194,15 @@ export function NewInvitationScreen() {
       />
     </Screen>
   );
+}
+
+/**
+ * Role values are uppercase because that is what the API accepts, but the
+ * `roles.*` i18n keys are lowercase. Look up the key, not the wire value.
+ */
+function roleLabel(role: InviteRole): string {
+  const key = role.toLowerCase();
+  return capitalize(t(`roles.${key}`, { defaultValue: key }));
 }
 
 function capitalize(s: string): string {
