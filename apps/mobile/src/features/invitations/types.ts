@@ -3,12 +3,32 @@
 export const INVITATION_STATUSES = ['pending', 'accepted', 'revoked', 'expired'] as const;
 export type InvitationStatus = (typeof INVITATION_STATUSES)[number];
 
-export type InvitationRole = 'tenant' | 'maintainer';
+/**
+ * Roles travel in two different cases, and the direction decides which.
+ *
+ * **Out:** every API response lowercases role — `toInvitationView` for
+ * invitations, the `@Transform(..., { toPlainOnly: true })` on `User.role` for
+ * everything else. Anything read off a response is lowercase.
+ *
+ * **In:** `CreateInvitationDto` validates with `@IsEnum(Role)`, the raw
+ * uppercase TypeScript enum. A lowercase role in a request body is a 400.
+ *
+ * One type spanning both directions is what broke invitations (KAN-85): the lowercase
+ * response shape was correct, so the union looked right, and the request half
+ * was silently wrong.
+ */
+export const INVITATION_ROLES = ['TENANT', 'MAINTAINER'] as const;
+
+/** What the client **sends**. Matches `CreateInvitationDto.role`. */
+export type InvitationRole = (typeof INVITATION_ROLES)[number];
+
+/** What the client **receives**. Matches `toInvitationView`. */
+export type InvitationViewRole = Lowercase<InvitationRole>;
 
 export type InvitationListItem = {
   id: string;
   email: string;
-  role: InvitationRole;
+  role: InvitationViewRole;
   status: InvitationStatus;
   buildingId: string | null;
   unitId: string | null;
