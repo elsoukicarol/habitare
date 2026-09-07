@@ -63,7 +63,14 @@ to everyone working the repo.
 | `vertical-slice` | add or change an endpoint across both apps |
 | `migration` | create, review, run or revert a TypeORM migration |
 | `preflight` | every PR gate, with this repo's known failures separated out |
+| `self-review` | senior-engineer review of your branch before it becomes a PR |
+| `apply-review` | implement the findings that review produced |
 | `open-pr` | PR body written from the diff, plus replicable QA steps |
+
+The review pass runs as the `senior-reviewer` agent in `.claude/agents/`, which
+weights this repo's own failure modes - tenancy scoping, half-finished vertical
+slices, unmapped enum unions. Findings land in `.claude/review/findings.md`
+(gitignored) and `apply-review` consumes them.
 
 ## Module symmetry
 

@@ -17,6 +17,11 @@ git log main..HEAD --oneline
 bash .claude/skills/preflight/run.sh
 ```
 
+Run `/self-review` first if you have not already. **Outstanding blockers gate
+the PR** — if the author chooses to open anyway, the body must name each one
+under a `## Known issues` heading. A blocker that is silently dropped between
+review and PR is worse than one that was never found.
+
 Write the body from the diff you just read, never from the plan you had going in.
 The two diverge, and the diff is what ships.
 
