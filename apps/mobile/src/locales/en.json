@@ -213,6 +213,7 @@
     "closeWithoutResolvingBody": "This cannot be undone. Explain the reason to the tenant.",
     "closeWithoutResolvingConfirm": "Yes, close",
     "closeReason": "Reason",
+    "reasonHint": "At least 10 characters.",
     "evidenceLabel": "Evidence",
     "addEvidence": "Add photo or document",
     "resolveNotesTooShort": "Notes must be at least 20 characters.",

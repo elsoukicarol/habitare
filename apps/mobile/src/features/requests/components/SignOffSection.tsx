@@ -5,7 +5,7 @@ import { Banner, Button, Card, Input, Text } from '@/components/ui';
 import { t } from '@/lib/i18n';
 import { useTheme } from '@/theme';
 
-import type { RequestDetail } from '../types';
+import { REASON_MIN_LENGTH, type RequestDetail } from '../types';
 
 export function SignOffSection({
   request,
@@ -13,12 +13,14 @@ export function SignOffSection({
   onDispute,
   signOffPending,
   disputePending,
+  disputeError,
 }: {
   request: RequestDetail;
   onSignOff: () => void;
   onDispute: (reason: string, notes: string) => void;
   signOffPending: boolean;
   disputePending: boolean;
+  disputeError?: string;
 }) {
   const { colors } = useTheme();
   const [disputing, setDisputing] = useState(false);
@@ -59,6 +61,8 @@ export function SignOffSection({
             value={reason}
             onChangeText={setReason}
             editable={!disputePending}
+            hint={t('requests.reasonHint')}
+            error={disputeError}
           />
           <Input
             label={t('requests.notes')}
@@ -79,9 +83,9 @@ export function SignOffSection({
             <View style={{ flex: 1 }}>
               <Button
                 label={t('common.confirm')}
-                onPress={() => onDispute(reason, notes)}
+                onPress={() => onDispute(reason.trim(), notes)}
                 loading={disputePending}
-                disabled={reason.trim().length === 0}
+                disabled={reason.trim().length < REASON_MIN_LENGTH}
                 fullWidth
               />
             </View>

@@ -50,7 +50,7 @@ import { SignOffSection } from '../components/SignOffSection';
 import { StatusPill } from '../components/StatusPill';
 import { Timeline } from '../components/Timeline';
 import { availableActions, buildActionContext } from '../stateMachine';
-import type { ScheduleProposal } from '../types';
+import { REASON_MIN_LENGTH, type ScheduleProposal } from '../types';
 
 type DetailRoute = RouteProp<{ Detail: { id: string } }, 'Detail'>;
 
@@ -127,7 +127,7 @@ export function RequestDetailScreen() {
         style: 'destructive',
         onPress: () =>
           closeWithout.mutate(
-            { id: request.id, reason: closingReason },
+            { id: request.id, reason: closingReason.trim() },
             {
               onSuccess: () => {
                 setClosingOpen(false);
@@ -261,6 +261,12 @@ export function RequestDetailScreen() {
                         value={closingReason}
                         onChangeText={setClosingReason}
                         editable={!closeWithout.isPending}
+                        hint={t('requests.reasonHint')}
+                        error={
+                          closeWithout.isError && isApiError(closeWithout.error)
+                            ? closeWithout.error.message
+                            : undefined
+                        }
                         multiline
                         numberOfLines={3}
                         style={{ minHeight: 80, textAlignVertical: 'top' }}
@@ -281,7 +287,7 @@ export function RequestDetailScreen() {
                             variant="danger"
                             onPress={confirmClose}
                             loading={closeWithout.isPending}
-                            disabled={closingReason.trim().length < 5}
+                            disabled={closingReason.trim().length < REASON_MIN_LENGTH}
                             fullWidth
                           />
                         </View>
@@ -328,6 +334,9 @@ export function RequestDetailScreen() {
                 request={request}
                 onSignOff={() => signOff.mutate({ id: request.id })}
                 onDispute={(reason, notes) => dispute.mutate({ id: request.id, reason, notes })}
+                disputeError={
+                  dispute.isError && isApiError(dispute.error) ? dispute.error.message : undefined
+                }
                 signOffPending={signOff.isPending}
                 disputePending={dispute.isPending}
               />
