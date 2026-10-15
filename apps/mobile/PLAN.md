@@ -26,7 +26,7 @@ Release A has **25 screens**. Each screen row below names the endpoints it hits;
 | 01.01 | Sign In             | `POST /auth/login` \*, `POST /devices` (after login)                                                                                                                                | 423 → show `lockout_until` countdown  |
 | 01.02 | Home                | `GET /auth/me` (cached), `GET /maintenance-requests?limit=3`, `GET /announcements?limit=3&unreadCount`                                                                              | Uses `tenantContext` from `/auth/me`  |
 | 01.03 | My Requests list    | `GET /maintenance-requests` (infinite)                                                                                                                                              | Filter chips: status enum             |
-| 01.04 | Submit Request      | `POST /maintenance-requests` (multipart `photos[]`) \* → 01.05                                                                                                                      | Client-side 10 MB per-photo guard     |
+| 01.04 | Submit Request      | `POST /maintenance-requests` (multipart `photos`) \* → 01.05                                                                                                                      | Client-side 10 MB per-photo guard     |
 | 01.05 | Request Detail      | `GET /maintenance-requests/:id`, `GET /.../:id/schedule`, `POST /.../:id/comments`, `POST /.../:id/schedule-proposals` _, `POST /.../:id/schedule-proposals/:pid/accept\|decline` _ | One screen, multi-state               |
 | 01.06 | Resolution Sign-off | `GET /.../:id/signoff`, `GET /.../:id/signoff/pdf`, `POST /.../:id/sign-off` (multipart `signedPdf`) \*, `POST /.../:id/dispute`                                                    | Section of 01.05 when status=RESOLVED |
 | 01.07 | Announcements list  | `GET /announcements`, `PATCH /announcements/:id/read` on tap                                                                                                                        | Unread indicator from envelope        |
@@ -40,7 +40,7 @@ Release A has **25 screens**. Each screen row below names the endpoints it hits;
 | 02.01 | Home                        | `GET /auth/me`, `GET /maintenance-requests?status=OPEN&limit=5`, counts from `maintainerContext`           |                                                     |
 | 02.02 | Buildings list              | `GET /buildings`                                                                                           | Scoped to assigned buildings                        |
 | 02.03 | Request Detail (maintainer) | Same as 01.05 + `POST /.../:id/acknowledge` _, `POST /.../:id/close-without-resolving` _                   | Action set differs by role                          |
-| 02.04 | Resolve Request             | `POST /.../:id/resolve` (multipart `evidence[]`, `autoGeneratePdf`, optional custom PDF) \* → 02.03        | `notes` ≥ 20 chars                                  |
+| 02.04 | Resolve Request             | `POST /.../:id/resolve` (multipart `evidence`, `autoGeneratePdf`, optional custom PDF) \* → 02.03        | `notes` ≥ 20 chars                                  |
 | 02.05 | Expenses list               | `GET /expenses?buildingId=...`, `GET /expenses/summary?from&to`, `POST /expenses` (multipart `receipt`) \* | Maintainer sees own only                            |
 | 02.06 | Create Announcement         | `POST /announcements` \*, `GET /buildings/:id/units` (for audience picker)                                 | Audience: all vs `unitIds[]` (note backend DTO gap) |
 | 02.07 | Invitations sent            | `GET /invitations`, `POST /invitations` \*, `POST /invitations/:id/resend`, `DELETE /invitations/:id`      |                                                     |
@@ -240,7 +240,7 @@ export const useRequestList = (params: ListParams) =>
 
 **Zod validation**: only at boundaries where drift is likely (login response, `/auth/me`). Don't validate every list response — trust openapi-typescript for shape correctness.
 
-**Multipart uploads**: `FormData` with exact backend field names — `photos[]`, `evidence[]`, `receipt`, `signedPdf`, `attachments[]`. Pre-upload client check: each file ≤ 10 MB; allowed MIME types `image/jpeg|png|webp` + `application/pdf`.
+**Multipart uploads**: `FormData` with exact backend field names — `photos`, `evidence`, `receipt`, `signedPdf`, `attachments[]`. Pre-upload client check: each file ≤ 10 MB; allowed MIME types `image/jpeg|png|webp` + `application/pdf`.
 
 ---
 
