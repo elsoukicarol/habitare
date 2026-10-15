@@ -1,0 +1,21 @@
+# Local S3-compatible storage for file uploads (request photos, evidence,
+# signed PDFs, receipts). Dev only - production uses real AWS S3.
+#
+#   npm run storage      # start it; the habitare-dev bucket is created on boot
+#
+# S3Mock accepts any credentials and does not verify signatures. MinIO no longer
+# publishes public images, which is why it is not used here.
+services:
+  s3:
+    image: adobe/s3mock:4.7.0
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: habitare-dev
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /data
+      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: "true"
+    ports:
+      - "9090:9090"
+    volumes:
+      - s3-data:/data
+
+volumes:
+  s3-data:
