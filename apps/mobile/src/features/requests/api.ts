@@ -106,7 +106,7 @@ export function useCreateRequest() {
       form.append('category', input.category);
       form.append('priority', input.priority);
       for (const photo of input.photos) {
-        form.append('photos[]', {
+        form.append('photos', {
           uri: photo.uri,
           name: photo.name,
           type: photo.type,
@@ -153,7 +153,7 @@ export function useResolveRequest() {
       form.append('notes', input.notes);
       form.append('autoGeneratePdf', String(input.autoGeneratePdf ?? true));
       for (const file of input.evidence) {
-        form.append('evidence[]', {
+        form.append('evidence', {
           uri: file.uri,
           name: file.name,
           type: file.type,
