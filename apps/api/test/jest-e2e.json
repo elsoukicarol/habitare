@@ -9,7 +9,7 @@
   "transformIgnorePatterns": ["node_modules/(?!uuid)"],
   "moduleNameMapper": {
     "^uuid$": "uuid",
-    "^pg-boss$": "<rootDir>/test/pg-boss.stub.ts"
+    "^pg-boss$": "<rootDir>/pg-boss.stub.ts"
   },
   "setupFiles": ["<rootDir>/setup-env.ts"],
   "testTimeout": 30000,
