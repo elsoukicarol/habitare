@@ -4,11 +4,11 @@ import { APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { declaresAuthThrottle } from './common/throttle/auth-throttle';
 import { getDatabaseConfig } from './config/database.config';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { AuthModule } from './modules/auth/auth.module';
-import { AuthController } from './modules/auth/auth.controller';
 import { UsersModule } from './modules/users/users.module';
 import { BuildingsModule } from './modules/buildings/buildings.module';
 import { RequestsModule } from './modules/requests/requests.module';
@@ -33,12 +33,13 @@ import { HealthModule } from './health/health.module';
     ThrottlerModule.forRoot([
       { name: 'default', ttl: 60000, limit: 100 },
       // Every named throttler applies to every route; @Throttle only overrides
-      // its limits. Without skipIf this 10/min login limit caps the whole API.
+      // its limits. Without skipIf this 10/min limit would cap the whole API,
+      // so it applies only where a route opts in with @Throttle({ auth }).
       {
         name: 'auth',
         ttl: 60000,
         limit: 10,
-        skipIf: (ctx) => ctx.getClass() !== AuthController,
+        skipIf: (ctx) => !declaresAuthThrottle(ctx),
       },
     ]),
     S3Module,

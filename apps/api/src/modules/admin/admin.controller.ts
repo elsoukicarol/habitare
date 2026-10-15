@@ -28,6 +28,7 @@ import { AssignTenantToUnitDto } from './dto/assign-tenant-to-unit.dto';
 import { CreateUnitDto } from '../buildings/dto/create-unit.dto';
 import { RegisterDto } from '../auth/dto/register.dto';
 import { Public } from '../../common/decorators/public.decorator';
+import { AuthThrottle } from '../../common/throttle/auth-throttle';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '../../common/enums';
@@ -45,6 +46,7 @@ export class AdminController {
 
   @Post('bootstrap')
   @Public()
+  @AuthThrottle()
   @ApiOperation({
     summary: 'First-time super-admin bootstrap (public; fails if one exists)',
     description:
