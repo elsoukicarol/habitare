@@ -8,6 +8,7 @@ import { getDatabaseConfig } from './config/database.config';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { AuthModule } from './modules/auth/auth.module';
+import { AuthController } from './modules/auth/auth.controller';
 import { UsersModule } from './modules/users/users.module';
 import { BuildingsModule } from './modules/buildings/buildings.module';
 import { RequestsModule } from './modules/requests/requests.module';
@@ -31,7 +32,14 @@ import { HealthModule } from './health/health.module';
     EventEmitterModule.forRoot(),
     ThrottlerModule.forRoot([
       { name: 'default', ttl: 60000, limit: 100 },
-      { name: 'auth', ttl: 60000, limit: 10 },
+      // Every named throttler applies to every route; @Throttle only overrides
+      // its limits. Without skipIf this 10/min login limit caps the whole API.
+      {
+        name: 'auth',
+        ttl: 60000,
+        limit: 10,
+        skipIf: (ctx) => ctx.getClass() !== AuthController,
+      },
     ]),
     S3Module,
     AttachmentsModule,
