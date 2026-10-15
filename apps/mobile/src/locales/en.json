@@ -259,6 +259,7 @@
     "audienceSpecificUnits": "Specific units",
     "scheduledFor": "Scheduled for (optional)",
     "scheduledPlaceholder": "Send now",
+    "scheduledLabel": "Scheduled · {{date}}",
     "selectBuilding": "Select a building.",
     "type": {
       "GENERAL": "General",

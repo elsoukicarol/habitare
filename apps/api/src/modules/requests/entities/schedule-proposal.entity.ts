@@ -37,7 +37,7 @@ export class ScheduleProposal {
   @JoinColumn({ name: 'proposed_by_id' })
   proposedBy: User;
 
-  @Column({ name: 'proposed_date', type: 'timestamp' })
+  @Column({ name: 'proposed_date', type: 'timestamptz' })
   proposedDate: Date;
 
   @Column({ type: 'text', nullable: true })

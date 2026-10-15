@@ -11,7 +11,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, IsNull, Repository } from 'typeorm';
+import { DataSource, In, IsNull, Repository, Not } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { createHash, randomBytes } from 'crypto';
 import { UsersService } from '../users/users.service';
@@ -279,7 +279,11 @@ export class AuthService {
           where: { tenantId: userId, signed: false },
         }),
         this.dataSource.getRepository(AnnouncementRecipient).count({
-          where: { tenantId: userId, readAt: IsNull() },
+          where: {
+            tenantId: userId,
+            readAt: IsNull(),
+            announcement: { publishedAt: Not(IsNull()) },
+          },
         }),
       ]);
 

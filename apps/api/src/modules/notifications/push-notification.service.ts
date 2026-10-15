@@ -10,8 +10,13 @@ import {
 } from './interfaces/notification-channel.interface';
 import { initializeFirebase } from '../../config/firebase.config';
 
+// FCM's sendEachForMulticast rejects more than 500 tokens per call.
+const FCM_MULTICAST_LIMIT = 500;
+
 @Injectable()
-export class PushNotificationService implements NotificationChannel, OnModuleInit {
+export class PushNotificationService
+  implements NotificationChannel, OnModuleInit
+{
   private messaging: admin.messaging.Messaging | null = null;
   private readonly logger = new Logger(PushNotificationService.name);
 
@@ -98,17 +103,29 @@ export class PushNotificationService implements NotificationChannel, OnModuleIni
   ): Promise<void> {
     if (!this.messaging) return;
 
-    try {
-      await this.messaging.sendEachForMulticast({
-        tokens,
-        notification: {
-          title: payload.title,
-          body: payload.body,
-        },
-        data: payload.data,
-      });
-    } catch (error) {
-      this.logger.error('Failed to send push notification', error);
+    for (let i = 0; i < tokens.length; i += FCM_MULTICAST_LIMIT) {
+      try {
+        await this.messaging.sendEachForMulticast({
+          tokens: tokens.slice(i, i + FCM_MULTICAST_LIMIT),
+          notification: {
+            title: payload.title,
+            body: payload.body,
+          },
+          data: payload.data,
+          ...(payload.urgent
+            ? {
+                android: { priority: 'high' as const },
+                // Needs the Time Sensitive Notifications entitlement in the
+                // iOS app; without it iOS treats the push as active.
+                apns: {
+                  payload: { aps: { 'interruption-level': 'time-sensitive' } },
+                },
+              }
+            : {}),
+        });
+      } catch (error) {
+        this.logger.error('Failed to send push notification', error);
+      }
     }
   }
 }

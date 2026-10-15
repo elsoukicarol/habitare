@@ -5,11 +5,13 @@ import { AnnouncementsController } from './announcements.controller';
 import { Announcement } from './entities/announcement.entity';
 import { AnnouncementRecipient } from './entities/announcement-recipient.entity';
 import { BuildingsModule } from '../buildings/buildings.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Announcement, AnnouncementRecipient]),
     BuildingsModule,
+    NotificationsModule,
   ],
   controllers: [AnnouncementsController],
   providers: [AnnouncementsService],

@@ -2,34 +2,44 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
+  OnApplicationBootstrap,
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
-import { EventEmitter2 } from '@nestjs/event-emitter';
+import { DataSource, In, IsNull, Not, Repository } from 'typeorm';
 import { Announcement } from './entities/announcement.entity';
 import { AnnouncementRecipient } from './entities/announcement-recipient.entity';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
 import { BuildingsService } from '../buildings/buildings.service';
 import { User } from '../users/entities/user.entity';
 import { Role } from '../../common/enums';
-import { safeEmit } from '../../common/events/safe-emit';
+import { JobsService, QUEUES } from '../../common/jobs/jobs.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   paginate,
   Paginated,
   PaginationQueryDto,
 } from '../../common/pagination/pagination-query.dto';
 
+type PublishJob = { announcementId: string };
+
 @Injectable()
-export class AnnouncementsService {
+export class AnnouncementsService implements OnApplicationBootstrap {
   constructor(
     @InjectRepository(Announcement)
     private readonly announcementsRepository: Repository<Announcement>,
     @InjectRepository(AnnouncementRecipient)
     private readonly recipientsRepository: Repository<AnnouncementRecipient>,
     private readonly buildingsService: BuildingsService,
-    private readonly eventEmitter: EventEmitter2,
+    private readonly notificationsService: NotificationsService,
+    private readonly jobs: JobsService,
     @InjectDataSource() private readonly dataSource: DataSource,
   ) {}
+
+  async onApplicationBootstrap(): Promise<void> {
+    await this.jobs.work<PublishJob>(QUEUES.ANNOUNCEMENT_PUBLISH, (job) =>
+      this.publish(job.announcementId),
+    );
+  }
 
   async create(
     user: User,
@@ -59,6 +69,14 @@ export class AnnouncementsService {
       tenantIds = buildingTenantIds;
     }
 
+    // A scheduled announcement is held back - no notification, invisible to
+    // tenants - until its publish job runs. A time already past publishes now.
+    const now = new Date();
+    const scheduledDate = createAnnouncementDto.scheduledDate
+      ? new Date(createAnnouncementDto.scheduledDate)
+      : null;
+    const publishNow = !scheduledDate || scheduledDate <= now;
+
     const saved = await this.dataSource.transaction(async (manager) => {
       const announcementRepo = manager.getRepository(Announcement);
       const recipientRepo = manager.getRepository(AnnouncementRecipient);
@@ -67,9 +85,8 @@ export class AnnouncementsService {
         announcementRepo.create({
           ...createAnnouncementDto,
           createdById: user.id,
-          scheduledDate: createAnnouncementDto.scheduledDate
-            ? new Date(createAnnouncementDto.scheduledDate)
-            : null,
+          scheduledDate,
+          publishedAt: publishNow ? now : null,
         }),
       );
 
@@ -84,15 +101,50 @@ export class AnnouncementsService {
         );
       }
 
+      await this.jobs.enqueue<PublishJob>(
+        manager,
+        QUEUES.ANNOUNCEMENT_PUBLISH,
+        { announcementId: savedAnnouncement.id },
+        {
+          startAfter: publishNow ? undefined : scheduledDate,
+          singletonKey: savedAnnouncement.id,
+        },
+      );
+
       return savedAnnouncement;
     });
 
-    safeEmit(this.eventEmitter, 'announcement.created', {
-      announcement: saved,
-      tenantIds,
-    });
-
     return saved;
+  }
+
+  /**
+   * Publish job: make the announcement visible, then notify every recipient
+   * not yet notified. Safe to retry - a rerun only reaches the remainder.
+   */
+  async publish(announcementId: string): Promise<void> {
+    const announcement = await this.announcementsRepository.findOne({
+      where: { id: announcementId },
+    });
+    if (!announcement) return; // deleted before its time
+
+    if (!announcement.publishedAt) {
+      await this.announcementsRepository.update(
+        { id: announcementId, publishedAt: IsNull() },
+        { publishedAt: new Date() },
+      );
+    }
+
+    const pending = await this.recipientsRepository.find({
+      where: { announcementId, notifiedAt: IsNull() },
+    });
+    if (pending.length === 0) return;
+
+    const tenantIds = pending.map((r) => r.tenantId);
+    await this.notificationsService.notifyAnnouncement(announcement, tenantIds);
+    await this.recipientsRepository.update(
+      { announcementId, tenantId: In(tenantIds) },
+      { notifiedAt: new Date() },
+    );
   }
 
   async findForTenant(
@@ -103,9 +155,9 @@ export class AnnouncementsService {
     const skip = (page - 1) * limit;
 
     const [recipients, total] = await this.recipientsRepository.findAndCount({
-      where: { tenantId },
+      where: { tenantId, announcement: { publishedAt: Not(IsNull()) } },
       relations: ['announcement', 'announcement.createdBy'],
-      order: { createdAt: 'DESC' },
+      order: { announcement: { publishedAt: 'DESC' } },
       skip,
       take: limit,
     });
@@ -152,7 +204,7 @@ export class AnnouncementsService {
       const isRecipient = announcement.recipients?.some(
         (r) => r.tenantId === user.id,
       );
-      if (!isRecipient) {
+      if (!isRecipient || !announcement.publishedAt) {
         throw new NotFoundException('Announcement not found');
       }
     } else if (user.role === Role.MAINTAINER) {
