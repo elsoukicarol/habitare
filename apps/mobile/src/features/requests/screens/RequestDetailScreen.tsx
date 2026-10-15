@@ -50,7 +50,7 @@ import { SignOffSection } from '../components/SignOffSection';
 import { StatusPill } from '../components/StatusPill';
 import { Timeline } from '../components/Timeline';
 import { availableActions, buildActionContext } from '../stateMachine';
-import { REASON_MIN_LENGTH, type ScheduleProposal } from '../types';
+import { REASON_MAX_LENGTH, REASON_MIN_LENGTH, type ScheduleProposal } from '../types';
 
 type DetailRoute = RouteProp<{ Detail: { id: string } }, 'Detail'>;
 
@@ -262,6 +262,7 @@ export function RequestDetailScreen() {
                         onChangeText={setClosingReason}
                         editable={!closeWithout.isPending}
                         hint={t('requests.reasonHint')}
+                        maxLength={REASON_MAX_LENGTH}
                         error={
                           closeWithout.isError && isApiError(closeWithout.error)
                             ? closeWithout.error.message
@@ -278,6 +279,7 @@ export function RequestDetailScreen() {
                           onPress={() => {
                             setClosingOpen(false);
                             setClosingReason('');
+                            closeWithout.reset();
                           }}
                           fullWidth
                         />
@@ -334,6 +336,7 @@ export function RequestDetailScreen() {
                 request={request}
                 onSignOff={() => signOff.mutate({ id: request.id })}
                 onDispute={(reason, notes) => dispute.mutate({ id: request.id, reason, notes })}
+                onDisputeCancel={() => dispute.reset()}
                 disputeError={
                   dispute.isError && isApiError(dispute.error) ? dispute.error.message : undefined
                 }

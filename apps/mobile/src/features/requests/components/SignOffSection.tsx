@@ -5,12 +5,13 @@ import { Banner, Button, Card, Input, Text } from '@/components/ui';
 import { t } from '@/lib/i18n';
 import { useTheme } from '@/theme';
 
-import { REASON_MIN_LENGTH, type RequestDetail } from '../types';
+import { REASON_MAX_LENGTH, REASON_MIN_LENGTH, type RequestDetail } from '../types';
 
 export function SignOffSection({
   request,
   onSignOff,
   onDispute,
+  onDisputeCancel,
   signOffPending,
   disputePending,
   disputeError,
@@ -18,6 +19,7 @@ export function SignOffSection({
   request: RequestDetail;
   onSignOff: () => void;
   onDispute: (reason: string, notes: string) => void;
+  onDisputeCancel: () => void;
   signOffPending: boolean;
   disputePending: boolean;
   disputeError?: string;
@@ -62,6 +64,7 @@ export function SignOffSection({
             onChangeText={setReason}
             editable={!disputePending}
             hint={t('requests.reasonHint')}
+            maxLength={REASON_MAX_LENGTH}
             error={disputeError}
           />
           <Input
@@ -77,7 +80,10 @@ export function SignOffSection({
             <Button
               label={t('common.cancel')}
               variant="secondary"
-              onPress={() => setDisputing(false)}
+              onPress={() => {
+                setDisputing(false);
+                onDisputeCancel();
+              }}
               fullWidth
             />
             <View style={{ flex: 1 }}>

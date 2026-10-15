@@ -96,6 +96,7 @@ export type RequestDetail = RequestListItem & {
   resolutionNotes?: string;
 };
 
-// @MinLength on the server's CloseRequestDto and DisputeRequestDto. A shorter
-// reason is a 400.
+// @MinLength / @MaxLength on the server's CloseRequestDto and DisputeRequestDto.
+// A reason outside these bounds is a 400.
 export const REASON_MIN_LENGTH = 10;
+export const REASON_MAX_LENGTH = 500;
