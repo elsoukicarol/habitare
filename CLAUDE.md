@@ -148,6 +148,8 @@ confirmed visit). Rules that keep it correct:
   swallow errors, so the job would never see a failure.
 - Prefer checking at run time over cancelling: a visit reminder carries the
   visit time it was made for and drops itself if the request moved on.
+- Deduplicate with `dedupeKey`, which becomes the job id. pg-boss's own
+  `singletonKey` does nothing on a standard queue.
 - pg-boss creates and migrates its own `pgboss` schema on startup, outside
   TypeORM migrations.
 - pg-boss is ESM-only. Node loads it, Jest cannot, so both Jest configs map it

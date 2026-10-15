@@ -107,7 +107,7 @@ export class AnnouncementsService implements OnApplicationBootstrap {
         { announcementId: savedAnnouncement.id },
         {
           startAfter: publishNow ? undefined : scheduledDate,
-          singletonKey: savedAnnouncement.id,
+          dedupeKey: savedAnnouncement.id,
         },
       );
 
@@ -120,6 +120,10 @@ export class AnnouncementsService implements OnApplicationBootstrap {
   /**
    * Publish job: make the announcement visible, then notify every recipient
    * not yet notified. Safe to retry - a rerun only reaches the remainder.
+   *
+   * Recipients were chosen at creation, possibly weeks earlier. Anyone who has
+   * since left the building is dropped here - no notification, and no row, so
+   * the announcement never shows in their feed.
    */
   async publish(announcementId: string): Promise<void> {
     const announcement = await this.announcementsRepository.findOne({
@@ -139,7 +143,28 @@ export class AnnouncementsService implements OnApplicationBootstrap {
     });
     if (pending.length === 0) return;
 
-    const tenantIds = pending.map((r) => r.tenantId);
+    const residents = new Set(
+      (
+        await this.buildingsService.findTenantsByBuilding(
+          announcement.buildingId,
+        )
+      ).map((ut) => ut.tenantId),
+    );
+    const departed = pending
+      .filter((r) => !residents.has(r.tenantId))
+      .map((r) => r.tenantId);
+    if (departed.length > 0) {
+      await this.recipientsRepository.delete({
+        announcementId,
+        tenantId: In(departed),
+      });
+    }
+
+    const tenantIds = pending
+      .map((r) => r.tenantId)
+      .filter((id) => residents.has(id));
+    if (tenantIds.length === 0) return;
+
     await this.notificationsService.notifyAnnouncement(announcement, tenantIds);
     await this.recipientsRepository.update(
       { announcementId, tenantId: In(tenantIds) },

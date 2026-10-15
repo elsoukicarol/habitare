@@ -20,12 +20,21 @@ const LEAD_MS: Record<ReminderKind, number> = {
   '5m': 5 * 60 * 1000,
 };
 
+// A visit can be live on an in-progress request, or on a disputed one, where
+// the technician returns to finish the job.
+const VISIT_STATUSES: RequestStatus[] = [
+  RequestStatus.IN_PROGRESS,
+  RequestStatus.DISPUTED,
+];
+
 /**
  * Reminds the tenant 24 hours and 5 minutes before a confirmed visit.
  *
  * Reminders are never cancelled. Each job carries the visit time it was made
  * for, and is dropped when it runs if the request has moved on - rescheduled,
- * resolved or closed. A reschedule simply enqueues a fresh pair.
+ * resolved or closed - or if it runs only after the visit time (an outage or
+ * retry backoff), when the reminder would be wrong. A reschedule simply
+ * enqueues a fresh pair.
  */
 @Injectable()
 export class VisitRemindersService implements OnApplicationBootstrap {
@@ -57,18 +66,20 @@ export class VisitRemindersService implements OnApplicationBootstrap {
         manager,
         QUEUES.VISIT_REMINDER,
         { requestId, visitAt: iso, kind },
-        { startAfter, singletonKey: `${requestId}:${iso}:${kind}` },
+        { startAfter, dedupeKey: `${requestId}:${iso}:${kind}` },
       );
     }
   }
 
-  async remind(job: VisitReminderJob): Promise<void> {
+  async remind(job: VisitReminderJob, now = new Date()): Promise<void> {
+    if (new Date(job.visitAt) <= now) return; // too late to be useful
+
     const request = await this.requestsRepository.findOne({
       where: { id: job.requestId },
     });
     if (
       !request ||
-      request.status !== RequestStatus.IN_PROGRESS ||
+      !VISIT_STATUSES.includes(request.status) ||
       request.scheduledDate?.toISOString() !== job.visitAt
     ) {
       return; // stale

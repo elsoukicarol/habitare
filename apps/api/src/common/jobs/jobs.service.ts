@@ -5,6 +5,7 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { createHash } from 'node:crypto';
 import { PgBoss, type Db } from 'pg-boss';
 import { EntityManager } from 'typeorm';
 
@@ -18,7 +19,12 @@ export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
 export interface EnqueueOptions {
   /** Run no earlier than this. Omitted means as soon as a worker is free. */
   startAfter?: Date;
-  singletonKey?: string;
+  /**
+   * Enqueueing again with the same key is a no-op while the first job is still
+   * retained. pg-boss's `singletonKey` would not do this on a standard queue,
+   * so the key becomes the job's id instead, and pg-boss ignores the duplicate.
+   */
+  dedupeKey?: string;
 }
 
 /**
@@ -74,7 +80,10 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
     options: EnqueueOptions = {},
   ): Promise<void> {
     await this.boss.send(queue, data, {
-      ...options,
+      startAfter: options.startAfter,
+      id: options.dedupeKey
+        ? deterministicId(`${queue}:${options.dedupeKey}`)
+        : undefined,
       db: transactionDb(manager),
     });
   }
@@ -91,6 +100,16 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
       for (const job of jobs) await handler(job.data);
     });
   }
+}
+
+// A UUID derived from `name` (version-5 layout over SHA-1), as pg-boss job ids
+// must be UUIDs.
+function deterministicId(name: string): string {
+  const hash = createHash('sha1').update(name).digest();
+  hash[6] = (hash[6] & 0x0f) | 0x50;
+  hash[8] = (hash[8] & 0x3f) | 0x80;
+  const hex = hash.subarray(0, 16).toString('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 // pg-boss's `db` option: anything that can run SQL, here the transaction.

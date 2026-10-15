@@ -5,6 +5,7 @@ import { buildScenario } from './fixtures';
 import { AnnouncementsService } from '../src/modules/announcements/announcements.service';
 import { RequestsService } from '../src/modules/requests/requests.service';
 import { VisitRemindersService } from '../src/modules/requests/visit-reminders.service';
+import { BuildingsService } from '../src/modules/buildings/buildings.service';
 import { Notification } from '../src/modules/notifications/entities/notification.entity';
 import { AnnouncementType } from '../src/common/enums';
 
@@ -20,6 +21,7 @@ describe('Scheduled notifications (integration, real DB)', () => {
   let announcements: AnnouncementsService;
   let requests: RequestsService;
   let reminders: VisitRemindersService;
+  let buildings: BuildingsService;
 
   const notificationsFor = (referenceId: string) =>
     dataSource.getRepository(Notification).find({ where: { referenceId } });
@@ -29,6 +31,7 @@ describe('Scheduled notifications (integration, real DB)', () => {
     announcements = app.get(AnnouncementsService);
     requests = app.get(RequestsService);
     reminders = app.get(VisitRemindersService);
+    buildings = app.get(BuildingsService);
   });
 
   afterAll(async () => {
@@ -69,6 +72,33 @@ describe('Scheduled notifications (integration, real DB)', () => {
       // A retried job must not notify again.
       await announcements.publish(created.id);
       expect(await notificationsFor(created.id)).toHaveLength(1);
+    });
+
+    it('a tenant who moves out before the scheduled time is never notified and never sees it', async () => {
+      const { maintainer, tenant, building, unit } =
+        await buildScenario(dataSource);
+      const created = await announcements.create(maintainer, {
+        buildingId: building.id,
+        title: 'New door code',
+        message: 'The entrance code changes to 4821.',
+        type: AnnouncementType.GENERAL,
+        scheduledDate: inDays(30).toISOString(),
+      });
+
+      await buildings.removeTenant(
+        building.id,
+        unit.id,
+        tenant.id,
+        maintainer.id,
+      );
+      await announcements.publish(created.id);
+
+      expect(await notificationsFor(created.id)).toHaveLength(0);
+      const feed = await announcements.findForTenant(tenant.id);
+      expect(feed.data).toHaveLength(0);
+      await expect(
+        announcements.findById(created.id, tenant),
+      ).rejects.toMatchObject({ status: 404 });
     });
 
     it('an announcement without a date is visible to tenants immediately', async () => {

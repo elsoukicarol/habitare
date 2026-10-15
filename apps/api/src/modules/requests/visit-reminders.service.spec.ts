@@ -93,7 +93,7 @@ describe('VisitRemindersService', () => {
 
     it('notifies the tenant when the visit is still on', async () => {
       repo.findOne.mockResolvedValue(request());
-      await service.remind(job);
+      await service.remind(job, NOW);
 
       expect(notifications.notifyVisitReminder).toHaveBeenCalledWith(
         expect.objectContaining({ id: 'req-1', tenantId: 'tenant-1' }),
@@ -105,25 +105,40 @@ describe('VisitRemindersService', () => {
       repo.findOne.mockResolvedValue(
         request({ scheduledDate: new Date('2026-10-21T10:00:00.000Z') }),
       );
-      await service.remind(job);
+      await service.remind(job, NOW);
 
       expect(notifications.notifyVisitReminder).not.toHaveBeenCalled();
     });
 
-    it.each([
-      RequestStatus.RESOLVED,
-      RequestStatus.CLOSED,
-      RequestStatus.DISPUTED,
-    ])('drops the reminder when the request is %s', async (status) => {
-      repo.findOne.mockResolvedValue(request({ status }));
-      await service.remind(job);
+    it.each([RequestStatus.RESOLVED, RequestStatus.CLOSED])(
+      'drops the reminder when the request is %s',
+      async (status) => {
+        repo.findOne.mockResolvedValue(request({ status }));
+        await service.remind(job, NOW);
+
+        expect(notifications.notifyVisitReminder).not.toHaveBeenCalled();
+      },
+    );
+
+    it('reminds for a return visit on a disputed request', async () => {
+      repo.findOne.mockResolvedValue(
+        request({ status: RequestStatus.DISPUTED }),
+      );
+      await service.remind(job, NOW);
+
+      expect(notifications.notifyVisitReminder).toHaveBeenCalled();
+    });
+
+    it('drops a reminder that only runs after the visit time', async () => {
+      repo.findOne.mockResolvedValue(request());
+      await service.remind(job, new Date('2026-10-20T10:01:00.000Z'));
 
       expect(notifications.notifyVisitReminder).not.toHaveBeenCalled();
     });
 
     it('drops the reminder when the request no longer exists', async () => {
       repo.findOne.mockResolvedValue(null);
-      await service.remind(job);
+      await service.remind(job, NOW);
 
       expect(notifications.notifyVisitReminder).not.toHaveBeenCalled();
     });
