@@ -27,6 +27,7 @@ import { S3Service } from '../../common/services/s3.service';
 import { Role, RequestStatus, ScheduleStatus } from '../../common/enums';
 import { User } from '../users/entities/user.entity';
 import { assertCanAccessRequest } from '../../common/tenancy/tenancy';
+import type { ScheduleProposedEvent } from './schedule-events';
 import { logTimelineEvent } from './timeline';
 import { RequestTimelineEventType } from './entities/request-timeline-event.entity';
 import { DisputeRequestDto } from './dto/dispute-request.dto';
@@ -525,10 +526,15 @@ export class RequestsService {
       },
     );
 
+    const event: ScheduleProposedEvent = {
+      request,
+      proposal: saved,
+      proposedBy: user,
+    };
     safeEmit(
       this.eventEmitter,
       isCounter ? 'schedule.counterProposed' : 'schedule.proposed',
-      { request, proposal: saved, proposedBy: user },
+      event,
     );
 
     return saved;

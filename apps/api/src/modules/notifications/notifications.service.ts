@@ -6,6 +6,7 @@ import { Notification } from './entities/notification.entity';
 import { NotificationType } from '../../common/enums';
 import { PushNotificationService } from './push-notification.service';
 import type { NotificationPayload } from './interfaces/notification-channel.interface';
+import type { ScheduleProposedEvent } from '../requests/schedule-events';
 
 interface DeepLinkView {
   requestId?: string;
@@ -166,7 +167,7 @@ export class NotificationsService {
   }
 
   @OnEvent('schedule.proposed')
-  async handleScheduleProposed(payload: { request: any; proposal: any; proposedBy: any }) {
+  async handleScheduleProposed(payload: ScheduleProposedEvent) {
     const { request, proposal, proposedBy } = payload;
     const formatted = this.formatDate(proposal.proposedDate);
 
@@ -174,6 +175,8 @@ export class NotificationsService {
     const recipientId = proposedBy.id === request.tenantId
       ? request.unit.building.maintainerId
       : request.tenantId;
+    // A building can be unassigned; there is no maintainer to notify then.
+    if (!recipientId) return;
 
     let body = `A repair for "${request.title}" has been proposed for ${formatted}.`;
     if (proposal.notes) {
@@ -207,14 +210,16 @@ export class NotificationsService {
   }
 
   @OnEvent('schedule.counterProposed')
-  async handleScheduleCounterProposed(payload: { request: any; proposal: any; counterProposedBy: any }) {
-    const { request, proposal, counterProposedBy } = payload;
+  async handleScheduleCounterProposed(payload: ScheduleProposedEvent) {
+    const { request, proposal, proposedBy } = payload;
     const formatted = this.formatDate(proposal.proposedDate);
 
     // Notify the other party about the counter-proposal
-    const recipientId = counterProposedBy.id === request.tenantId
+    const recipientId = proposedBy.id === request.tenantId
       ? request.unit.building.maintainerId
       : request.tenantId;
+    // A building can be unassigned; there is no maintainer to notify then.
+    if (!recipientId) return;
 
     let body = `A new time has been counter-proposed for "${request.title}": ${formatted}.`;
     if (proposal.notes) {

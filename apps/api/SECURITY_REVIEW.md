@@ -17,9 +17,8 @@ The `LANDLORD`/owner role that some findings mention has been removed
 ([migration](src/migrations/1782940436027-RemoveLandlordRole.ts)). The roles are
 now `SUPER_ADMIN`, `MAINTAINER` and `TENANT`.
 
-**Totals: 25 resolved, 6 partially resolved, 14 open.** All 5 critical findings
-are resolved. The 2 open high findings are refresh-token revocation (H5) and
-untyped event payloads (H14).
+**Totals: 25 resolved, 7 partially resolved, 13 open.** All 5 critical findings
+are resolved. The one open high finding is refresh-token revocation (H5).
 
 ## Summary
 
@@ -43,7 +42,7 @@ untyped event payloads (H14).
 | H11 | N+1 queries and join fan-out in building lists | 🟠 High | Partially resolved |
 | H12 | No pagination on list endpoints | 🟠 High | Partially resolved |
 | H13 | Missing indexes on hot `WHERE` clauses | 🟠 High | Resolved |
-| H14 | `any` in event payloads and DTOs | 🟠 High | **Open** |
+| H14 | `any` in event payloads and DTOs | 🟠 High | Partially resolved |
 | M1 | `markAsRead` throws a bare `Error` | 🟡 Medium | Resolved |
 | M2 | Role dispatch in `BuildingsController` | 🟡 Medium | **Open** |
 | M3 | `simple-array` columns for file references | 🟡 Medium | Resolved |
@@ -251,17 +250,19 @@ The baseline migration indexes every hot path the audit named:
 ([baseline migration](src/migrations/1776474682510-Baseline.ts#L12-L60)).
 Indexes on `users.role` and `users.isActive` are still missing; see L8.
 
-### H14. `any` in event payloads and DTOs: **Open**
-Event listeners still declare their payloads as `any`
-([notifications.service.ts](src/modules/notifications/notifications.service.ts#L123-L260)),
-and several `as any` casts remain in the admin and auth code. The risk the
-audit described has happened. The `schedule.counterProposed` listener reads
-`counterProposedBy`
-([notifications.service.ts](src/modules/notifications/notifications.service.ts#L209-L215)),
-but the emitter sends `proposedBy`
-([requests.service.ts](src/modules/requests/requests.service.ts#L528-L532)).
-The listener throws, `safeEmit` logs the error, and the counter-proposal
-notification is never sent.
+### H14. `any` in event payloads and DTOs: Partially resolved
+The risk the audit described did happen: the `schedule.counterProposed`
+listener read `counterProposedBy` from a payload that carried `proposedBy`,
+threw, and `safeEmit` logged and dropped every counter-proposal notification.
+Both schedule-proposal events now share one payload type,
+[`ScheduleProposedEvent`](src/modules/requests/schedule-events.ts), used by the
+emitter and both listeners, so a renamed field is a compile error. Tested in
+[schedule-flow.e2e-spec.ts](test/schedule-flow.e2e-spec.ts).
+
+Still open: the other listeners (`request.*`, `schedule.accepted`,
+`signoff.*`) declare their payloads with `any`
+([notifications.service.ts](src/modules/notifications/notifications.service.ts#L123-L270)),
+and several `as any` casts remain in the admin and auth code.
 
 ---
 
