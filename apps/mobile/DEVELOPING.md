@@ -911,8 +911,9 @@ Total: ~15 lines of new code, fully typed, fully translatable.
 - **End-to-end flows** — Maestro is the planned tool; nothing is wired yet.
   The intent is `e2e/tenant-core.yaml` and `e2e/maintainer-core.yaml` against
   a seeded backend.
-- **Enum parity** — no test catches a client union that disagrees with the
-  server. Run `node .claude/skills/enum-parity/check.mjs` from the repo root
+- **Enum parity** — no Jest test catches a client union that disagrees with
+  the server; it is a CI job instead. Run
+  `node .claude/skills/enum-parity/check.mjs` from the repo root
   (see [§17](#enum-drift-and-directional-case)).
 
 ### Adding a test

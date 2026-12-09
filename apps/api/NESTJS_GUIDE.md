@@ -98,13 +98,12 @@ A **controller** handles incoming HTTP requests and returns responses. It uses d
 export class BuildingsController {          // Guards are global (APP_GUARD) — see Guards
   constructor(private buildingsService: BuildingsService) {}
 
-  @Post()                                   // POST /api/v1/buildings
-  @Roles(Role.SUPER_ADMIN)                  // Only super admins
-  create(
-    @CurrentUser() user: User,              // Extract user from request
-    @Body() dto: CreateBuildingDto,          // Parse and validate body
-  ) {
-    return this.buildingsService.create(user.id, dto);
+  @Get()                                    // GET /api/v1/buildings
+  @Roles(Role.SUPER_ADMIN, Role.MAINTAINER) // Only these roles
+  findAll(@CurrentUser() user: User) {      // Extract user from request
+    return user.role === Role.SUPER_ADMIN
+      ? this.buildingsService.findAll()
+      : this.buildingsService.findAllByMaintainer(user.id);
   }
 
   @Get(':id')                               // GET /api/v1/buildings/:id

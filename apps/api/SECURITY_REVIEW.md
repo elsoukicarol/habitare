@@ -69,9 +69,12 @@ untyped event payloads (H14).
 The `'change-me-in-production'` fallback is gone from `src`. The JWT module
 config and the strategy both throw at startup if `JWT_SECRET` is unset
 ([jwt.config.ts](src/config/jwt.config.ts#L5-L8),
-[jwt.strategy.ts](src/modules/auth/strategies/jwt.strategy.ts#L19-L22)), and the
-refresh secret is handled the same way
-([auth.service.ts](src/modules/auth/auth.service.ts#L407-L413)).
+[jwt.strategy.ts](src/modules/auth/strategies/jwt.strategy.ts#L19-L22)). The
+refresh secret has no fallback either, but it is checked only when a refresh
+token is signed or verified
+([auth.service.ts](src/modules/auth/auth.service.ts#L407-L413)), not at boot.
+Without it the API starts, and `POST /admin/bootstrap` creates the admin and
+then fails with a 500 when it tries to issue the refresh token.
 
 ### C2. Tenancy leak on resource-by-id reads: Resolved
 Three guards are registered globally as `APP_GUARD`s, in this order:

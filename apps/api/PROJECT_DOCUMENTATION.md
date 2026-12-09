@@ -200,7 +200,7 @@ All pagination is offset-based. Cursor pagination is deferred (see Known gaps).
 ### JWT
 
 - **Access token**: 1-hour TTL (`JWT_EXPIRES_IN`). Signed with `JWT_SECRET`. Required env var — app fails to boot if unset.
-- **Refresh token**: issued only via `POST /auth/refresh` rotation. `POST /auth/login` returns only `{ token, user }`. 7-day TTL. Separate secret `JWT_REFRESH_SECRET`; neither secret has a hardcoded fallback.
+- **Refresh token**: issued by `POST /auth/refresh` rotation and by `POST /admin/bootstrap`. `POST /auth/login` returns only `{ token, user }`. 7-day TTL. Separate secret `JWT_REFRESH_SECRET`; neither secret has a hardcoded fallback. `JWT_REFRESH_SECRET` is checked when a refresh token is signed or verified, not at boot.
 - **Payload shape**: `{ sub: <user.id>, email, role: <lowercased> }`.
 - **Validation**: `JwtStrategy.validate()` re-fetches the user from Postgres on every request. Role changes and deactivations take effect on next request — no token revocation needed.
 
@@ -557,6 +557,7 @@ test/
 ├── auth.e2e-spec.ts                  mock-based controller test (logout/401)
 ├── auth-flow.e2e-spec.ts             login lockout, me, patch-me, password reset
 ├── tenancy-isolation.e2e-spec.ts     mock-based controller tenancy check
+├── throttling.e2e-spec.ts            100/min default, 10/min on @AuthThrottle() routes
 ├── schedule-flow.e2e-spec.ts         propose / counter / accept / decline state machine
 ├── request-transitions.e2e-spec.ts   acknowledge / dispute / close / sign-off / supersedes
 ├── supporting-reads.e2e-spec.ts      users, buildings, expenses, announcements
@@ -619,19 +620,19 @@ E2E needs a running Postgres with the test database created (defaults in `test/s
 createdb tenant_landlord_app_test
 ```
 
-12 e2e suites, 83 tests. E2E runs serially (`maxWorkers: 1`) because each spec truncates the same test DB.
+13 e2e suites, 86 tests. E2E runs serially (`maxWorkers: 1`) because each spec truncates the same test DB.
 
 ### Adding a new test
 
 - **Unit**: drop `*.spec.ts` next to the code under `src/`. No DB.
 - **E2E with real DB**: drop `*.e2e-spec.ts` in `test/`. Use the harness + fixtures. Truncate in `beforeEach`.
-- **Mock-based integration**: see `test/tenancy-isolation.e2e-spec.ts` for the pattern — it overrides `JwtAuthGuard` and mocks the service via `overrideProvider`. Useful when booting the real DB is overkill.
+- **Mock-based integration**: see `test/tenancy-isolation.e2e-spec.ts` for the pattern — it registers a fake auth guard as `APP_GUARD` and mocks repositories with `useValue`. Do not use `overrideGuard(JwtAuthGuard)`: the real guards are global `APP_GUARD`s, so on a module without `AppModule` it overrides nothing, no guard runs, and `@CurrentUser()` is undefined. Useful when booting the real DB is overkill.
 
 ---
 
 ## 9. Environment variables
 
-From [`.env.example`](.env.example). `*` marks "will throw at boot if unset." A `.env` is required: without one, config validation fails quietly (e.g. `npm run openapi:dump` exits 1 with no output). The `DB_*` settings are also used by pg-boss.
+From [`.env.example`](.env.example). `*` marks "will throw at boot if unset." There is no config validation schema; only the starred variables are checked. A missing `.env` usually surfaces as a database connection failure, which `npm run openapi:dump` reports as a bare exit 1 with no output (it runs Nest with `logger: false`). The `DB_*` settings are also used by pg-boss.
 
 ### Database
 

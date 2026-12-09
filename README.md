@@ -72,11 +72,13 @@ app-level docs.
   enums as string-literal unions, where a mismatch is a runtime 400 rather than
   a compile error. [`enum-parity/check.mjs`](.claude/skills/enum-parity/check.mjs)
   compares them against the contract and runs in CI.
-- **Tenancy is enforced in one place.** Every by-id read goes through
-  [`tenancy.ts`](apps/api/src/common/tenancy/tenancy.ts) assertions, and an
-  out-of-scope resource returns 404 rather than 403, so IDs can't be probed.
-  Auth, role and rate-limit guards are global, so a new route is protected by
-  default.
+- **Tenancy is checked in the service layer, not just by role.** By-id reads
+  of buildings, requests, expenses and announcements go through
+  [`tenancy.ts`](apps/api/src/common/tenancy/tenancy.ts) assertions and return
+  404 for an out-of-scope resource, so those IDs can't be probed. (The nested
+  schedule, comment and sign-off routes still answer 403; see
+  [`SECURITY_REVIEW.md`](apps/api/SECURITY_REVIEW.md) C2.) Auth, role and
+  rate-limit guards are global, so a new route is protected by default.
 - **Background jobs live in the same Postgres.** Scheduled announcements and
   visit reminders run on [pg-boss](https://github.com/timgit/pg-boss). Jobs are
   enqueued inside the transaction that causes them, so a rolled-back change
@@ -139,8 +141,10 @@ npm run contract                       # generates the mobile app's API types
 npm run dev                            # API + Expo dev server together
 ```
 
-> The API validates its config at startup and exits if `.env` is missing or
-> incomplete.
+> The API refuses to start without `JWT_SECRET` and `CORS_ORIGINS`; other
+> settings fall back to defaults that only suit local development, and
+> `JWT_REFRESH_SECRET` is needed the first time a refresh token is issued
+> (including by `POST /admin/bootstrap`).
 
 **First user.** With the API running, open Swagger at
 <http://localhost:3000/api/v1/docs> and call `POST /admin/bootstrap` to create

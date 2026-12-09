@@ -124,4 +124,4 @@ routes via `resolveDeepLink`. Taps are handled in all three app states
 Jest with the `jest-expo` preset: state-machine derivers, envelope unwrap,
 `ApiError` classification, date and countdown helpers, Zod schemas, the
 deep-link resolver and navigation. CI runs typecheck, lint and tests on every
-push.
+pull request and push to `main`.

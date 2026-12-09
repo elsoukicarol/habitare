@@ -16,7 +16,7 @@ From the repo root, `npm run setup` installs both apps. To work on the API alone
 # 1. Install
 npm install
 
-# 2. Config — the API validates it at startup and exits without it
+# 2. Config — the API won't start without JWT_SECRET and CORS_ORIGINS
 cp .env.example .env
 # Edit .env — at minimum DB_*, JWT_SECRET, JWT_REFRESH_SECRET, CORS_ORIGINS.
 
