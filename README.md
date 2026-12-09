@@ -116,9 +116,9 @@ and the apps share no runtime code. Their feature folders mirror each other:
 
 ## Running it locally
 
-**Prerequisites:** Node 22.12+, PostgreSQL 16, and Xcode or Android Studio for a
-simulator. Push notifications need your own Firebase project; everything else
-runs without one.
+**Prerequisites:** Node 22.12+, PostgreSQL 16, Docker (for local file storage),
+and Xcode or Android Studio for a simulator. Push notifications need your own
+Firebase project; everything else runs without one.
 
 ```bash
 git clone https://github.com/elsoukicarol/habitare.git
@@ -128,6 +128,9 @@ npm run setup                          # installs both apps
 cp apps/api/.env.example apps/api/.env
 cp apps/mobile/.env.example apps/mobile/.env
 # edit apps/api/.env: database credentials and JWT secrets at minimum
+
+npm run storage                        # local S3 (S3Mock) for photos and receipts;
+                                       # set the AWS_S3_* values .env.example describes
 
 createdb tenant_landlord_app           # or match DB_NAME in .env
 npm --prefix apps/api run migration:run
@@ -151,6 +154,7 @@ as either.
 |---|---|
 | `npm run dev` | API and Expo together; Ctrl-C stops both |
 | `npm run api` / `npm run mobile` | Either app on its own |
+| `npm run storage` | Local S3-compatible storage in Docker, for uploads |
 | `npm run contract` | Regenerate the OpenAPI document and client types |
 | `npm run typecheck` | Typecheck both apps |
 | `npm test` | Unit tests for both apps |

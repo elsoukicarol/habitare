@@ -131,7 +131,7 @@ Each feature module owns one aggregate and exposes a controller + service + enti
 HTTP request
   → helmet (security headers)
   → CORS check
-  → ThrottlerGuard (global; 100/min default, 10/min on /auth)
+  → ThrottlerGuard (global; 100/min default, 10/min on @AuthThrottle() routes: /auth, public invitation routes, admin bootstrap)
   → JwtAuthGuard (global — skips @Public(), rejects inactive users)
   → RolesGuard (global — reads @Roles())
   → ValidationPipe (class-validator + class-transformer + whitelist)
@@ -668,6 +668,8 @@ From [`.env.example`](.env.example). `*` marks "will throw at boot if unset." A 
 |---|---|---|
 | `AWS_REGION` | S3 + SES | `us-east-1` default |
 | `AWS_S3_BUCKET` | S3 | |
+| `AWS_S3_ENDPOINT` | S3 | Local dev only: an S3-compatible server such as `npm run storage` (S3Mock, `http://localhost:9090`). Unset for real AWS. |
+| `AWS_S3_PUBLIC_ENDPOINT` | S3 presigned URLs | Local dev only: the same server at the machine's LAN address, so a phone can open signed photo URLs. |
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | S3 + SES | |
 | `SES_FROM_EMAIL` | Invite + password-reset emails | Must be SES-verified |
 | `FIREBASE_PROJECT_ID` / `FIREBASE_CLIENT_EMAIL` / `FIREBASE_PRIVATE_KEY` | Push notifications | Optional — push sender no-ops if absent |

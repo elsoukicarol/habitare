@@ -145,10 +145,15 @@ The JWT strategy rejects users who are missing or have `isActive` false
 No test covers this directly.
 
 ### H3. No login rate limiting or brute-force protection: Resolved
-`@nestjs/throttler` is a global guard. The auth controller has a stricter
-limit of 10 requests per minute
-([app.module.ts](src/app.module.ts#L34-L37),
-[auth.controller.ts](src/modules/auth/auth.controller.ts#L29)). Login locks the
+`@nestjs/throttler` is a global guard allowing 100 requests per minute. Routes
+that sign in, create accounts or look up secrets opt into a stricter 10 per
+minute with `@AuthThrottle()`: the auth controller, the public invitation-token
+routes and `POST /admin/bootstrap`
+([auth-throttle.ts](src/common/throttle/auth-throttle.ts),
+[app.module.ts](src/app.module.ts#L35-L46)). The strict throttler skips every
+other route; an earlier version registered it unconditionally, which capped the
+whole API at 10 per minute. Tested in
+[throttling.e2e-spec.ts](test/throttling.e2e-spec.ts). Login locks the
 account for 15 minutes after 5 failures and returns 423
 ([auth.service.ts](src/modules/auth/auth.service.ts#L111-L164)). Tested in
 [auth-flow.e2e-spec.ts](test/auth-flow.e2e-spec.ts#L44-L105).
