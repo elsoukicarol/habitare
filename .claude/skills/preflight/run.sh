@@ -27,7 +27,8 @@ lint_api_changed() {
   files=$(git diff --name-only --diff-filter=d "$base"...HEAD -- 'apps/api/src/**/*.ts' 'apps/api/src/*.ts')
   [ -n "$files" ] || { results+=("  skip  api    lint (no API files changed)"); skip=$((skip+1)); return; }
   # There is no root node_modules, so eslint only resolves from inside apps/api.
-  rel=$(echo "$files" | sed 's|^apps/api/||')
+  # Space-separated: newlines would split the bash -c string into commands.
+  rel=$(echo "$files" | sed 's|^apps/api/||' | tr '\n' ' ')
   run "api    lint ($(echo "$files" | wc -l | tr -d ' ') changed)" \
     bash -c "cd apps/api && npx --no-install eslint $rel"
 }

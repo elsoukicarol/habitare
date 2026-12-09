@@ -184,7 +184,11 @@ describe('Phase 8 cross-cutting acceptance checks', () => {
   describe('Timezone round-trip', () => {
     it('scheduledDate written via acceptSchedule comes back identical in ISO UTC', async () => {
       const { maintainer, tenant, request } = await buildScenario(dataSource);
-      const proposedISO = '2026-06-15T14:30:00.000Z';
+      // A fixed literal expires: createScheduleProposal rejects past dates.
+      // Next year, 14:30 UTC, whole minutes so the round-trip is exact.
+      const proposedISO = new Date(
+        Date.UTC(new Date().getUTCFullYear() + 1, 5, 15, 14, 30),
+      ).toISOString();
 
       const proposal = await requests.createScheduleProposal(
         request.id,
