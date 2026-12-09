@@ -42,8 +42,13 @@ export class Announcement {
   @Column({ type: 'enum', enum: AnnouncementType })
   type: AnnouncementType;
 
-  @Column({ name: 'scheduled_date', type: 'timestamp', nullable: true })
+  @Column({ name: 'scheduled_date', type: 'timestamptz', nullable: true })
   scheduledDate: Date | null;
+
+  // When tenants were notified and the announcement became visible to them.
+  // Null while a scheduled announcement is still waiting for its time.
+  @Column({ name: 'published_at', type: 'timestamptz', nullable: true })
+  publishedAt: Date | null;
 
   @OneToMany(() => AnnouncementRecipient, (r) => r.announcement)
   recipients: AnnouncementRecipient[];

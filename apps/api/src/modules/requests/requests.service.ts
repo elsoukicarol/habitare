@@ -39,6 +39,7 @@ import {
 } from '../../common/pagination/pagination-query.dto';
 import { ListRequestsQueryDto } from './dto/list-requests.query.dto';
 import { AttachmentsService } from '../../common/attachments/attachments.service';
+import { VisitRemindersService } from './visit-reminders.service';
 import {
   AttachmentEntityType,
   AttachmentKind,
@@ -59,6 +60,7 @@ export class RequestsService {
     private readonly resolutionPdfService: ResolutionPdfService,
     private readonly s3Service: S3Service,
     private readonly attachmentsService: AttachmentsService,
+    private readonly visitReminders: VisitRemindersService,
     private readonly eventEmitter: EventEmitter2,
     @InjectDataSource() private readonly dataSource: DataSource,
   ) {}
@@ -555,6 +557,11 @@ export class RequestsService {
       const savedProposal = await proposalRepo.save(proposal);
 
       request.scheduledDate = proposal.proposedDate;
+      await this.visitReminders.schedule(
+        manager,
+        requestId,
+        proposal.proposedDate,
+      );
       if (
         request.status === RequestStatus.OPEN ||
         request.status === RequestStatus.ACKNOWLEDGED

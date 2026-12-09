@@ -4,12 +4,12 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
 
 import { Card, ErrorState, Pill, Screen, Text } from '@/components/ui';
 import { selectUser, useAuthStore } from '@/features/auth/store';
-import { timeAgo } from '@/lib/date';
 import { t } from '@/lib/i18n';
 import type { TenantAnnouncementsStackParamList } from '@/navigation/types';
 import { useTheme } from '@/theme';
 
 import { useAnnouncement, useMarkAnnouncementRead } from '../api';
+import { announcementTimeLabel } from '../time';
 import type { AnnouncementType } from '../types';
 
 type RouteT = RouteProp<TenantAnnouncementsStackParamList, 'TenantAnnouncementDetail'>;
@@ -82,7 +82,7 @@ export function AnnouncementDetailScreen() {
             <Text variant="display/section">{a.title}</Text>
             <Text variant="ui/caption">
               {a.createdBy?.name ? `${a.createdBy.name} · ` : ''}
-              {timeAgo(a.createdAt, locale)}
+              {announcementTimeLabel(a, locale)}
             </Text>
           </View>
 

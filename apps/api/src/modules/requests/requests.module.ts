@@ -9,6 +9,8 @@ import { ResolutionSignoff } from './entities/resolution-signoff.entity';
 import { ScheduleProposal } from './entities/schedule-proposal.entity';
 import { RequestTimelineEvent } from './entities/request-timeline-event.entity';
 import { BuildingsModule } from '../buildings/buildings.module';
+import { NotificationsModule } from '../notifications/notifications.module';
+import { VisitRemindersService } from './visit-reminders.service';
 
 @Module({
   imports: [
@@ -20,9 +22,10 @@ import { BuildingsModule } from '../buildings/buildings.module';
       RequestTimelineEvent,
     ]),
     BuildingsModule,
+    NotificationsModule,
   ],
   controllers: [RequestsController],
-  providers: [RequestsService, ResolutionPdfService],
+  providers: [RequestsService, ResolutionPdfService, VisitRemindersService],
   exports: [RequestsService],
 })
 export class RequestsModule {}

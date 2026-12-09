@@ -137,6 +137,29 @@ band; without them a prebuild fails.
 conditional `require` — a static import crashes on load in Expo Go. RNFB 26 is
 modular-only; there is no default export and no `messaging()` callable.
 
+**Delayed work runs on pg-boss, in the app's own Postgres.** `common/jobs/`
+wraps it; nothing else imports `pg-boss`. Queues today: `announcement-publish`
+(scheduled announcements) and `visit-reminder` (24 hours and 5 minutes before a
+confirmed visit). Rules that keep it correct:
+- Enqueue with `JobsService.enqueue(manager, ...)` inside the transaction that
+  causes the job, never after commit - it throws outside a transaction.
+- Handlers must be safe to run twice: a throw retries with backoff. Call
+  services directly from a handler, not via `@OnEvent` - event listeners
+  swallow errors, so the job would never see a failure.
+- Prefer checking at run time over cancelling: a visit reminder carries the
+  visit time it was made for and drops itself if the request moved on.
+- Deduplicate with `dedupeKey`, which becomes the job id. pg-boss's own
+  `singletonKey` does nothing on a standard queue.
+- pg-boss creates and migrates its own `pgboss` schema on startup, outside
+  TypeORM migrations.
+- pg-boss is ESM-only. Node loads it, Jest cannot, so both Jest configs map it
+  to `apps/api/test/pg-boss.stub.ts`. Tests call job handlers directly.
+
+**Scheduling columns are `timestamptz`; most other timestamps are not.**
+`scheduled_date`, `proposed_date` and `published_at` name instants. Older
+`timestamp` columns hold the API process's local wall time, so changing the
+API's `TZ` shifts them.
+
 **`apps/api` has a pre-existing typecheck failure** in
 `test/supporting-reads.e2e-spec.ts` under the full `tsconfig.json`. Builds are
 unaffected because `tsconfig.build.json` excludes tests.

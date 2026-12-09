@@ -2,9 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, View } from 'react-native';
 
 import { Text } from '@/components/ui';
-import { timeAgo } from '@/lib/date';
 import { MIN_TAP_TARGET, radius, useTheme, type ThemeColors } from '@/theme';
 
+import { announcementTimeLabel } from '../time';
 import type { AnnouncementListItem, AnnouncementType } from '../types';
 
 type TypeVisual = { icon: keyof typeof Ionicons.glyphMap; fg: string; bg: string };
@@ -73,7 +73,7 @@ export function AnnouncementCard({
               {announcement.title}
             </Text>
             <Text variant="mono/label" numberOfLines={1} style={{ marginTop: 3 }}>
-              {timeAgo(announcement.createdAt, locale)}
+              {announcementTimeLabel(announcement, locale)}
             </Text>
           </View>
 

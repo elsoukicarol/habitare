@@ -10,6 +10,8 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  // Lets JobsService stop pg-boss gracefully on SIGTERM, finishing active jobs.
+  app.enableShutdownHooks();
   const configService = app.get(ConfigService);
 
   app.setGlobalPrefix('api/v1');
