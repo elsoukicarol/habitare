@@ -224,8 +224,8 @@ matter — match them exactly:
 
 | Endpoint                                  | Multipart field                                                 |
 | ----------------------------------------- | --------------------------------------------------------------- |
-| `POST /maintenance-requests`              | `photos[]`                                                      |
-| `POST /maintenance-requests/:id/resolve`  | `evidence[]`, optional custom PDF as another `evidence[]` entry |
+| `POST /maintenance-requests`              | `photos`                                                        |
+| `POST /maintenance-requests/:id/resolve`  | `evidence`, optional custom PDF as another `evidence` entry     |
 | `POST /maintenance-requests/:id/sign-off` | `signedPdf`                                                     |
 | `POST /expenses`                          | `receipt`                                                       |
 

@@ -13,7 +13,6 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { UpdateMeDto } from './dto/update-me.dto';
@@ -23,10 +22,11 @@ import { Public } from '../../common/decorators/public.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { User } from '../users/entities/user.entity';
 import { ApiStandardErrors } from '../../common/decorators/api-standard-errors.decorator';
+import { AuthThrottle } from '../../common/throttle/auth-throttle';
 
 @ApiTags('Auth')
 @Controller('auth')
-@Throttle({ auth: { limit: 10, ttl: 60000 } })
+@AuthThrottle()
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 

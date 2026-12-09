@@ -40,6 +40,7 @@ Install both: `npm run setup`. Never add a root `dependencies` block.
     npm run dev          # API + Expo together (Ctrl-C stops both)
     npm run api          # NestJS watch mode
     npm run mobile       # Expo dev server
+    npm run storage      # local S3 (S3Mock in Docker) for file uploads
     npm run contract     # regenerate OpenAPI + client types
     npm run typecheck    # both apps
     npm test             # both apps
@@ -127,6 +128,14 @@ into a plain object, so `style={({ pressed }) => ...}` silently becomes `{}` at
 runtime. Put styles on an inner `View` and use `Pressable`'s children-as-function
 for pressed state. An ESLint rule in `apps/mobile/eslint.config.mjs` blocks the
 pattern.
+
+**Uploads need S3, real or local.** Photos, evidence, signed PDFs and receipts
+all go through `S3Service`. Empty `AWS_*` keys fail every upload with a 500
+(`AuthorizationHeaderMalformed`). For local dev run `npm run storage` and set
+`AWS_S3_ENDPOINT` / `AWS_S3_PUBLIC_ENDPOINT` as `apps/api/.env.example`
+describes. The public endpoint must be the machine's LAN address, not
+`localhost`, because the phone opens signed photo URLs directly. Update it when
+your network changes. MinIO is not used: it no longer publishes public images.
 
 **Firebase config files are not in the repo.** `GoogleService-Info.plist` and
 `google-services.json` are gitignored. Device builds need them supplied out of

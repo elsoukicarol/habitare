@@ -13,9 +13,11 @@ import { InvitationsService } from './invitations.service';
 import { AcceptInvitationDto } from './dto/accept-invitation.dto';
 import { AuthService } from '../auth/auth.service';
 import { Public } from '../../common/decorators/public.decorator';
+import { AuthThrottle } from '../../common/throttle/auth-throttle';
 
 @ApiTags('Invitations')
 @Public()
+@AuthThrottle()
 @Controller('invitations/by-token')
 export class InvitationsPublicController {
   constructor(

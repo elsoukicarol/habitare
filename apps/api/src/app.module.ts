@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { declaresAuthThrottle } from './common/throttle/auth-throttle';
 import { JobsModule } from './common/jobs/jobs.module';
 import { getDatabaseConfig } from './config/database.config';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
@@ -33,7 +34,15 @@ import { HealthModule } from './health/health.module';
     JobsModule,
     ThrottlerModule.forRoot([
       { name: 'default', ttl: 60000, limit: 100 },
-      { name: 'auth', ttl: 60000, limit: 10 },
+      // Every named throttler applies to every route; @Throttle only overrides
+      // its limits. Without skipIf this 10/min limit would cap the whole API,
+      // so it applies only where a route opts in with @Throttle({ auth }).
+      {
+        name: 'auth',
+        ttl: 60000,
+        limit: 10,
+        skipIf: (ctx) => !declaresAuthThrottle(ctx),
+      },
     ]),
     S3Module,
     AttachmentsModule,
