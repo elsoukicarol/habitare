@@ -1,104 +1,106 @@
 # Habitare Mobile
 
-Expo + React Native client for the Habitare tenant–landlord platform. Ships as a
-single app with role-dispatched shells for tenants, maintainers, and landlords.
+Expo + React Native client for Habitare. One app with a role-dispatched root
+navigator: tenants and maintainers each get their own tab shell. See the
+[root README](../../README.md) for the product and how the two apps fit together.
 
-- Backend: `../server` (NestJS, REST at `/api/v1`)
-- Design system: [Figma · Habitare v1.0](https://www.figma.com/design/TZ0ouZT86FcD6Xql3zRnmb/)
-- Plan: [PLAN.md](PLAN.md)
+- Backend: [`apps/api`](../api) (NestJS, REST at `/api/v1`)
 - **Developer guide** (architecture, patterns, recipes): [DEVELOPING.md](DEVELOPING.md)
 
 ## Stack
 
-- **Expo SDK 54** (managed) · React Native 0.81 · React 19 · TypeScript strict
-- **Navigation:** React Navigation v7 (native-stack + bottom-tabs), role-dispatched root navigator
-- **Server state:** TanStack Query v5 (`useInfiniteQuery` for paginated lists)
-- **Client state:** Zustand (auth only — token, user, hydrate, signOut)
+- **Expo SDK 57** with dev client · React Native 0.86 · React 19 · TypeScript strict
+- **Navigation:** React Navigation 7 (native-stack + bottom-tabs), role-dispatched root navigator
+- **Server state:** TanStack Query 5 (`useInfiniteQuery` for paginated lists)
+- **Client state:** Zustand (auth only: token, user, hydrate, signOut)
 - **Forms:** React Hook Form + Zod (i18n-keyed error messages)
-- **Styling:** NativeWind + Tailwind 3, theme tokens mirror the Figma foundations
+- **Styling:** theme tokens from `useTheme()` (light and dark sets in `src/theme`), glass surfaces via `expo-glass-effect`
 - **Secure storage:** `expo-secure-store` for the JWT (never `AsyncStorage`)
 - **Push:** `expo-notifications` + FCM; payload `data.deepLink` routes to the right screen
-- **i18n:** `i18n-js` with Spanish default (backend `user.language` column)
-- **Types:** generated from `../server/openapi.generated.json` via `openapi-typescript` (`npm run api:types`)
+- **i18n:** `i18n-js`; strings live in `src/locales/en.json`
+- **Types:** request types generated from `apps/api/openapi.generated.json` via `openapi-typescript`
 
 ## Prerequisites
 
-- Node 20+
-- npm 10+
-- Xcode 15+ (iOS simulator)
-- Android Studio with an emulator image (Pixel 7 on API 34 is the QA baseline)
-- A running backend: `cd ../server && npm run start:dev`
+- Node 22.12+
+- Xcode (iOS simulator) and/or Android Studio with an emulator
+- The API running locally: `npm run api` from the repo root, or `npm run dev` to start both
 
 ## Getting started
 
 ```bash
-npm install
-npm run api:types           # regenerate TS types from the backend OpenAPI spec
-cp .env.example .env        # then edit to point at your backend
-npm start                   # launches Metro; open iOS / Android from the menu
+npm install                 # or `npm run setup` from the repo root for both apps
+cp .env.example .env
+npm run api:types           # build src/api/types.generated.ts (gitignored) from the committed contract
+npm start                   # Metro; open iOS / Android from the menu
 ```
 
-**LAN development**: set `EXPO_PUBLIC_API_URL` to your machine's LAN IP (not `localhost`)
-so simulators on other machines can reach it.
+A loopback `EXPO_PUBLIC_API_URL` (`localhost`, `127.0.0.1`) is rewritten at
+runtime to the machine serving Metro, so the same `.env` works on a simulator and
+on a physical device. See `resolveApiUrl` in `src/lib/env.ts`.
+
+**Push notifications** need `GoogleService-Info.plist` and
+`google-services.json` from your own Firebase project; they are gitignored. In
+Expo Go the Firebase native module is absent and push registration is skipped;
+everything else works.
 
 ## Scripts
 
-| Command                           | What it does                                                                    |
-| --------------------------------- | ------------------------------------------------------------------------------- |
-| `npm start`                       | Metro dev server                                                                |
-| `npm run ios`                     | Launch iOS simulator                                                            |
-| `npm run android`                 | Launch Android emulator                                                         |
-| `npm run typecheck`               | `tsc --noEmit` — required before commit                                         |
-| `npm run lint` / `lint:fix`       | ESLint (flat config, Expo + TanStack Query rules)                               |
-| `npm run format` / `format:check` | Prettier                                                                        |
-| `npm test`                        | Jest (unit + hook tests)                                                        |
-| `npm run test:watch`              | Jest in watch mode                                                              |
-| `npm run test:ci`                 | Jest with coverage                                                              |
-| `npm run api:types`               | Regenerate `src/api/types.generated.ts` from `../server/openapi.generated.json` |
+| Command | What it does |
+|---|---|
+| `npm start` | Metro dev server |
+| `npm run ios` / `npm run android` | Build and launch on a simulator/emulator |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` / `lint:fix` | ESLint (flat config, Expo + TanStack Query rules) |
+| `npm run format` / `format:check` | Prettier |
+| `npm test` | Jest (unit + hook tests) |
+| `npm run test:ci` | Jest with coverage |
+| `npm run api:types` | Regenerate `src/api/types.generated.ts` from `../api/openapi.generated.json` |
 
-Pre-commit (Husky + lint-staged) runs ESLint + Prettier on staged files and
-`tsc --noEmit` on the whole project.
+To regenerate the contract itself after an API change, run `npm run contract`
+from the repo root.
 
 ## Project layout
 
 ```
 src/
 ├── api/           # axios client, envelope unwrap, ApiError, generated types
-├── components/ui/ # Button, Input, Chip, Pill, Card, Banner, Screen, Text, Skeleton…
+├── components/ui/ # Button, Input, Card, GlassSurface, StatTile, Sparkline, Skeleton…
 ├── features/
-│   ├── auth/      # login, /auth/me, forgot/reset, invitation accept, store
-│   ├── requests/  # list, detail, create, schedule proposals, sign-off, resolve
-│   ├── announcements/
-│   ├── expenses/
+│   ├── auth/          # sign-in, /auth/me, forgot/reset password, invitation accept, store
+│   ├── requests/      # list, detail, submit, schedule proposals, sign-off, resolve
+│   ├── announcements/ # feed, detail, create (now or scheduled)
+│   ├── expenses/      # list, create with receipt
 │   ├── buildings/
-│   ├── portfolio/ # landlord dashboard
 │   ├── invitations/
-│   ├── notifications/  # feed + deep-link resolver + push handler
-│   ├── devices/   # push token registration
+│   ├── notifications/ # feed + deep-link resolver + push handler
+│   ├── devices/       # push token registration
 │   └── profile/
-├── hooks/
 ├── lib/           # i18n, secureStore, date, format, env
-├── locales/       # es.json (default), en.json
-├── navigation/    # RootNavigator + per-role tab nav + typed param lists
-└── theme/         # tokens + typography
+├── locales/       # en.json
+├── navigation/    # RootNavigator, TenantTabs, MaintainerTabs, typed param lists
+├── theme/         # tokens + typography
+└── types/
 ```
 
 **Rules:**
 
 - Every API call is typed end-to-end. No `any` at the network boundary.
-- Every touchable has `accessibilityLabel`/`accessibilityRole`; min tap target 44×44
-  (or `hitSlop` when the visual target is smaller).
+- Every touchable has `accessibilityLabel`/`accessibilityRole`; minimum tap target
+  44×44 (or `hitSlop` when the visual target is smaller).
 - Every user-visible string comes from `src/locales/*.json` via `t('key')`.
 - Server state lives in TanStack Query; `authStore` is the only place that
-  mirrors server data (user is cached locally so the root navigator can
+  mirrors server data (the user is cached locally so the root navigator can
   dispatch before `/auth/me` responds).
+- Never pass `style` as a function to `Pressable`: NativeWind turns it into `{}`.
+  Use children-as-function for pressed state. An ESLint rule enforces this.
 
 ## Auth flow
 
 1. Boot → `authStore.hydrate()` reads the token from SecureStore.
-2. If present → `<SessionBootstrapper />` fetches `/auth/me`. 401 → global sign-out.
-3. On login → store JWT in SecureStore → best-effort `POST /devices` with the Expo push token.
-4. On logout → `DELETE /devices/:token` → `POST /auth/logout` → clear store.
+2. If present → `<SessionBootstrapper />` fetches `/auth/me`. A 401 anywhere signs out globally.
+3. On login → store the JWT in SecureStore → best-effort `POST /devices` with the push token.
+4. On logout → `DELETE /devices/:token` → `POST /auth/logout` → clear the store.
 5. On 423 → `LockoutBanner` reads `details.lockout_until` from `ApiError` and
    counts down in `mm:ss`.
 
@@ -106,57 +108,20 @@ src/
 
 Scheme: `habitare://` (also `https://habitare.app`).
 
-| URL                          | Target                                           |
-| ---------------------------- | ------------------------------------------------ |
-| `habitare://sign-in`         | SignInScreen                                     |
-| `habitare://forgot-password` | ForgotPasswordScreen                             |
-| `habitare://reset/:token`    | ResetPasswordScreen                              |
-| `habitare://invite/:token`   | InvitationAcceptScreen (auto-signs in on accept) |
+| URL | Target |
+|---|---|
+| `habitare://sign-in` | SignInScreen |
+| `habitare://forgot-password` | ForgotPasswordScreen |
+| `habitare://reset/:token` | ResetPasswordScreen |
+| `habitare://invite/:token` | InvitationAcceptScreen (signs in on accept) |
 
-Push notifications carry a `data.deepLink` object; `pushHandler.ts` parses it
-and routes via the central `resolveDeepLink(link, nav, role)`. Tap events are
-handled in all three states (foreground / background / cold launch).
-
-## Known backend gaps (render gracefully)
-
-| Field                                          | Current state                                 | UI behavior                                         |
-| ---------------------------------------------- | --------------------------------------------- | --------------------------------------------------- |
-| `portfolio.summary.monthlyExpenses`            | stubbed at 0/null                             | `—` placeholder + info banner on the dashboard      |
-| `portfolio.summary.netIncomeDeltaPct`          | missing                                       | `—` placeholder in the net-income card              |
-| `maintenance-requests.force` (duplicate check) | ignored server-side                           | client always submits without warning               |
-| `announcement.type = EMERGENCY` push bypass    | not wired                                     | behaves like a normal push for now                  |
-| `notification.readAt`                          | synthesized from `createdAt` when `read=true` | we only display `timeAgo`, so no visible regression |
-
-See `../server/PROJECT_DOCUMENTATION.md` §11 and `../server/BACKEND_AUDIT_REPORT.md`.
+Push notifications carry a `data.deepLink` object; `pushHandler.ts` parses it and
+routes via `resolveDeepLink`. Taps are handled in all three app states
+(foreground, background, cold launch).
 
 ## Testing
 
-- **Unit + hook tests:** Jest with `jest-expo` preset. State machine derivers,
-  envelope unwrap, ApiError classification, date/countdown, Zod schemas,
-  deep-link resolver — all covered.
-- **E2E (planned):** Maestro flows in `e2e/` for each role's core loop. Wire
-  these into CI against a seeded backend before GA.
-
-## Device matrix (QA)
-
-Run the tenant, maintainer, and landlord core loops on each:
-
-- iPhone 15 (iOS 17)
-- iPhone SE 3rd gen (small screen; watch for overflow)
-- Pixel 7 (Android 14)
-- Small Android (e.g. Pixel 4a) — verify no layout drift on 5.8" screen
-
-## Release gates
-
-Before every commit:
-
-```bash
-npm run typecheck && npm run lint && npm test
-```
-
-Before every PR:
-
-```bash
-npx expo-doctor            # 17/17 checks must pass
-npx expo start --clear     # smoke test on both simulators
-```
+Jest with the `jest-expo` preset: state-machine derivers, envelope unwrap,
+`ApiError` classification, date and countdown helpers, Zod schemas, the
+deep-link resolver and navigation. CI runs typecheck, lint and tests on every
+push.
