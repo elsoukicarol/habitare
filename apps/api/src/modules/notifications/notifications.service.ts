@@ -5,6 +5,7 @@ import { OnEvent } from '@nestjs/event-emitter';
 import { Notification } from './entities/notification.entity';
 import { NotificationType } from '../../common/enums';
 import { PushNotificationService } from './push-notification.service';
+import type { NotificationPayload } from './interfaces/notification-channel.interface';
 
 interface DeepLinkView {
   requestId?: string;
@@ -269,13 +270,14 @@ export class NotificationsService {
     );
   }
 
-  @OnEvent('announcement.created')
-  async handleAnnouncementCreated(payload: {
-    announcement: any;
-    tenantIds: string[];
-  }) {
-    const { announcement, tenantIds } = payload;
-
+  /**
+   * Called by the announcement-publish job, not an event listener: event
+   * listeners swallow errors, and the job needs a throw to retry.
+   */
+  async notifyAnnouncement(
+    announcement: { id: string; title: string },
+    tenantIds: string[],
+  ): Promise<void> {
     // Create in-app notifications for all tenants
     const notifications = tenantIds.map((tenantId) =>
       this.notificationsRepository.create({
@@ -300,6 +302,33 @@ export class NotificationsService {
     });
   }
 
+  /** Called by the visit-reminder job; see notifyAnnouncement. */
+  async notifyVisitReminder(
+    request: { id: string; title: string; tenantId: string },
+    kind: '24h' | '5m',
+  ): Promise<void> {
+    if (kind === '24h') {
+      await this.createAndPush(
+        request.tenantId,
+        'Maintenance visit tomorrow',
+        `A technician is scheduled to visit tomorrow for "${request.title}".`,
+        NotificationType.REQUEST_UPDATE,
+        request.id,
+        'MaintenanceRequest',
+      );
+    } else {
+      await this.createAndPush(
+        request.tenantId,
+        'Technician arriving soon',
+        `Your technician arrives in about 5 minutes for "${request.title}".`,
+        NotificationType.REQUEST_UPDATE,
+        request.id,
+        'MaintenanceRequest',
+        { urgent: true },
+      );
+    }
+  }
+
   private async createAndPush(
     userId: string,
     title: string,
@@ -307,6 +336,7 @@ export class NotificationsService {
     type: NotificationType,
     referenceId: string,
     referenceType: string,
+    pushOptions: Pick<NotificationPayload, 'urgent'> = {},
   ): Promise<void> {
     // Create in-app notification
     const notification = this.notificationsRepository.create({
@@ -320,6 +350,6 @@ export class NotificationsService {
     await this.notificationsRepository.save(notification);
 
     // Send push notification
-    await this.pushService.send(userId, { title, body });
+    await this.pushService.send(userId, { title, body, ...pushOptions });
   }
 }

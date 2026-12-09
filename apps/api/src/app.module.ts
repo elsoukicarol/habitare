@@ -5,6 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { declaresAuthThrottle } from './common/throttle/auth-throttle';
+import { JobsModule } from './common/jobs/jobs.module';
 import { getDatabaseConfig } from './config/database.config';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
@@ -30,6 +31,7 @@ import { HealthModule } from './health/health.module';
       inject: [ConfigService],
     }),
     EventEmitterModule.forRoot(),
+    JobsModule,
     ThrottlerModule.forRoot([
       { name: 'default', ttl: 60000, limit: 100 },
       // Every named throttler applies to every route; @Throttle only overrides

@@ -74,7 +74,7 @@ export class MaintenanceRequest {
   })
   status: RequestStatus;
 
-  @Column({ name: 'scheduled_date', type: 'timestamp', nullable: true })
+  @Column({ name: 'scheduled_date', type: 'timestamptz', nullable: true })
   scheduledDate: Date | null;
 
   @OneToMany(() => RequestComment, (comment) => comment.request)
