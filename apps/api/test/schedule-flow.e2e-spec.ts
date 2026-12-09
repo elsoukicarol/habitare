@@ -4,6 +4,7 @@ import { createDbTestApp, resetDatabase } from './db-test-app';
 import { buildScenario } from './fixtures';
 import { RequestsService } from '../src/modules/requests/requests.service';
 import { ScheduleProposal } from '../src/modules/requests/entities/schedule-proposal.entity';
+import { Notification } from '../src/modules/notifications/entities/notification.entity';
 import {
   RequestStatus,
   ScheduleStatus,
@@ -11,6 +12,24 @@ import {
 
 const oneWeekFromNow = () => new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString();
 const twoWeeksFromNow = () => new Date(Date.now() + 14 * 24 * 3600 * 1000).toISOString();
+
+/**
+ * Schedule events are emitted fire-and-forget (safeEmit), so the notification
+ * row lands shortly after the service call returns. Poll for it.
+ */
+async function waitForNotification(
+  ds: DataSource,
+  userId: string,
+  title: string,
+): Promise<Notification | null> {
+  const repo = ds.getRepository(Notification);
+  for (let i = 0; i < 40; i++) {
+    const found = await repo.findOne({ where: { userId, title } });
+    if (found) return found;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  return null;
+}
 
 describe('Schedule proposal flow (integration, real DB)', () => {
   let app: INestApplication;
@@ -146,5 +165,25 @@ describe('Schedule proposal flow (integration, real DB)', () => {
         }),
       ),
     ).rejects.toThrow();
+  });
+  it('tenant counter-proposal notifies the maintainer', async () => {
+    const { maintainer, tenant, request } = await buildScenario(dataSource);
+
+    await requestsService.createScheduleProposal(request.id, maintainer, {
+      proposedDate: oneWeekFromNow(),
+    });
+    await requestsService.createScheduleProposal(request.id, tenant, {
+      proposedDate: twoWeeksFromNow(),
+      notes: 'Afternoons only',
+    });
+
+    const notification = await waitForNotification(
+      dataSource,
+      maintainer.id,
+      'Schedule Counter-Proposal',
+    );
+    expect(notification).not.toBeNull();
+    expect(notification!.referenceId).toBe(request.id);
+    expect(notification!.body).toContain('Afternoons only');
   });
 });
