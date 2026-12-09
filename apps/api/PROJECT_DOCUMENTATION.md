@@ -620,7 +620,7 @@ E2E needs a running Postgres with the test database created (defaults in `test/s
 createdb tenant_landlord_app_test
 ```
 
-13 e2e suites, 86 tests. E2E runs serially (`maxWorkers: 1`) because each spec truncates the same test DB.
+13 e2e suites, 88 tests. E2E runs serially (`maxWorkers: 1`) because each spec truncates the same test DB.
 
 ### Adding a new test
 

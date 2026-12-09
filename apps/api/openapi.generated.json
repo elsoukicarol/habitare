@@ -1427,6 +1427,7 @@
     },
     "/api/v1/devices/{token}": {
       "delete": {
+        "description": "Only removes the token if it is registered to the caller. Returns 204 either way.",
         "operationId": "DevicesController_unregister",
         "parameters": [
           {
@@ -1440,7 +1441,10 @@
         ],
         "responses": {
           "204": {
-            "description": "Token removed (or did not exist)"
+            "description": "Token removed (or not registered to the caller)"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
           }
         },
         "security": [
@@ -1448,7 +1452,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Unregister a push token (idempotent)",
+        "summary": "Unregister one of the caller's push tokens (idempotent)",
         "tags": [
           "Devices"
         ]
