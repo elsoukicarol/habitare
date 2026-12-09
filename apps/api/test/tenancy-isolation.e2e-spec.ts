@@ -3,6 +3,7 @@ import {
   INestApplication,
   NotFoundException,
 } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import request from 'supertest';
@@ -13,8 +14,6 @@ import { Building } from '../src/modules/buildings/entities/building.entity';
 import { Unit } from '../src/modules/buildings/entities/unit.entity';
 import { UnitTenant } from '../src/modules/buildings/entities/unit-tenant.entity';
 import { UsersService } from '../src/modules/users/users.service';
-import { JwtAuthGuard } from '../src/common/guards/jwt-auth.guard';
-import { RolesGuard } from '../src/common/guards/roles.guard';
 import { Role } from '../src/common/enums';
 
 // A Building maintained by "maint-A".
@@ -40,20 +39,23 @@ describe('Buildings tenancy isolation (e2e)', () => {
         { provide: getRepositoryToken(Unit), useValue: {} },
         { provide: getRepositoryToken(UnitTenant), useValue: {} },
         { provide: UsersService, useValue: {} },
-      ],
-    })
-      .overrideGuard(JwtAuthGuard)
-      .useValue({
-        canActivate: (ctx: ExecutionContext) => {
-          const req = ctx.switchToHttp().getRequest();
-          if (!callerRef.user) return false;
-          req.user = callerRef.user;
-          return true;
+        // Production registers its guards globally (APP_GUARD in AppModule), so
+        // overrideGuard() on a bare controller module overrides nothing and no
+        // guard runs. Stand in for JwtAuthGuard the same way. RolesGuard is left
+        // out so the service-level tenancy check is what gets exercised.
+        {
+          provide: APP_GUARD,
+          useValue: {
+            canActivate: (ctx: ExecutionContext) => {
+              const req = ctx.switchToHttp().getRequest();
+              if (!callerRef.user) return false;
+              req.user = callerRef.user;
+              return true;
+            },
+          },
         },
-      })
-      .overrideGuard(RolesGuard)
-      .useValue({ canActivate: () => true })
-      .compile();
+      ],
+    }).compile();
 
     app = moduleFixture.createNestApplication();
     await app.init();

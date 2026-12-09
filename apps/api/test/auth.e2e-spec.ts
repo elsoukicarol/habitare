@@ -1,10 +1,10 @@
 import { ExecutionContext, INestApplication, UnauthorizedException } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AuthController } from '../src/modules/auth/auth.controller';
 import { AuthService } from '../src/modules/auth/auth.service';
-import { JwtAuthGuard } from '../src/common/guards/jwt-auth.guard';
 
 describe('Auth logout (e2e)', () => {
   let app: INestApplication<App>;
@@ -24,20 +24,23 @@ describe('Auth logout (e2e)', () => {
             register: jest.fn(),
           },
         },
-      ],
-    })
-      .overrideGuard(JwtAuthGuard)
-      .useValue({
-        canActivate: (ctx: ExecutionContext) => {
-          const req = ctx.switchToHttp().getRequest();
-          if (!req.headers.authorization) {
-            throw new UnauthorizedException();
-          }
-          req.user = { id: 'test-user-id' };
-          return true;
+        // Production registers JwtAuthGuard globally (APP_GUARD in AppModule),
+        // so overrideGuard() on a bare controller module overrides nothing.
+        {
+          provide: APP_GUARD,
+          useValue: {
+            canActivate: (ctx: ExecutionContext) => {
+              const req = ctx.switchToHttp().getRequest();
+              if (!req.headers.authorization) {
+                throw new UnauthorizedException();
+              }
+              req.user = { id: 'test-user-id' };
+              return true;
+            },
+          },
         },
-      })
-      .compile();
+      ],
+    }).compile();
 
     app = moduleFixture.createNestApplication();
     await app.init();
