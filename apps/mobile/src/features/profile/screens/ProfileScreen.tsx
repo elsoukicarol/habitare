@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
-import { Alert, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { Button, Chip, ListGroup, ListRow, Pill, Screen, Text } from '@/components/ui';
 import { useLogout } from '@/features/auth/api';
 import { selectUser, useAuthStore } from '@/features/auth/store';
 import { unregisterPushToken } from '@/features/devices/api';
+import { Alert } from '@/lib/alert';
 import { i18n, t } from '@/lib/i18n';
 import { radius, useTheme, type AppearanceMode } from '@/theme';
 

@@ -412,5 +412,23 @@
     "announcement": "New announcement",
     "expense": "New expense",
     "invitation": "New invitation"
+  },
+  "demo": {
+    "banner": "Demo · sample data resets nightly",
+    "tryTitle": "Try the demo",
+    "tryBody": "Sign in with a sample account in one tap. Sample data resets every night.",
+    "asTenant": "Tenant",
+    "asMaintainer": "Maintainer",
+    "signInAs": "Sign in to the demo as {{role}}",
+    "credentialsTenant": "Tenant: {{email}}",
+    "credentialsMaintainer": "Maintainer: {{email}}",
+    "credentialsPassword": "Password for both: {{password}}",
+    "wakingTitle": "Starting the demo",
+    "wakingBody": "Waking up the demo server, this can take up to a minute…",
+    "wakingHint": "The demo API runs on a free host that sleeps when nobody is using it.",
+    "wakingElapsed": "{{seconds}} s elapsed",
+    "failedTitle": "The demo server didn't wake up",
+    "failedBody": "It may still be starting. Wait a moment and try again.",
+    "retry": "Try again"
   }
 }

@@ -18,6 +18,8 @@ import { queryClient } from '@/api/queryClient';
 import { OfflineBanner } from '@/components/ui';
 import { SessionBootstrapper } from '@/features/auth/SessionBootstrapper';
 import { useAuthStore } from '@/features/auth/store';
+import { DemoBanner } from '@/features/demo/DemoBanner';
+import { DemoServerGate } from '@/features/demo/DemoServerGate';
 import { attachPushTokenRefresh } from '@/features/devices/api';
 import { attachPushHandlers } from '@/features/notifications/pushHandler';
 import { initNetworkMonitoring } from '@/lib/network';
@@ -63,8 +65,12 @@ export default function App() {
       <SafeAreaProvider>
         <ThemeProvider>
           <QueryClientProvider client={queryClient}>
-            <SessionBootstrapper />
-            <ThemedNavigation navigationRef={navigationRef} />
+            {/* Both are no-ops unless EXPO_PUBLIC_DEMO=true. */}
+            <DemoBanner />
+            <DemoServerGate>
+              <SessionBootstrapper />
+              <ThemedNavigation navigationRef={navigationRef} />
+            </DemoServerGate>
             <OfflineBanner />
           </QueryClientProvider>
         </ThemeProvider>

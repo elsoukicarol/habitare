@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
 import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -9,6 +8,7 @@ import { z } from 'zod';
 
 import { flattenPages } from '@/api/envelope';
 import { isApiError } from '@/api/errors';
+import DateTimePicker from '@/components/DateTimePicker';
 import {
   AccentItalic,
   Banner,

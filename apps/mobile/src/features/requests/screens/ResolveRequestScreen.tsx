@@ -4,19 +4,12 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Switch,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
 import { z } from 'zod';
 
 import { isApiError } from '@/api/errors';
 import { Banner, Button, Input, Screen, Text } from '@/components/ui';
+import { Alert } from '@/lib/alert';
 import { t } from '@/lib/i18n';
 import type { MaintainerRequestsStackParamList } from '@/navigation/types';
 import { radius, useTheme } from '@/theme';
