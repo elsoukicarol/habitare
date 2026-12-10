@@ -46,7 +46,9 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
   constructor(configService: ConfigService) {
     this.boss = new PgBoss({
       ...toPgBossConnection(
-        resolveDbConnection((key) => configService.get<string>(key)),
+        resolveDbConnection((key) => configService.get<string>(key), {
+          direct: true,
+        }),
       ),
       schema: 'pgboss',
     });

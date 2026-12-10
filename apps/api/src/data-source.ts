@@ -7,7 +7,7 @@ config();
 
 const dataSource = new DataSource({
   type: 'postgres',
-  ...resolveDbConnection((key) => process.env[key]),
+  ...resolveDbConnection((key) => process.env[key], { direct: true }),
   entities: ['src/**/*.entity.ts'],
   migrations: ['src/migrations/*.ts'],
   synchronize: false,

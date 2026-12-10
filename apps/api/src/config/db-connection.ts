@@ -4,8 +4,11 @@
  * different databases.
  *
  * - `DATABASE_URL` set (hosted Postgres such as Neon): the URL wins. TLS is
- *   controlled by its own `sslmode` parameter, e.g. `?sslmode=require`. Use a
- *   direct, non-pooled URL: pg-boss needs a session-level connection.
+ *   controlled by its own `sslmode` parameter, e.g. `?sslmode=require`.
+ * - `DATABASE_URL_UNPOOLED`, Neon's direct (non-pooler) URL for the same
+ *   database, is preferred where a session matters: pg-boss holds
+ *   session-level locks a transaction pooler breaks, and migrations belong on
+ *   a direct connection. App queries use the pooled `DATABASE_URL`.
  * - Otherwise: the discrete `DB_*` variables, defaulting to a local database.
  */
 export type DbConnection =
@@ -20,8 +23,11 @@ export type DbConnection =
 
 type Getter = (key: string) => string | undefined;
 
-export function resolveDbConnection(get: Getter): DbConnection {
-  const url = get('DATABASE_URL');
+export function resolveDbConnection(
+  get: Getter,
+  { direct = false }: { direct?: boolean } = {},
+): DbConnection {
+  const url = (direct && get('DATABASE_URL_UNPOOLED')) || get('DATABASE_URL');
   if (url) return { url };
   return {
     host: get('DB_HOST') ?? 'localhost',
