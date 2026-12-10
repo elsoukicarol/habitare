@@ -21,8 +21,10 @@ services:
         value: production
       - key: DB_MIGRATIONS_RUN
         value: 'true'
-      - key: TRUST_PROXY
-        value: '1'
+      # Render sits behind Cloudflare, which sets this to the visitor's address
+      # and overwrites any client-sent value. Rate limits count against it.
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
       - key: DEMO_MODE
         value: 'true'
       - key: DEMO_RESET_TOKEN

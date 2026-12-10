@@ -3,7 +3,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventEmitterModule } from '@nestjs/event-emitter';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { ClientIpThrottlerGuard } from './common/throttle/client-ip-throttler.guard';
 import { declaresAuthThrottle } from './common/throttle/auth-throttle';
 import { JobsModule } from './common/jobs/jobs.module';
 import { getDatabaseConfig } from './config/database.config';
@@ -62,7 +63,7 @@ import { DemoModule } from './modules/demo/demo.module';
   providers: [
     // Order matters — guards run top-to-bottom: throttle, then authenticate,
     // then authorize. Everything is authenticated by default; opt out with @Public().
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: ClientIpThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],
