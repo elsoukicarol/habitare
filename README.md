@@ -10,16 +10,13 @@ Maintainers also publish announcements to their buildings and record expenses.
 The repo holds both halves: an **Expo / React Native** mobile app and a
 **NestJS / PostgreSQL** API.
 
-<!--
-Screenshots: add 3–4 phone screenshots here (tenant home, request detail with
-schedule proposal, maintainer home, announcements), e.g.
-
 <p align="center">
-  <img src="docs/screenshots/tenant-home.png" width="220" />
-  <img src="docs/screenshots/request-detail.png" width="220" />
-  <img src="docs/screenshots/maintainer-home.png" width="220" />
+  <img src="docs/screenshots/tenant-home.png" width="200" alt="Tenant home: active request progress and request list" />
+  <img src="docs/screenshots/request-detail.png" width="200" alt="Request detail with a visit time proposed by the maintainer" />
+  <img src="docs/screenshots/new-request.png" width="200" alt="New request form with category, priority and photos" />
+  <img src="docs/screenshots/maintainer-home.png" width="200" alt="Maintainer dashboard: requests to acknowledge, in progress and awaiting sign-off" />
 </p>
--->
+<p align="center"><sub>Tenant home · a proposed visit · reporting a problem · the maintainer's dashboard</sub></p>
 
 ## Try it
 
