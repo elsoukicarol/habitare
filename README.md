@@ -11,10 +11,22 @@ The repo holds both halves: an **Expo / React Native** mobile app and a
 **NestJS / PostgreSQL** API.
 
 <p align="center">
-  <img src="docs/screenshots/tenant-home.png" width="200" alt="Tenant home: active request progress and request list" />
-  <img src="docs/screenshots/request-detail.png" width="200" alt="Request detail with a visit time proposed by the maintainer" />
-  <img src="docs/screenshots/new-request.png" width="200" alt="New request form with category, priority and photos" />
-  <img src="docs/screenshots/maintainer-home.png" width="200" alt="Maintainer dashboard: requests to acknowledge, in progress and awaiting sign-off" />
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/tenant-home-light.png" />
+    <img src="docs/screenshots/tenant-home.png" width="200" alt="Tenant home: active request progress and request list" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/request-detail-light.png" />
+    <img src="docs/screenshots/request-detail.png" width="200" alt="Request detail with a visit time proposed by the maintainer" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/new-request-light.png" />
+    <img src="docs/screenshots/new-request.png" width="200" alt="New request form with category, priority and photos" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/maintainer-home-light.png" />
+    <img src="docs/screenshots/maintainer-home.png" width="200" alt="Maintainer dashboard: requests to acknowledge, in progress and awaiting sign-off" />
+  </picture>
 </p>
 <p align="center"><sub>Tenant home · a proposed visit · reporting a problem · the maintainer's dashboard</sub></p>
 
