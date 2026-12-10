@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
 import { networkInterfaces } from 'os';
+import { isDemoMode } from '../demo/demo';
 
 function getLocalIp(): string {
   const nets = networkInterfaces();
@@ -20,6 +21,8 @@ export class EmailService {
   private readonly ses: SESClient;
   private readonly fromEmail: string;
   private readonly appUrl: string;
+  /** Demo mode never sends: public accounts could otherwise email anyone. */
+  private readonly suppressed: boolean;
   private readonly logger = new Logger(EmailService.name);
 
   constructor(private readonly configService: ConfigService) {
@@ -31,6 +34,7 @@ export class EmailService {
       },
     });
     this.fromEmail = this.configService.get<string>('SES_FROM_EMAIL', '');
+    this.suppressed = isDemoMode((key) => this.configService.get<string>(key));
 
     const configuredUrl = this.configService.get<string>('APP_URL', '');
     if (configuredUrl) {
@@ -47,6 +51,10 @@ export class EmailService {
     role: string,
     inviterName: string,
   ): Promise<void> {
+    if (this.suppressed) {
+      this.logger.log(`Demo mode: invite email to ${to} not sent`);
+      return;
+    }
     const acceptUrl = `${this.appUrl}/invite/${token}`;
     const roleLabel = role.charAt(0).toUpperCase() + role.slice(1).toLowerCase();
 
@@ -77,6 +85,10 @@ export class EmailService {
   }
 
   async sendPasswordResetEmail(to: string, rawToken: string): Promise<void> {
+    if (this.suppressed) {
+      this.logger.log(`Demo mode: password reset email to ${to} not sent`);
+      return;
+    }
     const resetUrl = `${this.appUrl}/reset-password?token=${rawToken}`;
 
     const html = `

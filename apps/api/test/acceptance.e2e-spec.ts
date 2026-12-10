@@ -112,6 +112,8 @@ describe('Phase 8 cross-cutting acceptance checks', () => {
         'InvitationsPublicController.accept',
         'AdminController.bootstrap',
         'HealthController.check',
+        // Guarded by a shared-secret header, and 404s outside DEMO_MODE.
+        'DemoController.reset',
         // NotificationsController scopes per-user via @CurrentUser — any
         // authenticated role is allowed to see their own notifications.
         'NotificationsController.findAll',
