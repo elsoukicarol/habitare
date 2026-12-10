@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Habitare: live demo</title>
+    <meta
+      name="description"
+      content="Habitare is a property-maintenance app for tenants and building maintainers. Try the live demo."
+    />
+    <link rel="icon" type="image/png" href="app/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png" />
+    <script>
+      // Phones and narrow windows get the app itself, full screen. The frame
+      // is only for screens with room to show a phone beside the notes.
+      if (window.matchMedia('(max-width: 759px), (max-height: 539px)').matches) {
+        location.replace('app/' + location.search + location.hash);
+      }
+    </script>
+    <style>
+      :root {
+        --teal: #0fb5ac;
+        --ink: #131924;
+        --sub: #4b586b;
+        --bg: #f3f5f9;
+        --card: #ffffff;
+        --line: #dfe4ec;
+        --screen: #e7ebf2;
+        --status-ink: #131924;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #f4f6fa;
+          --sub: #b7c1d0;
+          --bg: #070a10;
+          --card: #121822;
+          --line: #232b38;
+          --screen: #0b0f16;
+          --status-ink: #f4f6fa;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 64px;
+        padding: 24px;
+        overflow: hidden;
+      }
+      .notes {
+        max-width: 360px;
+      }
+      .logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: var(--teal);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      h1 {
+        font-size: 32px;
+        line-height: 1.1;
+        margin: 16px 0 8px;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 0 0 16px;
+        color: var(--sub);
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin: 0 0 16px;
+      }
+      .card h2 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--sub);
+        margin: 0 0 8px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .row + .row {
+        margin-top: 4px;
+      }
+      code {
+        font:
+          13px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+      }
+      ul {
+        margin: 0 0 16px;
+        padding-left: 18px;
+        color: var(--sub);
+      }
+      li + li {
+        margin-top: 4px;
+      }
+      .links {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      a {
+        color: var(--teal);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+
+      /* The phone. The iframe gives the app a real 390 px viewport, so its
+         layout, sheets and modals behave exactly as on a phone. */
+      .stage {
+        flex: none;
+        width: calc(414px * var(--s, 1));
+        height: calc(868px * var(--s, 1));
+      }
+      .phone {
+        width: 414px;
+        height: 868px;
+        padding: 12px;
+        border-radius: 60px;
+        background: #11151c;
+        box-shadow:
+          0 0 0 2px #2a313c,
+          0 30px 80px rgba(0, 0, 0, 0.35);
+        transform: scale(var(--s, 1));
+        transform-origin: top left;
+      }
+      .screen {
+        position: relative;
+        width: 390px;
+        height: 844px;
+        border-radius: 48px;
+        overflow: hidden;
+        background: var(--screen);
+        display: flex;
+        flex-direction: column;
+      }
+      .status {
+        flex: none;
+        height: 50px;
+        padding: 0 30px 0 36px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font:
+          600 16px -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        color: var(--status-ink);
+      }
+      .island {
+        position: absolute;
+        top: 11px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 122px;
+        height: 35px;
+        border-radius: 20px;
+        background: #000;
+      }
+      .battery {
+        width: 26px;
+        height: 12px;
+        border: 1.5px solid currentColor;
+        border-radius: 4px;
+        padding: 1.5px;
+        opacity: 0.9;
+      }
+      .battery::before {
+        content: '';
+        display: block;
+        height: 100%;
+        width: 80%;
+        background: currentColor;
+        border-radius: 1.5px;
+      }
+      iframe {
+        flex: 1;
+        width: 100%;
+        border: 0;
+        display: block;
+        background: var(--screen);
+      }
+      .home-bar {
+        flex: none;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .home-bar::before {
+        content: '';
+        width: 134px;
+        height: 5px;
+        border-radius: 3px;
+        background: var(--status-ink);
+        opacity: 0.85;
+      }
+
+      @media (max-width: 1023px) {
+        .notes {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="notes">
+      <div class="logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff">
+          <path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z" />
+        </svg>
+      </div>
+      <h1>Habitare</h1>
+      <p>
+        A property-maintenance app. Tenants report problems from their phone; the building's
+        maintainer schedules a visit, fixes it, and the tenant signs off.
+      </p>
+      <div class="card">
+        <h2>Demo accounts</h2>
+        <div class="row"><span>Tenant</span><code>tenant@habitare.example</code></div>
+        <div class="row"><span>Maintainer</span><code>maintainer@habitare.example</code></div>
+        <div class="row"><span>Password</span><code>habitare-demo</code></div>
+      </div>
+      <ul>
+        <li>Tap <strong>Tenant</strong> or <strong>Maintainer</strong> on the phone to sign in.</li>
+        <li>The first load can take a minute while the free server wakes up.</li>
+        <li>Data is shared by everyone and resets every night.</li>
+        <li>
+          On your phone, open this page and choose <strong>Add to Home Screen</strong> to install
+          it.
+        </li>
+      </ul>
+      <div class="links">
+        <a href="https://github.com/elsoukicarol/habitare">Source on GitHub</a>
+        <a href="app/">Open full screen</a>
+      </div>
+    </section>
+
+    <div class="stage">
+      <div class="phone">
+        <div class="screen">
+          <div class="status">
+            <span id="clock">9:41</span>
+            <span class="battery" aria-hidden="true"></span>
+          </div>
+          <div class="island" aria-hidden="true"></div>
+          <iframe src="app/" title="Habitare app" allow="clipboard-write"></iframe>
+          <div class="home-bar" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Fit the phone to the window height; the app inside keeps its 390 px viewport.
+      function fit() {
+        var s = Math.min(1, (window.innerHeight - 48) / 868);
+        document.documentElement.style.setProperty('--s', String(Math.max(s, 0.55)));
+      }
+      fit();
+      window.addEventListener('resize', fit);
+
+      function tick() {
+        var d = new Date();
+        document.getElementById('clock').textContent =
+          d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+      tick();
+      setInterval(tick, 15000);
+    </script>
+  </body>
+</html>

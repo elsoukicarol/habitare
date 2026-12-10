@@ -24,8 +24,10 @@ schedule proposal, maintainer home, announcements), e.g.
 ## Try it
 
 **[Open the live demo →](https://elsoukicarol.github.io/habitare/)** — the
-mobile app built for the web, against a real deployed API. Sign in with one tap
-on the login screen, or by hand:
+mobile app, running in your browser against a real deployed API. On a computer
+it opens inside a phone frame; on a phone it runs full screen, and **Add to Home
+Screen** installs it with its own icon. Sign in with one tap on the login
+screen, or by hand:
 
 | Role | Email | Password |
 |---|---|---|
