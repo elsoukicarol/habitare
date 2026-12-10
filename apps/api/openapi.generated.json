@@ -1277,131 +1277,6 @@
         ]
       }
     },
-    "/api/v1/announcements": {
-      "post": {
-        "operationId": "AnnouncementsController_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateAnnouncementDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Announcement"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Announcements"
-        ]
-      },
-      "get": {
-        "operationId": "AnnouncementsController_findAll",
-        "parameters": [
-          {
-            "name": "page",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "default": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Announcements"
-        ]
-      }
-    },
-    "/api/v1/announcements/{id}": {
-      "get": {
-        "operationId": "AnnouncementsController_findOne",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Announcement"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Announcements"
-        ]
-      }
-    },
-    "/api/v1/announcements/{id}/read": {
-      "patch": {
-        "operationId": "AnnouncementsController_markAsRead",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AnnouncementRecipient"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Announcements"
-        ]
-      }
-    },
     "/api/v1/notifications": {
       "get": {
         "operationId": "NotificationsController_findAll",
@@ -1552,6 +1427,7 @@
     },
     "/api/v1/devices/{token}": {
       "delete": {
+        "description": "Only removes the token if it is registered to the caller. Returns 204 either way.",
         "operationId": "DevicesController_unregister",
         "parameters": [
           {
@@ -1565,7 +1441,10 @@
         ],
         "responses": {
           "204": {
-            "description": "Token removed (or did not exist)"
+            "description": "Token removed (or not registered to the caller)"
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
           }
         },
         "security": [
@@ -1573,9 +1452,134 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Unregister a push token (idempotent)",
+        "summary": "Unregister one of the caller's push tokens (idempotent)",
         "tags": [
           "Devices"
+        ]
+      }
+    },
+    "/api/v1/announcements": {
+      "post": {
+        "operationId": "AnnouncementsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAnnouncementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Announcement"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Announcements"
+        ]
+      },
+      "get": {
+        "operationId": "AnnouncementsController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Announcements"
+        ]
+      }
+    },
+    "/api/v1/announcements/{id}": {
+      "get": {
+        "operationId": "AnnouncementsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Announcement"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Announcements"
+        ]
+      }
+    },
+    "/api/v1/announcements/{id}/read": {
+      "patch": {
+        "operationId": "AnnouncementsController_markAsRead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementRecipient"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Announcements"
         ]
       }
     },
@@ -3490,6 +3494,25 @@
           "message"
         ]
       },
+      "RegisterDeviceDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "IOS",
+              "ANDROID"
+            ]
+          }
+        },
+        "required": [
+          "token",
+          "platform"
+        ]
+      },
       "CreateAnnouncementDto": {
         "type": "object",
         "properties": {
@@ -3575,6 +3598,11 @@
             "type": "string",
             "nullable": true
           },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
           "recipients": {
             "type": "array",
             "items": {
@@ -3596,6 +3624,7 @@
           "message",
           "type",
           "scheduledDate",
+          "publishedAt",
           "recipients",
           "createdAt"
         ]
@@ -3623,6 +3652,11 @@
             "type": "string",
             "nullable": true
           },
+          "notifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -3635,26 +3669,8 @@
           "tenantId",
           "tenant",
           "readAt",
+          "notifiedAt",
           "createdAt"
-        ]
-      },
-      "RegisterDeviceDto": {
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string"
-          },
-          "platform": {
-            "type": "string",
-            "enum": [
-              "IOS",
-              "ANDROID"
-            ]
-          }
-        },
-        "required": [
-          "token",
-          "platform"
         ]
       },
       "RegisterDto": {

@@ -36,13 +36,17 @@ function parseSort(input: string | undefined): { field: string; direction: 'ASC'
   return { field, direction };
 }
 
+type CategoryTotal = { category: string; amount: number; entryCount: number };
+
 function emptySummary(from: string, to: string) {
   return {
     totalAmount: 0,
     currency: 'EUR',
     entryCount: 0,
-    topCategory: null,
-    byCategory: [],
+    topCategory: null as string | null,
+    // Annotated: a bare [] infers never[], and summary()'s union return type
+    // then turns byCategory.find() into `never` for every caller.
+    byCategory: [] as CategoryTotal[],
     from,
     to,
   };
@@ -200,7 +204,7 @@ export class ExpensesService {
 
     let totalAmount = 0;
     let entryCount = 0;
-    const byCategory: Array<{ category: string; amount: number; entryCount: number }> = [];
+    const byCategory: CategoryTotal[] = [];
     for (const row of rows) {
       const amount = Number(row.amount);
       const count = Number(row.count);

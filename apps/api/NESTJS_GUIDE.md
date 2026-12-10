@@ -94,24 +94,25 @@ A **controller** handles incoming HTTP requests and returns responses. It uses d
 
 ```typescript
 // src/modules/buildings/buildings.controller.ts
-@Controller('buildings')                    // Base route: /api/buildings
-@UseGuards(JwtAuthGuard, RolesGuard)        // Protect all routes
-export class BuildingsController {
+@Controller('buildings')                    // Base route: /api/v1/buildings
+export class BuildingsController {          // Guards are global (APP_GUARD) — see Guards
   constructor(private buildingsService: BuildingsService) {}
 
-  @Post()                                   // POST /api/buildings
-  @Roles(Role.LANDLORD)                     // Only landlords
-  create(
-    @CurrentUser() user: User,              // Extract user from request
-    @Body() dto: CreateBuildingDto,          // Parse and validate body
-  ) {
-    return this.buildingsService.create(user.id, dto);
+  @Get()                                    // GET /api/v1/buildings
+  @Roles(Role.SUPER_ADMIN, Role.MAINTAINER) // Only these roles
+  findAll(@CurrentUser() user: User) {      // Extract user from request
+    return user.role === Role.SUPER_ADMIN
+      ? this.buildingsService.findAll()
+      : this.buildingsService.findAllByMaintainer(user.id);
   }
 
-  @Get(':id')                               // GET /api/buildings/:id
-  @Roles(Role.LANDLORD)
-  findOne(@Param('id') id: string) {        // Extract URL parameter
-    return this.buildingsService.findById(id);
+  @Get(':id')                               // GET /api/v1/buildings/:id
+  @Roles(Role.SUPER_ADMIN, Role.MAINTAINER)
+  findOne(
+    @Param('id', ParseUUIDPipe) id: string, // Extract and validate URL parameter
+    @CurrentUser() user: User,
+  ) {
+    return this.buildingsService.findById(id, user); // service checks tenancy
   }
 }
 ```
@@ -145,10 +146,10 @@ export class BuildingsService {
     private usersService: UsersService,            // Injected from UsersModule
   ) {}
 
-  async create(landlordId: string, dto: CreateBuildingDto): Promise<Building> {
+  async create(createdById: string, dto: CreateBuildingDto): Promise<Building> {
     const building = this.buildingsRepo.create({
       ...dto,
-      landlordId,
+      createdById,
     });
     return this.buildingsRepo.save(building);
   }
@@ -313,9 +314,9 @@ export class User {
 // Building has many Units
 @Entity('buildings')
 export class Building {
-  @ManyToOne(() => User)
-  @JoinColumn({ name: 'landlordId' })
-  landlord: User;                         // Many buildings → one landlord
+  @ManyToOne(() => User, { nullable: true })
+  @JoinColumn({ name: 'maintainer_id' })
+  maintainer: User | null;                // Many buildings → one maintainer
 
   @OneToMany(() => Unit, unit => unit.building)
   units: Unit[];                          // One building → many units
@@ -387,10 +388,23 @@ export class RolesGuard implements CanActivate {
 Usage on a controller:
 
 ```typescript
-@UseGuards(JwtAuthGuard, RolesGuard)    // First authenticate, then check role
-@Roles(Role.LANDLORD)                    // Require LANDLORD role
+@Roles(Role.SUPER_ADMIN)                 // Require SUPER_ADMIN role
 @Post()
 create() { ... }
+```
+
+In this project the guards are not applied per controller. `AppModule`
+registers `ThrottlerGuard`, `JwtAuthGuard` and `RolesGuard` as global
+`APP_GUARD` providers, so every route requires a valid JWT unless it is marked
+`@Public()`, and `@Roles()` narrows it further:
+
+```typescript
+// src/app.module.ts
+providers: [
+  { provide: APP_GUARD, useClass: ThrottlerGuard },
+  { provide: APP_GUARD, useClass: JwtAuthGuard },
+  { provide: APP_GUARD, useClass: RolesGuard },
+],
 ```
 
 ---
@@ -555,7 +569,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 **2. Guard** — Triggers the strategy:
 
 ```typescript
-@UseGuards(JwtAuthGuard)   // This triggers JwtStrategy.validate()
+// JwtAuthGuard runs globally (APP_GUARD) and triggers JwtStrategy.validate()
+// on every route not marked @Public()
 ```
 
 **3. Flow:**
@@ -624,10 +639,10 @@ export class BuildingsService {
 ### Querying with Relations
 
 ```typescript
-// Load a building with its units and each unit's tenant
+// Load a maintainer's buildings with their units and each unit's tenants
 this.buildingsRepo.find({
-  where: { landlordId },
-  relations: ['units', 'units.tenant'],
+  where: { maintainerId },
+  relations: ['units', 'units.unitTenants', 'units.unitTenants.tenant'],
 });
 ```
 
@@ -654,7 +669,7 @@ this.eventEmitter.emit('request.created', {
 @OnEvent('request.created')
 async handleRequestCreated(payload: { request; building }) {
   await this.createAndPush(
-    building.landlordId,
+    building.maintainerId,
     'New Maintenance Request',
     `${request.title} — submitted by tenant`,
     NotificationType.NEW_REQUEST,

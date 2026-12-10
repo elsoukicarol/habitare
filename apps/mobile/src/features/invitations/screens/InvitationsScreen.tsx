@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import { useMemo } from 'react';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native';
 
 import { flattenPages } from '@/api/envelope';
 import {
@@ -16,6 +16,7 @@ import {
 } from '@/components/ui';
 import { useAuthStore } from '@/features/auth/store';
 import { useBuildingList } from '@/features/buildings/api';
+import { Alert } from '@/lib/alert';
 import { timeAgo } from '@/lib/date';
 import { t } from '@/lib/i18n';
 import { radius, space, useTheme } from '@/theme';

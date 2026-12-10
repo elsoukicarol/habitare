@@ -1,7 +1,7 @@
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { Modal, Platform, Pressable, View } from 'react-native';
 
+import DateTimePicker from '@/components/DateTimePicker';
 import { Button, Input, Text } from '@/components/ui';
 import { t } from '@/lib/i18n';
 import { radius, shadow, useTheme } from '@/theme';
@@ -27,7 +27,7 @@ export function ScheduleProposalSheet({
     return d;
   });
   const [notes, setNotes] = useState('');
-  const [pickerOpen, setPickerOpen] = useState(Platform.OS === 'ios');
+  const [pickerOpen, setPickerOpen] = useState(Platform.OS !== 'android'); // inline on iOS and web
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onCancel}>

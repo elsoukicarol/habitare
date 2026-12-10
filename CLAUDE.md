@@ -169,11 +169,19 @@ confirmed visit). Rules that keep it correct:
 `timestamp` columns hold the API process's local wall time, so changing the
 API's `TZ` shifts them.
 
-**`apps/api` has a pre-existing typecheck failure** in
-`test/supporting-reads.e2e-spec.ts` under the full `tsconfig.json`. Builds are
-unaffected because `tsconfig.build.json` excludes tests.
-
 **API e2e tests need a live PostgreSQL.** Unit tests run without one.
+
+**CI** (`.github/workflows/ci.yml`) runs on every PR and push to `main`: API
+typecheck under the full `tsconfig.json` (tests included), unit tests,
+migrations against an empty database, e2e tests against Postgres 16, and a
+check that the committed `openapi.generated.json` matches what the code
+generates; mobile typecheck, lint and tests; and enum parity. It does not lint
+the API, which still carries ~586 pre-existing prettier errors.
+
+**Controller-level e2e specs must register fake guards as `APP_GUARD`.**
+Production guards are global, so `overrideGuard()` on a module without
+`AppModule` overrides nothing and no guard runs - the route looks open and
+`@CurrentUser()` is undefined. See `test/tenancy-isolation.e2e-spec.ts`.
 
 ## Conventions
 

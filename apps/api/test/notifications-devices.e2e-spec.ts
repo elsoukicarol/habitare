@@ -175,14 +175,32 @@ describe('Phase 4 notifications + devices (integration)', () => {
       const token = 'unreg-test-token';
 
       await push.registerDevice(user.id, token, Platform.IOS);
-      await push.unregisterDevice(token);
+      await push.unregisterDevice(user.id, token);
       const after = await dataSource
         .getRepository(DeviceToken)
         .count({ where: { token } });
       expect(after).toBe(0);
 
       // Second call on a non-existent token must not throw.
-      await expect(push.unregisterDevice(token)).resolves.toBeUndefined();
+      await expect(
+        push.unregisterDevice(user.id, token),
+      ).resolves.toBeUndefined();
+    });
+
+    it("unregisterDevice leaves another user's token in place", async () => {
+      const owner = await createUser(dataSource);
+      const other = await createUser(dataSource);
+      const token = 'owned-token';
+
+      await push.registerDevice(owner.id, token, Platform.ANDROID);
+      await expect(
+        push.unregisterDevice(other.id, token),
+      ).resolves.toBeUndefined();
+
+      const row = await dataSource
+        .getRepository(DeviceToken)
+        .findOne({ where: { token } });
+      expect(row?.userId).toBe(owner.id);
     });
   });
 });

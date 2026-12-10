@@ -36,6 +36,7 @@ import { MaintenanceRequest } from '../requests/entities/maintenance-request.ent
 import { ResolutionSignoff } from '../requests/entities/resolution-signoff.entity';
 import { AnnouncementRecipient } from '../announcements/entities/announcement-recipient.entity';
 import { EmailService } from '../../common/services/email.service';
+import { isDemoMode, isPublishedDemoAccount } from '../../common/demo/demo';
 
 const LOCKOUT_THRESHOLD = 5;
 const LOCKOUT_WINDOW_MS = 15 * 60 * 1000;
@@ -114,7 +115,14 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    if (user.lockedUntil && user.lockedUntil > new Date()) {
+    // The demo's published accounts are exempt from lockout: otherwise five
+    // wrong guesses by one visitor would lock the demo for everyone.
+    const lockoutApplies = !(
+      isDemoMode((key) => this.configService.get<string>(key)) &&
+      isPublishedDemoAccount(user.email)
+    );
+
+    if (lockoutApplies && user.lockedUntil && user.lockedUntil > new Date()) {
       throw new HttpException(
         {
           message: 'Account locked due to too many failed login attempts',
@@ -130,6 +138,10 @@ export class AuthService {
 
     const usersRepo = this.dataSource.getRepository(User);
     const isPasswordValid = await bcrypt.compare(loginDto.password, user.password);
+
+    if (!isPasswordValid && !lockoutApplies) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
 
     if (!isPasswordValid) {
       const attempts = (user.failedLoginAttempts ?? 0) + 1;

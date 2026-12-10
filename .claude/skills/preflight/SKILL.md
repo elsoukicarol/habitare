@@ -43,16 +43,13 @@ is not a regression — tests get added.
   Hook Form's `watch()`. Warnings, not errors; the run still exits 0.
 - **~586 API lint errors exist repo-wide**, nearly all prettier formatting. Not
   your problem unless they are in a file you touched.
-- **`test/supporting-reads.e2e-spec.ts` fails under the full `tsconfig.json`**
-  (`error TS2339` at line 173). This script does not hit it — `npm run typecheck`
-  uses `tsconfig.build.json`, which excludes tests — so do not "fix" it by
-  pointing the script at the full config.
 
 ## Not covered
 
 - **API e2e tests need a live PostgreSQL** and are excluded. Run
   `npm --prefix apps/api run test:e2e` yourself when the change touches queries,
-  tenancy scoping or migrations.
+  tenancy scoping or migrations. CI (`.github/workflows/ci.yml`) runs them, along
+  with migrations on an empty database and an OpenAPI contract freshness check.
 - **Nothing here runs the app on a device.** Typecheck cannot catch a NativeWind
   `style`-as-function bug or a missing i18n key at a screen. For anything
   user-facing, do the QA pass in the `open-pr` skill.

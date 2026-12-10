@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -9,10 +10,21 @@ import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   // Lets JobsService stop pg-boss gracefully on SIGTERM, finishing active jobs.
   app.enableShutdownHooks();
   const configService = app.get(ConfigService);
+
+  // Behind a hosting proxy every request arrives from the proxy's address, so
+  // all clients would share one rate-limit bucket. TRUST_PROXY is the number
+  // of proxy hops to trust when reading X-Forwarded-For. Unset locally.
+  const trustProxy = configService.get<string>('TRUST_PROXY');
+  if (trustProxy) {
+    app.set(
+      'trust proxy',
+      /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy,
+    );
+  }
 
   app.setGlobalPrefix('api/v1');
 

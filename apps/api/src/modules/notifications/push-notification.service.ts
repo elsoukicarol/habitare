@@ -92,9 +92,13 @@ export class PushNotificationService
     return { device: saved, created: true };
   }
 
-  async unregisterDevice(token: string): Promise<void> {
-    // Idempotent: silent success if the token wasn't registered.
-    await this.deviceTokensRepository.delete({ token });
+  async unregisterDevice(userId: string, token: string): Promise<void> {
+    // Scoped to the caller: a token can only be removed by the user it is
+    // registered to. Idempotent, and silent either way, so the response never
+    // reveals whether someone else's token exists. Also means that once
+    // registerDevice re-points a shared device to a new user, the previous
+    // user's sign-out can no longer unregister it.
+    await this.deviceTokensRepository.delete({ token, userId });
   }
 
   private async sendToTokens(

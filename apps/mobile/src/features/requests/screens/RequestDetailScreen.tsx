@@ -1,13 +1,6 @@
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useLayoutEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
 import { isApiError } from '@/api/errors';
 import {
@@ -23,6 +16,7 @@ import {
   Text,
 } from '@/components/ui';
 import { selectUser, useAuthStore } from '@/features/auth/store';
+import { Alert } from '@/lib/alert';
 import { formatDate } from '@/lib/date';
 import { t } from '@/lib/i18n';
 import { useTheme } from '@/theme';

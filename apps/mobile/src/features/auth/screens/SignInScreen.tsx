@@ -9,7 +9,9 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'rea
 import { isApiError } from '@/api/errors';
 import { Button, Input, Screen, Text } from '@/components/ui';
 import { LockoutBanner } from '@/features/auth/components/LockoutBanner';
+import { DemoSignInPanel } from '@/features/demo/DemoSignInPanel';
 import { registerPushToken } from '@/features/devices/api';
+import { DEMO_ACCOUNTS, DEMO_ENABLED, type DemoRole } from '@/lib/demo';
 import { t } from '@/lib/i18n';
 import type { UnauthedStackParamList } from '@/navigation/types';
 import { radius, useTheme } from '@/theme';
@@ -34,11 +36,14 @@ export function SignInScreen() {
     mode: 'onBlur',
   });
 
-  const onSubmit = handleSubmit((values) => {
+  const [demoRole, setDemoRole] = useState<DemoRole | null>(null);
+
+  const signIn = (values: LoginInput) => {
     setSubmitError(null);
     login.mutate(
       { ...values, rememberMe },
       {
+        onSettled: () => setDemoRole(null),
         onSuccess: () => {
           setLockoutUntil(null);
           void registerPushToken();
@@ -56,7 +61,14 @@ export function SignInScreen() {
         },
       },
     );
-  });
+  };
+
+  const onSubmit = handleSubmit(signIn);
+
+  const signInAsDemo = (role: DemoRole) => {
+    setDemoRole(role);
+    signIn(DEMO_ACCOUNTS[role]);
+  };
 
   const submitDisabled = login.isPending || (!formState.isValid && formState.submitCount > 0);
 
@@ -92,6 +104,16 @@ export function SignInScreen() {
               {t('auth.signInSubtitleWarm')}
             </Text>
           </View>
+
+          {DEMO_ENABLED ? (
+            <View style={{ marginBottom: 24 }}>
+              <DemoSignInPanel
+                onSignIn={signInAsDemo}
+                pendingRole={demoRole}
+                disabled={login.isPending}
+              />
+            </View>
+          ) : null}
 
           {lockoutUntil ? (
             <View style={{ marginBottom: 20 }}>

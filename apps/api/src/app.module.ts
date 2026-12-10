@@ -21,6 +21,7 @@ import { InvitationsModule } from './modules/invitations/invitations.module';
 import { S3Module } from './common/services/s3.module';
 import { AttachmentsModule } from './common/attachments/attachments.module';
 import { HealthModule } from './health/health.module';
+import { DemoModule } from './modules/demo/demo.module';
 
 @Module({
   imports: [
@@ -56,6 +57,7 @@ import { HealthModule } from './health/health.module';
     AdminModule,
     ExpensesModule,
     InvitationsModule,
+    DemoModule,
   ],
   providers: [
     // Order matters — guards run top-to-bottom: throttle, then authenticate,

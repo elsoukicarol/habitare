@@ -47,9 +47,20 @@ export class DevicesController {
 
   @Delete(':token')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Unregister a push token (idempotent)' })
-  @ApiResponse({ status: 204, description: 'Token removed (or did not exist)' })
-  async unregister(@Param('token') token: string): Promise<void> {
-    await this.pushService.unregisterDevice(token);
+  @ApiOperation({
+    summary: "Unregister one of the caller's push tokens (idempotent)",
+    description:
+      'Only removes the token if it is registered to the caller. Returns 204 either way.',
+  })
+  @ApiResponse({
+    status: 204,
+    description: 'Token removed (or not registered to the caller)',
+  })
+  @ApiResponse({ status: 401, description: 'Missing or invalid credentials' })
+  async unregister(
+    @CurrentUser() user: User,
+    @Param('token') token: string,
+  ): Promise<void> {
+    await this.pushService.unregisterDevice(user.id, token);
   }
 }
