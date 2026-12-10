@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 
+import { appendFile } from '@/api/appendFile';
 import { api } from '@/api/client';
 import type { ApiResponse } from '@/api/envelope';
 
@@ -105,11 +106,7 @@ export function useCreateExpense() {
       form.append('date', input.date);
       if (input.linkedRequestId) form.append('linkedRequestId', input.linkedRequestId);
       if (input.receipt) {
-        form.append('receipt', {
-          uri: input.receipt.uri,
-          name: input.receipt.name,
-          type: input.receipt.type,
-        } as unknown as Blob);
+        await appendFile(form, 'receipt', input.receipt);
       }
       const res = await api.upload<Expense>('/expenses', form);
       return res.data;

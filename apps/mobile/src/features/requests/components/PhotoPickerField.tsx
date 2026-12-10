@@ -1,8 +1,9 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Text } from '@/components/ui';
+import { Alert } from '@/lib/alert';
 import { t } from '@/lib/i18n';
 import { radius, useTheme } from '@/theme';
 

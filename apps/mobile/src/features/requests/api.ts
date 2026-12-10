@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 
+import { appendFile } from '@/api/appendFile';
 import { api } from '@/api/client';
 import type { ApiResponse } from '@/api/envelope';
 
@@ -106,13 +107,7 @@ export function useCreateRequest() {
       form.append('category', input.category);
       form.append('priority', input.priority);
       for (const photo of input.photos) {
-        form.append('photos', {
-          uri: photo.uri,
-          name: photo.name,
-          type: photo.type,
-          // React Native's FormData accepts a file-like object; TS typings
-          // treat it as string | Blob so we coerce.
-        } as unknown as Blob);
+        await appendFile(form, 'photos', photo);
       }
       const res = await api.upload<RequestDetail>('/maintenance-requests', form);
       return res.data;
@@ -153,11 +148,7 @@ export function useResolveRequest() {
       form.append('notes', input.notes);
       form.append('autoGeneratePdf', String(input.autoGeneratePdf ?? true));
       for (const file of input.evidence) {
-        form.append('evidence', {
-          uri: file.uri,
-          name: file.name,
-          type: file.type,
-        } as unknown as Blob);
+        await appendFile(form, 'evidence', file);
       }
       const res = await api.upload<RequestDetail>(
         `/maintenance-requests/${input.id}/resolve`,
@@ -183,11 +174,7 @@ export function useSignOffRequest() {
     mutationFn: async (input: SignOffInput): Promise<RequestDetail> => {
       const form = new FormData();
       if (input.signedPdf) {
-        form.append('signedPdf', {
-          uri: input.signedPdf.uri,
-          name: input.signedPdf.name,
-          type: input.signedPdf.type,
-        } as unknown as Blob);
+        await appendFile(form, 'signedPdf', input.signedPdf);
       }
       const res = await api.upload<RequestDetail>(
         `/maintenance-requests/${input.id}/sign-off`,

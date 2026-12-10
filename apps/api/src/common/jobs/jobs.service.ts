@@ -7,6 +7,10 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { createHash } from 'node:crypto';
 import { PgBoss, type Db } from 'pg-boss';
+import {
+  resolveDbConnection,
+  toPgBossConnection,
+} from '../../config/db-connection';
 import { EntityManager } from 'typeorm';
 
 export const QUEUES = {
@@ -41,11 +45,9 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
 
   constructor(configService: ConfigService) {
     this.boss = new PgBoss({
-      host: configService.get<string>('DB_HOST', 'localhost'),
-      port: Number(configService.get<number>('DB_PORT', 5432)),
-      user: configService.get<string>('DB_USERNAME', 'postgres'),
-      password: configService.get<string>('DB_PASSWORD', 'postgres'),
-      database: configService.get<string>('DB_NAME', 'tenant_landlord_app'),
+      ...toPgBossConnection(
+        resolveDbConnection((key) => configService.get<string>(key)),
+      ),
       schema: 'pgboss',
     });
     this.boss.on('error', (err) =>

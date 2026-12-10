@@ -1,0 +1,79 @@
+# Builds the Expo app for the web and publishes it to GitHub Pages as the
+# public demo: https://<owner>.github.io/habitare/
+#
+# Needs, under Settings → Secrets and variables → Actions → Variables:
+#   DEMO_API_URL   the deployed API's origin, e.g. https://habitare-api.onrender.com
+# and Settings → Pages → Source set to "GitHub Actions". See docs/DEMO.md.
+name: Demo web
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/mobile/**
+      - apps/api/openapi.generated.json
+      - .github/workflows/demo-web.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: demo-web
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '24'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - run: npm ci
+
+      - name: Generate API types
+        run: npm run api:types
+
+      - name: Fail early if the API URL is not configured
+        env:
+          DEMO_API_URL: ${{ vars.DEMO_API_URL }}
+        run: |
+          if [ -z "$DEMO_API_URL" ]; then
+            echo "::error::Set the DEMO_API_URL repository variable (see docs/DEMO.md)."
+            exit 1
+          fi
+
+      - name: Export web build
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.DEMO_API_URL }}/api/v1
+          EXPO_PUBLIC_ENVIRONMENT: production
+          EXPO_PUBLIC_DEMO: 'true'
+          EXPO_BASE_URL: /${{ github.event.repository.name }}
+        run: npm run build:web
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: apps/mobile/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

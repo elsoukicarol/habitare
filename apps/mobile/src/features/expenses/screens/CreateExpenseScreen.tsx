@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
 import * as DocumentPicker from 'expo-document-picker';
 import { useState } from 'react';
@@ -10,6 +9,7 @@ import { z } from 'zod';
 
 import { flattenPages } from '@/api/envelope';
 import { isApiError } from '@/api/errors';
+import DateTimePicker from '@/components/DateTimePicker';
 import { Banner, Button, DropdownField, Input, PickerSheet, Screen, Text } from '@/components/ui';
 import { useBuildingList } from '@/features/buildings/api';
 import { CATEGORIES, type Category } from '@/features/requests/types';
@@ -41,7 +41,7 @@ export function CreateExpenseScreen() {
   const create = useCreateExpense();
   const buildings = useBuildingList();
   const [date, setDate] = useState(() => new Date());
-  const [pickerOpen, setPickerOpen] = useState(Platform.OS === 'ios');
+  const [pickerOpen, setPickerOpen] = useState(Platform.OS !== 'android'); // inline on iOS and web
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [receiptError, setReceiptError] = useState<string | null>(null);
   const [sheet, setSheet] = useState<null | 'building' | 'category'>(null);

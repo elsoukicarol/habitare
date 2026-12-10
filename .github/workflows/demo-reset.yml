@@ -1,0 +1,50 @@
+# Wipes and reseeds the public demo every night, so whatever visitors created
+# during the day is gone by morning.
+#
+# Needs DEMO_API_URL (variable) and DEMO_RESET_TOKEN (secret, the same value
+# as on the API host). See docs/DEMO.md.
+name: Demo reset
+
+on:
+  schedule:
+    - cron: '0 3 * * *' # 03:00 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: demo-reset
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Wake the API and reset the demo data
+        env:
+          API: ${{ vars.DEMO_API_URL }}
+          TOKEN: ${{ secrets.DEMO_RESET_TOKEN }}
+        run: |
+          if [ -z "$API" ] || [ -z "$TOKEN" ]; then
+            echo "::error::DEMO_API_URL variable or DEMO_RESET_TOKEN secret is missing."
+            exit 1
+          fi
+
+          # A free host sleeps when idle and takes up to a minute to wake.
+          for i in $(seq 1 20); do
+            if curl -fsS --max-time 30 "$API/api/v1/health" >/dev/null; then
+              echo "API is up"; break
+            fi
+            echo "Waiting for the API to wake ($i/20)..."; sleep 15
+          done
+
+          for i in 1 2 3; do
+            if curl -fsS --max-time 180 -X POST \
+                 -H "x-demo-reset-token: $TOKEN" \
+                 "$API/api/v1/demo/reset"; then
+              echo; echo "Demo reset"; exit 0
+            fi
+            echo "Reset attempt $i failed; retrying in 30s"; sleep 30
+          done
+          echo "::error::Demo reset failed after 3 attempts."
+          exit 1
