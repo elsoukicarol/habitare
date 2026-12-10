@@ -21,6 +21,30 @@ schedule proposal, maintainer home, announcements), e.g.
 </p>
 -->
 
+## Try it
+
+**[Open the live demo →](https://elsoukicarol.github.io/habitare/)** — the
+mobile app built for the web, against a real deployed API. Sign in with one tap
+on the login screen, or by hand:
+
+| Role | Email | Password |
+|---|---|---|
+| Tenant | `tenant@habitare.example` | `habitare-demo` |
+| Maintainer | `maintainer@habitare.example` | `habitare-demo` |
+
+Log in as the tenant in one window and the maintainer in another to watch a
+request move between them. A few things to know:
+
+- **The first load can take up to a minute.** The API runs on a free tier that
+  sleeps when idle; the app shows a wake-up screen until it answers.
+- **The data resets every night** (03:00 UTC). Anything you create is shared
+  with other visitors until then, so please keep it civil.
+- **Emails are never sent.** Invitations and password resets are logged
+  instead; the `.example` addresses could not receive them anyway.
+- **Push notifications are mobile-only** and not part of the web demo.
+
+How the demo is hosted, for free, is in [`docs/DEMO.md`](docs/DEMO.md).
+
 ## What it does
 
 | Role | Can |
@@ -171,6 +195,7 @@ as either.
 - [`apps/api/SECURITY_REVIEW.md`](apps/api/SECURITY_REVIEW.md) — audit findings and their resolution
 - [`apps/mobile/README.md`](apps/mobile/README.md) — mobile setup and scripts
 - [`apps/mobile/DEVELOPING.md`](apps/mobile/DEVELOPING.md) — mobile architecture and recipes
+- [`docs/DEMO.md`](docs/DEMO.md) — how the public demo is deployed and reset
 - [`CLAUDE.md`](CLAUDE.md) — working notes and gotchas for anyone (human or agent) changing the code
 
 ## License
