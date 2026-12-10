@@ -6,3 +6,4 @@ node_modules/
 
 # self-review working notes
 .claude/review/
+.neon

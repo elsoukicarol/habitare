@@ -6,7 +6,8 @@ services:
     name: habitare-api
     runtime: node
     plan: free
-    region: frankfurt
+    # Same AWS region as the Neon project (aws-us-east-2): every query is a round trip.
+    region: ohio
     rootDir: apps/api
     # --include=dev: NODE_ENV=production would otherwise skip the Nest CLI.
     buildCommand: npm ci --include=dev && npm run build
@@ -27,6 +28,8 @@ services:
       - key: DEMO_RESET_TOKEN
         sync: false
       - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
         sync: false
       - key: JWT_SECRET
         generateValue: true

@@ -41,12 +41,17 @@ Generate the shared secret the API and the nightly workflow both hold:
 
 ### 2. Database: Neon
 
-1. Create a project at <https://neon.tech>. Pick **AWS Europe Central
-   (Frankfurt)** to sit next to the API.
-2. On the dashboard, **Connect**, then turn **Connection pooling off** and copy the
-   connection string. Its host must *not* contain `-pooler`: pg-boss, the job
-   queue, takes session-level locks that a transaction pooler breaks.
-3. Make sure it ends in `?sslmode=require`. That is your `DATABASE_URL`.
+1. Create a project at <https://neon.tech>. The demo's project is in **AWS US
+   East 2 (Ohio)**, and `render.yaml` puts the API in Render's Ohio region to
+   match: every query is a round trip, so keep the two together. If you pick
+   another Neon region, change `region:` in `render.yaml` to the nearest one.
+2. Copy both connection strings. On the dashboard, **Connect** shows the pooled
+   one (host contains `-pooler`); turn **Connection pooling** off for the direct
+   one. With the Neon CLI, `neon env pull` writes both to `.env.local`:
+   - `DATABASE_URL`, pooled, for the app's queries.
+   - `DATABASE_URL_UNPOOLED`, direct, for pg-boss (the job queue holds
+     session-level locks a transaction pooler breaks) and migrations.
+3. Both should end in `?sslmode=require`.
 
 The schema is created by the API itself on first boot (`DB_MIGRATIONS_RUN=true`).
 
@@ -67,12 +72,13 @@ The schema is created by the API itself on first boot (`DB_MIGRATIONS_RUN=true`)
 
 1. At <https://render.com>, **New → Blueprint**, connect the GitHub repo. Render
    reads [`render.yaml`](../render.yaml) and creates `habitare-api` on the free
-   plan in Frankfurt.
+   plan in Ohio.
 2. It prompts for the values the blueprint leaves blank:
 
    | Variable | Value |
    |---|---|
-   | `DATABASE_URL` | the Neon string from step 2 |
+   | `DATABASE_URL` | the pooled Neon string from step 2 |
+   | `DATABASE_URL_UNPOOLED` | the direct Neon string from step 2 |
    | `DEMO_RESET_TOKEN` | the token from step 1 |
    | `AWS_S3_ENDPOINT` | the R2 endpoint from step 3 |
    | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | the R2 token from step 3 |
