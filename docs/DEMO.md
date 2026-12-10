@@ -100,8 +100,11 @@ branch is merged.
 
 ### 6. Check it
 
-Open the Pages URL. The first visit shows a wake-up screen while Render starts
-the API, then the login screen with the two demo buttons. Log in as the tenant
+Open the Pages URL. On a computer you get a landing page with the app running
+inside a phone frame; on a phone (or any window under 760 px wide) you go
+straight to the app at `/habitare/app/`, which can be added to the home screen.
+The first visit shows a wake-up screen while Render starts the API, then the
+login screen with the two demo buttons. Log in as the tenant
 and you should see Lucía Fernández in unit 2B of Edificio Alameda with five
 requests at different stages.
 
